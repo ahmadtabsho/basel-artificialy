@@ -41,8 +41,9 @@ Run the cells **from top to bottom**. Every cell has a short explanation above i
 A payment system must be predictable, so every decision comes from a rule we can explain.
 
 ### Things you need before you start
-* Space **secrets**: `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_NAME`, `KAGGLE_API_TOKEN`
-  (+ `GITHUB_TOKEN` while the GitHub repo is private)
+* The secrets `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_NAME`, `KAGGLE_API_TOKEN`
+  (+ `GITHUB_TOKEN` while the GitHub repo is private), either as **Space secrets**
+  or in a **`.env` file uploaded to `/data/.env`** (the private bucket)
 * A **storage bucket** mounted at `/data` (so a restart loses nothing)
 * Hardware: the free CPU works. A GPU makes Docling faster but is not required.
 
@@ -112,7 +113,29 @@ def find_root():
     for p in [pathlib.Path.cwd(), *pathlib.Path.cwd().parents]:
         if (p / "src" / "apay").exists():
             return p
-# A private repo needs a GitHub token (Space secret GITHUB_TOKEN, read-only is enough).
+# Secrets: Space secrets first; otherwise a `.env` file uploaded to the private bucket (/data/.env)
+# or next to this notebook. Values already set are never overwritten, and nothing is printed.
+def load_env_file(path):
+    if not path.is_file():
+        return []
+    loaded = []
+    for line in path.read_text().splitlines():
+        line = line.strip().removeprefix("export ")
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            key, value = key.strip(), value.strip().strip("'\"")
+            if value and not os.environ.get(key):
+                os.environ[key] = value
+                loaded.append(key)
+    return loaded
+for env_file in [pathlib.Path("/data/.env"), pathlib.Path.cwd() / ".env", pathlib.Path.home() / ".env"]:
+    if keys := load_env_file(env_file):
+        print(f"🔑 loaded {', '.join(keys)} from {env_file}")
+if not os.environ.get("GITHUB_TOKEN"):
+    import getpass
+    os.environ["GITHUB_TOKEN"] = getpass.getpass("GitHub token (Enter to skip if the repo is public): ")
+
+# A private repo needs a GitHub token (read-only is enough).
 # It is sent as a header, so it never appears in a URL, in .git/config or in an error message.
 import base64
 def git(*args):
