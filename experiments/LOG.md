@@ -22,6 +22,17 @@ extractions, i.e. the decision ceiling if reading were perfect. Machine-readable
 Rejected: name mismatch (30 pay refused), zero VAT for CH vendors (3 pay refused), EUR billed by CH vendor (14 pay).
 Open: 13 not_pay with no field-level signal; likely line items not summing to the subtotal (needs OCR text).
 
+Line-item rules (Apertus lists the lines, code measures; 149 train invoices, 2026-12-04):
+| Candidate rule | pay refused | not_pay caught | verdict |
+|---|---|---|---|
+| one article's quantity ≥ 10× its other lines | 12 | 17 | rejected: pay invoices swing up to 42× |
+| line amounts ≠ subtotal (> 1 %) | 12 | 16 | rejected |
+| a line's amount ≠ qty × price | 3 | 2 | rejected |
+Only 1 of the 13 unexplained refusals (Gruyère 112.5 kg, 94×) stands out from every pay invoice.
+
+Other rejected ideas: preferring a UID known to the DB when several CHE numbers are printed
+(first CHE number is already right on 398/400).
+
 ## Extraction
 | # | Setup | n | Extraction | Classification | Product |
 |---|---|---|---|---|---|
@@ -36,6 +47,8 @@ Dev sample: 44 train invoices, stratified by capture × QR × label, seed 0 (`de
 | E3 | + keep page headers/footers; prompt: no example UID (model copied it), never Elsinore's | 44 | 0.950 | 0.895 | 0.850 |
 | E4 | + deterministic normalisation: CHE-UID from text, street/house split, ref format, IBAN spaces, HTML entities | 44 | 0.977 | 0.881 | 0.861 |
 | E5 | + 300-dpi header/footer OCR when no UID found; label-only number → null; D4 | 44 | 0.984 | 0.980 | **0.964** |
+
+| E6 | + due date = issued + payment terms ("Net 30 days", "10 Tagen") when the model finds none; checked 243/245 on train | | | | |
 
 Lessons: E2→E3 the UID sits in the footer, which Docling drops by default. E3: an example value in the
 prompt was copied verbatim by the model on 4/44 invoices. E4/E5 were tuned on the dev sample, so the

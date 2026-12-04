@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import html
 import re
+from datetime import timedelta
 
 from utils.models import InvoiceExtraction
 
@@ -17,6 +18,12 @@ ELSINORE_UID = "CHE-030.006.295"  # the customer's own number, printed on every 
 UID_RE = re.compile(r"CHE[\s\-–.]*(\d{3})[\s.]*(\d{3})[\s.]*(\d{3})")
 QRR_RE = re.compile(r"\d{27}")
 RF_RE = re.compile(r"RF\d{2}[0-9A-Z]{1,21}")
+# Payment terms ("Net 30 days", "Zahlbar innerhalb von 10 Tagen", "30 jours", "60 giorni").
+# The answers always carry a due date; when only terms are printed it is issued_on + N days
+# (243/245 train invoices with terms text). Small numbers are line-item durations, not terms.
+TERMS_RE = re.compile(
+    r"(\d{1,3})\s*(?:-\s*)?(?:days?|Tage[n]?|jours?|giorni|gg\.?|Kalendertage[n]?)\b", re.IGNORECASE)
+TYPICAL_TERMS = {7, 10, 14, 15, 20, 21, 30, 45, 60, 90}
 HOUSE_AFTER = re.compile(r"^(?P<street>.*?\D)[\s,]*(?P<no>\d+\s?[a-zA-Z]?)$")
 HOUSE_BEFORE = re.compile(r"^(?P<no>\d+\s?[a-zA-Z]?)[\s,]+(?P<street>\D.*)$")
 
@@ -40,6 +47,13 @@ def split_street(street: str | None, number: str | None) -> tuple[str | None, st
     return street, number
 
 
+def terms_days(text: str) -> int | None:
+    for m in TERMS_RE.finditer(text):
+        if int(m.group(1)) in TYPICAL_TERMS:
+            return int(m.group(1))
+    return None
+
+
 def clean_text(value: str | None) -> str | None:
     return html.unescape(value).strip() if isinstance(value, str) else value
 
@@ -59,6 +73,9 @@ def normalize(ex: InvoiceExtraction, text: str) -> InvoiceExtraction:
     a = ex.issuer.address
     a.street, a.house_number = split_street(clean_text(a.street), clean_text(a.house_number))
     a.city = clean_text(a.city)
+
+    if ex.due_on is None and ex.issued_on is not None and (days := terms_days(text)):
+        ex.due_on = ex.issued_on + timedelta(days=days)
 
     if ex.payment.iban:
         ex.payment.iban = re.sub(r"\s", "", ex.payment.iban).upper()
