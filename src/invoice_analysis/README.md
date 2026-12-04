@@ -1,80 +1,149 @@
-# Invoice data analysis and rule-based classification baseline
+# Invoice analysis and decision engine
 
 Contributor: `roya-salehi-data`.
 
-`data_analysis.py` is an unchanged copy of the current exploratory analysis.
-It examines vendor records and invoice fields, then evaluates successive
-rule-based classifiers for `pay` and `not_pay`.
+The three Python files are unchanged copies of the current local implementation:
+- `data_analysis.py`: exploratory analysis and successive rule-based baselines.
+- `decision_engine.py`: reusable `DecisionEngine` with rejection reasons.
+- `test_decision_engine.py`: normalization/IBAN examples and training evaluation.
 
-## Current results (Baseline V3)
+## Current results
 
 | Metric | Result |
 | --- | ---: |
-| Balanced Accuracy | 92.89% |
-| Overall Accuracy | 91.75% |
+| Balanced Accuracy | 97.20% |
+| Overall Accuracy | 96.75% |
 | Pay Recall | 100% |
-| Not Pay Recall | 85.78% |
-| Correct classifications | 367/400 |
-| Remaining errors | 33 |
+| Not Pay Recall | 94.40% |
+| Correct classifications | 387/400 |
+| False rejections | 0 |
+| Remaining errors | 13 |
 
-Evaluation is based on ground-truth training extractions from the 400 labeled
-training invoices. These are training-set classification results, not held-out
-performance, PDF extraction quality, or the combined competition score.
-Balanced accuracy is the mean of the two class recalls. Overall accuracy is
-367 / 400. All remaining errors are `not_pay` invoices classified as `pay`.
+**These results use ground-truth training extractions from the 400 labeled
+training invoices, not OCR-generated extractions or the unseen test dataset.**
+They measure training-set classification performance, not extraction quality,
+held-out generalization, or the combined competition score. Balanced accuracy
+is the mean of the two class recalls; overall accuracy is 387 / 400. The 13
+remaining errors are `not_pay` invoices classified as `pay`.
 
-## Rules in the final classifier
+## The 10 implemented business rules
 
-An invoice is classified as `not_pay` if any of these conditions holds:
+Any triggered rule produces `not_pay`; otherwise the engine returns `pay`.
+Multiple reasons can be returned for one invoice.
 
-- Missing invoice number, total, issuer UID, or payment IBAN.
-- Issuer UID does not match a known vendor.
-- Issuer UID, payment IBAN, or issuer name matches the blacklist.
-- The vendor key and invoice number match an already-paid invoice.
-- Invoice and vendor IBAN differ when both values are present.
+| # | Reason | Rejection condition |
+| --- | --- | --- |
+| 1 | `missing_number` | Invoice number is missing or blank after normalization. |
+| 2 | `missing_total` | Total is missing or cannot be converted to a number. |
+| 3 | `missing_uid` | Issuer UID is missing or blank after normalization. |
+| 4 | `missing_iban` | Payment IBAN is missing or blank after normalization. |
+| 5 | `unknown_vendor` | Normalized UID has no match in the vendor lookup. |
+| 6 | `blacklisted_vendor` | Normalized UID, IBAN, or issuer name matches the blacklist. |
+| 7 | `already_paid` | Vendor key and normalized invoice number match payment history. |
+| 8 | `iban_mismatch` | Both invoice and registered vendor IBAN exist and differ after normalization. |
+| 9 | `invalid_iban` | A present IBAN fails the implemented format/checksum validation. |
+| 10 | `amount_anomaly` | Total and subtotal are numeric, subtotal is positive, and `(total - subtotal) / subtotal * 100 > 10`. |
 
-Otherwise, the invoice is classified as `pay`.
+Date, currency, payment-reference, address, and other exploratory checks in
+`data_analysis.py` are not additional rules in `DecisionEngine`.
 
-The script also investigates vendor name/address mismatches, invalid dates,
-nonpositive amounts, totals below subtotals, and unsupported currencies.
-These exploratory checks are not added to the final classifier.
+## Normalization and IBAN validation
 
-## Run locally
+- Text (including invoice numbers and issuer names): uppercase, trim, and
+  collapse whitespace; missing or empty values become `None`.
+- UIDs and IBANs: uppercase and remove all whitespace; missing or empty values
+  become `None`. UID punctuation is preserved.
+- Total and subtotal: convert using `pandas.to_numeric(errors="coerce")`.
+- IBAN checks: at least five characters, ASCII alphanumeric characters, two
+  initial letters followed by two digits. Move the first four characters to
+  the end, convert letters to numbers (A=10 through Z=35), and require MOD-97
+  remainder 1. Country-specific IBAN lengths and bank-account existence are
+  not checked.
 
-Use the repository's Python environment (Python 3.12+ and pandas, as declared
-in the root `pyproject.toml`). SQLite and JSON support are in the standard library.
+## Database requirements
 
-Obtain the competition inputs separately and keep them in the root `data/`
-directory, which the team's existing `.gitignore` excludes:
+Use Python 3.12+ with pandas (already declared in the root `pyproject.toml`);
+SQLite support is in Python's standard library. No API key is required.
+Provide an existing SQLite database containing these tables and columns:
 
-```text
-data/
-  train.csv
-  elsinore.sqlite
+| Table | Columns required by `DecisionEngine` |
+| --- | --- |
+| `vendors` | `uid`, `vendor_key`, `iban` |
+| `blacklist` | `uid`, `iban`, `name` |
+| `paid_invoices` | `vendor_key`, `invoice_number` |
+
+Keep vendor UIDs unique after normalization: the lookup retains the last row
+for duplicate normalized UIDs. The engine loads records at construction time;
+create a new instance to pick up database changes.
+
+The exploratory analysis additionally uses vendor name/address columns and
+`paid_invoices.issued_on`, `paid_invoices.total`, and `paid_invoices.currency`.
+Use the original competition schema for that script. Training evaluation also
+requires `train.csv` with `id`, `extraction` (JSON), and `disposition` columns.
+
+## DecisionEngine integration
+
+Make `src/invoice_analysis/` importable (for example, add it to `PYTHONPATH`).
+The required integration is:
+
+```python
+from decision_engine import DecisionEngine
+
+engine = DecisionEngine(db_path="elsinore.sqlite")
+result = engine.classify_invoice(extraction)
 ```
 
-The SQLite database must contain the `vendors`, `blacklist`, and `paid_invoices`
-tables. The script expects the input files in the current working directory.
-After setting up the repository environment, run from the repository root:
+`extraction` is a dictionary with top-level `number`, `total`, and `subtotal`,
+plus nested `issuer` (`uid`, `name`) and `payment` (`iban`) dictionaries.
+`result` contains `disposition` (`pay` or `not_pay`) and `reasons` (a list of
+triggered rule identifiers). Pass an explicit path to the existing database:
+relative paths resolve from the current working directory. Without `db_path`,
+the engine expects `elsinore.sqlite` beside `decision_engine.py`.
+
+For example, with private inputs under the repository's ignored `data/`
+directory, run from the repository root in the configured Python environment:
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path src/invoice_analysis).Path
+cd data
+python
+```
+
+Then use the integration example above with your extraction dictionary.
+
+## Run the analysis and evaluation locally
+
+`data_analysis.py` reads `train.csv` and `elsinore.sqlite` from the current
+working directory and writes `remaining_errors.csv` there. From the repository
+root, with private inputs already in `data/`:
 
 ```powershell
 cd data
 uv run --project .. python ../src/invoice_analysis/data_analysis.py
 ```
 
-The script prints exploratory tables (including vendor and blacklist records)
-and classification metrics to the console. Keep console output private; do not
-commit captured output containing competition records. Overall accuracy and
-the correct-classification count above are documented summaries; the script
-prints class recalls, balanced accuracy, and confusion matrices directly.
+`test_decision_engine.py` is an executable evaluation script, not an isolated
+pytest test suite. It reads `train.csv` beside itself and constructs the engine
+with its default database path. To run it unchanged, create a private ignored
+working folder and copy the code and your separately obtained inputs into it:
+
+```powershell
+# Run from the repository root, after setting up the Python environment.
+New-Item -ItemType Directory -Force data/decision_engine_check | Out-Null
+Copy-Item src/invoice_analysis/*.py data/decision_engine_check/
+Copy-Item data/train.csv,data/elsinore.sqlite data/decision_engine_check/
+uv run python data/decision_engine_check/test_decision_engine.py
+```
+
+It prints normalization examples, IBAN validation examples, recalls, balanced
+accuracy, overall accuracy, and a confusion matrix. Its examples print values
+rather than assert expectations. The analysis also prints invoice and company
+records: keep console output and generated error CSVs private.
 
 ## Data and credentials
 
-Only source code, documentation, and ignore rules are included here. No
-competition datasets, SQLite databases, PDF invoices, CSV data, API keys,
-or `.env` files are included. This baseline does not require an API key.
-
-The local `.gitignore` also excludes data directories, common dataset formats,
-databases, PDFs, environment files, and common credential filenames within this
-analysis directory. Keep all competition inputs under the root `data/` directory
-and keep credentials outside version control.
+Only Python source, documentation, and ignore rules belong in this contribution.
+Do not commit competition datasets, SQLite databases, CSV files, PDF invoices,
+credentials, or environment files. Keep inputs and generated outputs under the
+root `data/` directory, which is already ignored. The analysis directory's
+`.gitignore` also excludes common data formats and credential filenames.

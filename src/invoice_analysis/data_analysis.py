@@ -385,4 +385,330 @@ for rule in validation_rules:
 
     print("New detections:",
           remaining_errors[rule].sum())
+remaining_errors = merged[
+    (merged["disposition"] == "not_pay") &
+    (merged["prediction"] == "pay")
+].copy()
+
+columns_to_inspect = [
+    "id",
+    "number",
+    "issuer.name",
+    "issuer.uid",
+    "vendor_key",
+    "issued_on",
+    "due_on",
+    "currency",
+    "subtotal",
+    "total",
+    "payment.iban",
+    "payment.reference"
+]
+
+print("\n--- Remaining Errors ---")
+
+print(
+    remaining_errors[columns_to_inspect]
+    .to_string(index=False)
+)
+merged["tax_rate"] = (
+    (total - subtotal) / subtotal
+) * 100
+
+merged["tax_rate_rounded"] = (
+    merged["tax_rate"].round(2)
+)
+
+print("\nTax rate distribution:")
+
+print(pd.crosstab(
+    merged["tax_rate_rounded"],
+    merged["disposition"]
+).to_string())
+
+print("\nTax rates of remaining errors:")
+
+print(
+    merged.loc[
+        remaining_errors.index,
+        "tax_rate_rounded"
+    ].value_counts()
+)
+remaining_errors.to_csv(
+    "remaining_errors.csv",
+    index=False
+)
+merged["rule_amount_anomaly"] = merged["tax_rate"] > 10
+
+print("\nAmount anomaly:")
+print(pd.crosstab(
+    merged["rule_amount_anomaly"],
+    merged["disposition"]
+))
+
+print("New detections:",
+      merged.loc[
+          remaining_errors.index,
+          "rule_amount_anomaly"
+      ].sum())
+def is_valid_iban(iban):
+
+    if pd.isna(iban):
+        return False
+
+    iban = "".join(str(iban).upper().split())
+
+    if not iban.isascii() or not iban.isalnum():
+        return False
+
+    if not iban[:2].isalpha() or not iban[2:4].isdigit():
+        return False
+
+    rearranged = iban[4:] + iban[:4]
+
+    numeric = ""
+
+    for char in rearranged:
+        if char.isalpha():
+            numeric += str(ord(char) - 55)
+        else:
+            numeric += char
+
+    return int(numeric) % 97 == 1
+merged["rule_invalid_iban"] = ~merged[
+    "payment.iban"
+].apply(is_valid_iban)
+
+print("\nInvalid IBAN:")
+print(pd.crosstab(
+    merged["rule_invalid_iban"],
+    merged["disposition"]
+))
+
+print("New detections:",
+      merged.loc[
+          remaining_errors.index,
+          "rule_invalid_iban"
+      ].sum())
+rules.extend([
+    "rule_amount_anomaly",
+    "rule_invalid_iban"
+])
+
+merged["reject"] = merged[rules].any(axis=1)
+
+merged["prediction"] = merged["reject"].map({
+    True: "not_pay",
+    False: "pay"
+})
+
+pay_recall = (
+    merged.loc[merged["disposition"] == "pay", "prediction"]
+    == "pay"
+).mean()
+
+not_pay_recall = (
+    merged.loc[merged["disposition"] == "not_pay", "prediction"]
+    == "not_pay"
+).mean()
+
+balanced_accuracy = (pay_recall + not_pay_recall) / 2
+
+print("\n--- Baseline V4 ---")
+
+print("Pay Recall:", pay_recall)
+print("Not Pay Recall:", not_pay_recall)
+print("Balanced Accuracy:", balanced_accuracy)
+
+print(pd.crosstab(
+    merged["disposition"],
+    merged["prediction"]
+))
+def is_valid_reference(reference):
+
+    if pd.isna(reference):
+        return True
+
+    reference = "".join(
+        str(reference).upper().split()
+    )
+
+    # RF Creditor Reference
+    if reference.startswith("RF"):
+
+        if not 5 <= len(reference) <= 25:
+            return False
+
+        return is_valid_iban(reference)
+
+    # Swiss QR Reference
+    if len(reference) == 27 and reference.isascii() and reference.isdigit():
+
+        table = [0, 9, 4, 6, 8, 2, 7, 1, 3, 5]
+
+        carry = 0
+
+        for digit in reference[:-1]:
+            carry = table[(carry + int(digit)) % 10]
+
+        check_digit = (10 - carry) % 10
+
+        return check_digit == int(reference[-1])
+
+    return False
+merged["rule_invalid_reference"] = ~merged[
+    "payment.reference"
+].apply(is_valid_reference)
+
+remaining_errors = merged[
+    (merged["disposition"] == "not_pay") &
+    (merged["prediction"] == "pay")
+].copy()
+
+print("\nInvalid Payment Reference:")
+
+print(pd.crosstab(
+    merged["rule_invalid_reference"],
+    merged["disposition"]
+))
+
+print("Remaining errors:", len(remaining_errors))
+
+print("New detections:",
+      remaining_errors["rule_invalid_reference"].sum())
+
+print("\nRemaining invoices:")
+
+print(
+    remaining_errors[columns_to_inspect]
+    .to_string(index=False)
+)
+merged["expected_total"] = (
+    subtotal * 1.081
+).round(2)
+
+merged["amount_difference"] = (
+    total - merged["expected_total"]
+).abs()
+
+merged["relative_difference"] = (
+    merged["amount_difference"] /
+    merged["expected_total"]
+) * 100
+
+print("\nAmount difference analysis:")
+
+print(
+    merged.groupby("disposition")[
+        "relative_difference"
+    ].describe()
+)
+paid_signatures = set(zip(
+    paid_invoices["vendor_key"],
+    paid_invoices["issued_on"],
+    paid_invoices["total"].round(2),
+    paid_invoices["currency"]
+))
+
+merged["rule_duplicate_signature"] = [
+    (vendor, date, amount, currency)
+    in paid_signatures
+
+    for vendor, date, amount, currency in zip(
+        merged["vendor_key"],
+        merged["issued_on"],
+        total.round(2),
+        merged["currency"]
+    )
+]
+
+print("\nDuplicate signature:")
+
+print(pd.crosstab(
+    merged["rule_duplicate_signature"],
+    merged["disposition"]
+))
+
+print("New detections:",
+      merged.loc[
+          remaining_errors.index,
+          "rule_duplicate_signature"
+      ].sum())
+remaining_vendor_keys = remaining_errors[
+    "vendor_key"
+].unique()
+
+history = paid_invoices[
+    paid_invoices["vendor_key"].isin(
+        remaining_vendor_keys
+    )
+]
+
+print("\nPayment history of remaining vendors:")
+
+print(
+    history.sort_values(
+        ["vendor_key", "issued_on"]
+    ).to_string(index=False)
+)
+vendor_currencies = (
+    paid_invoices.groupby("vendor_key")["currency"]
+    .agg(set)
+    .to_dict()
+)
+
+merged["rule_currency_mismatch"] = [
+    vendor in vendor_currencies
+    and currency not in vendor_currencies[vendor]
+
+    for vendor, currency in zip(
+        merged["vendor_key"],
+        merged["currency"]
+    )
+]
+
+print("\nCurrency mismatch:")
+
+print(pd.crosstab(
+    merged["rule_currency_mismatch"],
+    merged["disposition"]
+))
+
+print("New detections:",
+      merged.loc[
+          remaining_errors.index,
+          "rule_currency_mismatch"
+      ].sum())
+print("\nAmount distribution by disposition:")
+
+print(
+    merged.groupby("disposition")["total"]
+    .describe()
+)
+
+thresholds = [
+    10000,
+    25000,
+    50000,
+    100000,
+    150000,
+    200000
+]
+
+for threshold in thresholds:
+
+    condition = total > threshold
+
+    print("\nThreshold:", threshold)
+
+    print(pd.crosstab(
+        condition,
+        merged["disposition"]
+    ))
+
+    print("New detections:",
+          condition.loc[
+              remaining_errors.index
+          ].sum())
+    
     
