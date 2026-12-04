@@ -15,6 +15,11 @@ or QR payload), so the extraction stays "what the invoice prints". Decisions are
   * house number: filled from the register when it is missing and "street number" is printed,
     or, without a register entry, when exactly one number is printed right after the street.
   * currency: replaced when the code read is printed nowhere and exactly one other is printed.
+  * invoice number: taken from the QR-bill message ("Invoice 00001") when it differs; on train the
+    true number is in the message of all 230 QR-bills that carry one.
+  * vendor name: taken from the QR-bill creditor when it differs (the QR is machine-read).
+  * due date: issue date + the printed term ("30 giorni netto") when exactly one term is printed and
+    the due date read is printed nowhere or equals the issue date.
   * issue date (src/issue_date.py): when the date read is a delivery or service date, the date
     printed after an issue-date label; or, for a vendor whose train invoices all fall on one day
     of the month, that day of the same month, with the due date at the vendor's usual term.
@@ -37,6 +42,9 @@ from utils.models import InvoiceExtraction
 MAX_EDIT = 2
 CURRENCY_MARKS = {"CHF": r"\bCHF\b|\bS?Fr\.", "EUR": r"\bEUR\b|€", "USD": r"\bUSD\b|US\$",
                   "GBP": r"\bGBP\b|£"}
+TERM = re.compile(r"(\d{1,3})\s*(?:giorni|gg\.?|tage|tagen|jours|days|day|dagen)\b", re.I)
+QR_NUMBER = re.compile(r"(?:invoice|rechnung|facture|fattura|nr\.?|n°|no\.?)\s*[:#]?\s*"
+                       r"([A-Za-z0-9][\w/.\-]*\d[\w/.\-]*)", re.I)
 _LETTER = {"0": "O", "1": "I", "5": "S", "8": "B", "2": "Z", "6": "G"}
 
 
@@ -73,6 +81,33 @@ class Register:
 def _fold(text: str) -> str:
     text = unicodedata.normalize("NFKD", html.unescape(text))
     return "".join(ch for ch in text if ch.isalnum()).lower()
+
+
+def _qr_lines(qr: list[str]) -> list[str] | None:
+    for payload in qr:
+        lines = payload.replace("\r", "").split("\n")
+        if len(lines) > 29 and lines[0] == "SPC":
+            return lines
+    return None
+
+
+def _due_from_term(ex: InvoiceExtraction, text: str) -> list[str]:
+    from src.vendor_dates import dates_in_text
+
+    if ex.issued_on is None or ex.due_on is None:
+        return []
+    if ex.due_on in dates_in_text(text) and ex.due_on != ex.issued_on:  # due = issue with a term > 0 is a misread
+        return []
+    terms = {int(n) for n in TERM.findall(" ".join(text.split()))} - {0}
+    if len(terms) != 1:
+        return []
+    due = ex.issued_on + timedelta(days=terms.pop())
+    if due == ex.due_on:
+        return []
+    why = "the issue date" if ex.due_on == ex.issued_on else "printed nowhere"
+    change = f"due_on {ex.due_on} -> {due} (issue date + printed term; {ex.due_on} is {why})"
+    ex.due_on = due
+    return [change]
 
 
 def _count(phrase: str, low: str) -> int:
@@ -197,4 +232,13 @@ def polish(ex: InvoiceExtraction, text: str, qr: list[str], register: Register,
         changes.append(f"issued_on {ex.issued_on} -> {labelled} (labelled issue date)")
         ex.issued_on = labelled
     changes += _billing_day(ex, text, history or {}, doc_id)
+    changes += _due_from_term(ex, text)
+
+    if (lines := _qr_lines(qr)) is not None:
+        if (m := QR_NUMBER.search(lines[29])) and (number := m.group(1).rstrip(".")) != ex.number:
+            changes.append(f"number {ex.number!r} -> {number!r} (QR-bill message {lines[29]!r})")
+            ex.number = number
+        if lines[5] and ex.issuer.name and lines[5] != ex.issuer.name:
+            changes.append(f"name {ex.issuer.name!r} -> {lines[5]!r} (QR-bill creditor)")
+            ex.issuer.name = lines[5]
     return changes
