@@ -78,10 +78,12 @@ def read_document(pdf_path: Path) -> str:
     """The text of an invoice as Markdown, page headers and footers included.
 
     Docling exports only the body by default, but vendors print their UID, bank details and
-    company register in the footer, so the footer ("furniture") is kept.
+    company register in the footer, so the footer ("furniture") is kept. Text Docling places
+    inside a picture (a letterhead next to a logo, often with the UID) is kept too.
     """
     from docling_core.types.doc.common.content_layer import ContentLayer
 
     return convert_document(pdf_path).export_to_markdown(
-        included_content_layers={ContentLayer.BODY, ContentLayer.FURNITURE}
+        included_content_layers={ContentLayer.BODY, ContentLayer.FURNITURE},
+        traverse_pictures=True,
     )

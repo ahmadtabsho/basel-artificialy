@@ -11,6 +11,7 @@ orchestrator is compared with.
 import argparse
 import json
 import logging
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -63,6 +64,12 @@ def _digits(text: str) -> str:
     return "".join(character for character in text if character.isdigit())
 
 
+def _letters(text: str) -> str:
+    """The letters and digits of a text, without accents, lower-cased."""
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in decomposed if c.isalnum() and not unicodedata.combining(c)).lower()
+
+
 def _amount_is_printed(amount: float, text_digits: str) -> bool:
     """Whether the digits of an amount appear in the text, written with cents or without."""
     with_cents = _digits(f"{abs(amount):.2f}")
@@ -96,6 +103,18 @@ def repair_copy_errors(extraction: InvoiceExtraction, text: str, qr: PaymentQr |
     if repaired != extraction.payment.iban:
         repairs.append(f"iban {extraction.payment.iban!r} -> {repaired!r}")
         extraction.payment.iban = repaired
+
+    # An invoice number has a digit; a word such as 'Invoice' or 'Rechnung' is no number.
+    if extraction.number is not None and not any(c.isdigit() for c in extraction.number):
+        repairs.append(f"number {extraction.number!r} -> None")
+        extraction.number = None
+
+    # OCR drops accents (Sàrl -> Sarl); the QR code carries the name exactly. Take it only when
+    # the two differ by accents, spaces or punctuation: a real spelling difference is kept.
+    name, qr_name = extraction.issuer.name, qr.creditor_name if qr else None
+    if name and qr_name and name != qr_name and _letters(name) == _letters(qr_name):
+        repairs.append(f"name {name!r} -> {qr_name!r}")
+        extraction.issuer.name = qr_name
 
     # The UID: keep one the text prints, even with a wrong check digit (some invoices print one).
     # Replace one that is not a printed UID: the recipient's own, a BIC or other code read as a

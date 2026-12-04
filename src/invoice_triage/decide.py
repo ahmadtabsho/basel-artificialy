@@ -42,9 +42,9 @@ class Decision(BaseModel):
     decided_by: str
 
 
-def hard_rule_hits(flags: InvoiceFlags) -> list[str]:
+def hard_rule_hits(flags: InvoiceFlags, rules: Sequence[str] = HARD_RULES) -> list[str]:
     failed = set(flags.failed())
-    return [rule for rule in HARD_RULES if rule in failed]
+    return [rule for rule in rules if rule in failed]
 
 
 def feature_matrix(flags: Sequence[InvoiceFlags]) -> tuple[np.ndarray, list[str]]:
@@ -89,9 +89,15 @@ def make_classifier(kind: str):
 class DecisionModel:
     """Hard rules, then a classifier fitted on labelled flags for what the rules let through."""
 
-    def __init__(self, classifier: str | None = "tabpfn", threshold: float = 0.5) -> None:
+    def __init__(
+        self,
+        classifier: str | None = "tabpfn",
+        threshold: float = 0.5,
+        hard_rules: Sequence[str] = HARD_RULES,
+    ) -> None:
         self.classifier_kind = classifier
         self.threshold = threshold
+        self.hard_rules = tuple(hard_rules)
         self._classifier = None
 
     def fit(
@@ -111,7 +117,7 @@ class DecisionModel:
 
         decisions = []
         for invoice_flags, probability in zip(flags, probabilities, strict=True):
-            hits = hard_rule_hits(invoice_flags)
+            hits = hard_rule_hits(invoice_flags, self.hard_rules)
             if hits:
                 disposition, decided_by = Disposition.NOT_PAY, "hard_rule"
             elif probability is not None and probability >= self.threshold:

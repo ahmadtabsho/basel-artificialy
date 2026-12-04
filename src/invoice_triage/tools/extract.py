@@ -9,6 +9,7 @@ import logging
 
 from pydantic import BaseModel, Field, ValidationError
 
+from utils.metric import SubmissionReader
 from utils.models import InvoiceExtraction
 
 from .. import checks
@@ -202,10 +203,16 @@ def extract_fields(
             extraction=extraction, extras=answer.extras, repairs=repair, raw_answer=raw
         )
 
-    logger.warning("No valid extraction after %d repairs; returning an empty one.", MAX_REPAIRS)
+    # Still invalid (e.g. an impossible date such as 2025-11-31): keep every value that can be
+    # read and drop only the others, as the scorer itself reads a submission.
+    logger.warning(
+        "No valid extraction after %d repairs; keeping its readable values.", MAX_REPAIRS
+    )
+    extraction = SubmissionReader._parse_extraction(raw, "extraction") or InvoiceExtraction()
+    try:
+        extras = ExtractionExtras.model_validate(json.loads(raw).get("extras") or {})
+    except (ValueError, AttributeError, ValidationError):
+        extras = ExtractionExtras()
     return ExtractionResult(
-        extraction=InvoiceExtraction(),
-        extras=ExtractionExtras(),
-        repairs=MAX_REPAIRS + 1,
-        raw_answer=raw,
+        extraction=extraction, extras=extras, repairs=MAX_REPAIRS + 1, raw_answer=raw
     )
