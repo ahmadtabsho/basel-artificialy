@@ -1,8 +1,20 @@
-# Invoice analysis and decision engine
+# Independent invoice analysis benchmark and validation tool
 
 Contributor: `roya-salehi-data`.
 
+This implementation is an **independent analytical benchmark and validation
+tool that complements the team's existing v4 pipeline**. It provides a separate
+way to check business-rule decisions against labeled extractions, inspect
+rejection reasons, and investigate remaining classification errors. The team's
+v4 pipeline remains the existing pipeline; this contribution is confined to
+`src/invoice_analysis/` and does not change its processing or integration.
+
+The `Baseline V4` label printed by `data_analysis.py` refers to the fourth
+iteration of this independent analysis. It does not identify the team's v4
+pipeline, and the results below are not a measured comparison with that pipeline.
+
 The three Python files are unchanged copies of the current local implementation:
+
 - `data_analysis.py`: exploratory analysis and successive rule-based baselines.
 - `decision_engine.py`: reusable `DecisionEngine` with rejection reasons.
 - `test_decision_engine.py`: normalization/IBAN examples and training evaluation.
@@ -21,6 +33,8 @@ The three Python files are unchanged copies of the current local implementation:
 
 **These results use ground-truth training extractions from the 400 labeled
 training invoices, not OCR-generated extractions or the unseen test dataset.**
+In particular, the **97.20% balanced accuracy was achieved using ground-truth
+training extractions**, not unseen test data.
 They measure training-set classification performance, not extraction quality,
 held-out generalization, or the combined competition score. Balanced accuracy
 is the mean of the two class recalls; overall accuracy is 387 / 400. The 13
@@ -46,6 +60,28 @@ Multiple reasons can be returned for one invoice.
 
 Date, currency, payment-reference, address, and other exploratory checks in
 `data_analysis.py` are not additional rules in `DecisionEngine`.
+
+## Rejected hypotheses and exploratory checks
+
+The following checks were investigated in `data_analysis.py` and were not
+adopted as additional engine rules. Counts below were measured on the same
+400 ground-truth training extractions. "Remaining errors" refers to the 13
+`not_pay` invoices still classified as `pay` by the final benchmark.
+
+| Hypothesis | Training observation and decision |
+| --- | --- |
+| Reject vendor name/address mismatches | Exact name, street, and city comparisons flagged 31, 6, and 18 valid `pay` invoices respectively (counts can overlap). No checked name/address mismatch caught a remaining error. Not adopted. |
+| Reject invalid date ordering, nonpositive total/subtotal, total below subtotal, or unsupported currency | None of these checks caught a remaining error. No demonstrated incremental benefit on this sample. |
+| Reject invalid RF/Swiss QR payment references | Reference validation caught none of the remaining errors. Retained for exploration only. |
+| Detect duplicates using vendor, issue date, rounded total, and currency | This alternative signature caught none of the remaining errors. The implemented duplicate rule continues to use vendor key and invoice number. |
+| Reject currencies absent from a vendor's payment history | Caught none of the remaining errors. Not adopted. |
+| Assume a universal 8.1% tax rate | Expected-total differences were explored, but no rejection rule or decision threshold was adopted from this hypothesis. |
+| Reject invoices above an absolute amount threshold | Thresholds from 10,000 to 200,000 introduced false rejections. At 10,000, 96 valid invoices would be rejected to catch 5 remaining errors; at 200,000, 5 valid invoices would be rejected and no remaining errors caught. Not adopted. |
+
+These observations concern this training sample; they do not establish that
+the checks would be unhelpful on other data. The implemented relative amount
+anomaly rule (more than 10% above a positive subtotal) is separate from the
+rejected absolute amount thresholds and the exploratory 8.1% assumption.
 
 ## Normalization and IBAN validation
 
@@ -139,6 +175,32 @@ It prints normalization examples, IBAN validation examples, recalls, balanced
 accuracy, overall accuracy, and a confusion matrix. Its examples print values
 rather than assert expectations. The analysis also prints invoice and company
 records: keep console output and generated error CSVs private.
+
+## Limitations
+
+- Rules were explored and evaluated on the same 400 training invoices. There
+  is no held-out evaluation here; the reported score can reflect training-set
+  tuning. The 13 remaining errors are still unresolved.
+- Ground-truth fields bypass OCR/extraction failures. Performance with the
+  team's actual extracted fields, unseen invoices, or the complete v4 pipeline
+  has not been established by this benchmark.
+- The engine expects an extraction dictionary with scalar field values and
+  dictionary-shaped `issuer`/`payment` entries. It does not perform full input
+  schema validation or recover from arbitrary malformed structures.
+- Matching uses normalized exact values, without fuzzy vendor resolution.
+  UID punctuation remains significant, and duplicate normalized vendor UIDs
+  overwrite earlier lookup entries.
+- IBAN validation checks format and checksum only, without country-specific
+  lengths or account verification. A checksum-valid value can still be wrong.
+- The greater-than-10% amount rule is a heuristic. It is not a general tax
+  validator; missing/nonpositive subtotals bypass that rule. The engine does
+  not independently reject every nonpositive amount, date, or currency issue.
+- Database records are loaded once per engine instance. Supply the correct
+  existing database and schema; the constructor does not validate a database
+  path before SQLite opens it. A missing path can create an empty database
+  and then fail while reading tables.
+- The evaluation script depends on local private inputs and prints examples
+  rather than providing an assertion-based automated test suite.
 
 ## Data and credentials
 
