@@ -21,12 +21,14 @@ from tqdm.auto import tqdm
 from utils.logging_setup import setup_logger
 from utils.models import InvoiceExtraction
 
-from . import documents, extract, ocr, qrbill
+from . import documents, extract, ocr, qrbill, recheck
 from .config import ROOT, settings
-from .decide import CompanyDB, decide
+from .decide import CompanyDB, decide, reasons
+from .normalize import numbers_in
+from .vendor_dates import fix_issue_date
 
 log = logging.getLogger(__name__)
-STAGES = ("qr", "ocr", "extract", "lines", "decide")
+STAGES = ("qr", "ocr", "extract", "lines", "vat", "recheck", "decide")
 
 
 class Cache:
@@ -115,6 +117,32 @@ def run(split: str, stages=STAGES, limit: int | None = None, force=(), workers: 
         with ThreadPoolExecutor(workers) as pool:
             list(tqdm(pool.map(work_lines, todo), total=len(todo), desc="line items (Apertus)"))
 
+    vat_stage = f"vat_{backend}_{model}"
+    if "vat" in stages:
+        from .vat import extract_vat
+
+        todo = [i for i in ids if need(vat_stage, i)]
+
+        def work_vat(doc_id):
+            cache.put(vat_stage, doc_id, extract_vat(_text(cache, ocr_stage, doc_id)).model_dump())
+
+        with ThreadPoolExecutor(workers) as pool:
+            list(tqdm(pool.map(work_vat, todo), total=len(todo), desc="VAT block (Apertus)"))
+
+    reread_stage = f"recheck_{model}"
+
+    def _reread(doc_id: str, allowed: bool) -> recheck.Amounts | None:
+        """Second read (300-dpi RapidOCR + Apertus on the disputed amounts), cached."""
+        if need("ocr300", doc_id) or need(reread_stage, doc_id):
+            if not allowed:
+                return None
+            if need("ocr300", doc_id):
+                doc = documents.load(s.split_dir(split) / f"{doc_id}.pdf", 72)
+                cache.put("ocr300", doc_id, {"text": recheck.page_text(doc)})
+            cache.put(reread_stage, doc_id,
+                      recheck.reread_amounts(cache.get("ocr300", doc_id)["text"]).model_dump())
+        return recheck.Amounts.model_validate(cache.get(reread_stage, doc_id))
+
     rows = []
     db = CompanyDB.load(s.db_path)
     for doc_id in ids:
@@ -124,7 +152,28 @@ def run(split: str, stages=STAGES, limit: int | None = None, force=(), workers: 
         # Re-apply the (idempotent) deterministic clean-up, so a fix to normalize.py reaches
         # cached extractions without asking Apertus again.
         ex = extract.merge_qr(extract.normalize(ex, _text(cache, ocr_stage, doc_id)), qr)
+        ex = fix_issue_date(ex, _text(cache, ocr_stage, doc_id), db)
         disposition, why = decide(ex, db, qr)
+        vat = cache.get(vat_stage, doc_id) or {}
+        vat_total = vat.get("vat_total")
+        line_vats = [x["amount"] for x in vat.get("lines", []) if x.get("amount") is not None]
+        first_vats = [vat_total] + ([round(sum(line_vats), 2)] if line_vats else [])
+        rates = [x["rate"] for x in vat.get("lines", []) if x.get("rate") is not None]
+        if vat_total is not None and len(set(rates)) > 1:  # a printed VAT total of the main rate only
+            main = max(set(rates), key=rates.count)
+            other = [x["amount"] for x in vat["lines"]
+                     if x.get("rate") not in (None, main) and x.get("amount") is not None]
+            if other:
+                first_vats.append(round(vat_total + sum(other), 2))
+        if recheck.needed(why, ex, vat_total):
+            again = _reread(doc_id, "recheck" in stages)
+            if again is not None:
+                printed = numbers_in(_text(cache, ocr_stage, doc_id)) | numbers_in(
+                    cache.get("ocr300", doc_id)["text"])
+                ex, why = recheck.second_opinion(ex, first_vats, again, printed,
+                                                 lambda e, qr=qr: reasons(e, db, qr),
+                                                 multi_rate=len(set(rates)) > 1)
+                disposition = "not_pay" if why else "pay"
         rows.append({"id": doc_id, "extraction": ex.model_dump_json(),
                      "disposition": disposition, "reasons": "; ".join(why)})
     return pd.DataFrame(rows)

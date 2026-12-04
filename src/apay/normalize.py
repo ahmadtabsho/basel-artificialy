@@ -92,12 +92,59 @@ def clean_text(value: str | None) -> str | None:
     return html.unescape(value).strip() if isinstance(value, str) else value
 
 
+# Labels of numbers that are NOT the invoice number: delivery note, customer, order.
+OTHER_NUMBER_LABEL = re.compile(
+    r"(deliver\w*|lieferung|lieferschein|livraison|consegna|customer|kunden|client\w*|"
+    r"order|bestell\w*|auftrag|commande|ordine)\s*(no\.?|nr\.?|n°|number|nummer|numéro)?"
+    r"[\s.:#]*$", re.IGNORECASE)
+INVOICE_WORD = re.compile(r"^(facture|rechnung|invoice|fattura|nr\.?|no\.?|n°)\s*", re.IGNORECASE)
+INVOICE_PREFIX = re.compile(r"^(INV|RE|RG|FA)[-/]", re.IGNORECASE)
+
+
+def clean_number(number: str | None, text: str) -> str | None:
+    """On all 400 train invoices an invoice number has no space and starts with a digit.
+
+    * Scan watermarks glue letters in front ("DA R RADRA 00050"): keep the last token.
+    * A glued label ("FACTURE0020/2024") is dropped.
+    * A value starting with letters is a delivery note (BL..., LS-...) or a phone number
+      (T 023...), unless it carries an invoice prefix (INV-, RE-).
+    * A value printed only after a delivery/customer/order label is not the invoice number.
+    The last two leave the number missing, which is a refusal reason in its own right.
+    """
+    if not number:
+        return number
+    number = INVOICE_WORD.sub("", number.split()[-1])
+    if not number or not re.search(r"\d", number):
+        return None
+    if not number[0].isdigit() and not INVOICE_PREFIX.match(number):
+        return None
+    hits = [text[max(0, m.start() - 200):m.start()] for m in re.finditer(re.escape(number), text)]
+    if hits and all(_after_other_label(h) for h in hits):
+        return None
+    return number
+
+
+def _after_other_label(before: str) -> bool:
+    """True if the text right before a value is a delivery/customer/order label.
+
+    Not when that label is the last of a stack of labels (column layout: "Invoice #",
+    "Invoice date", ..., "Delivery no." and then the values): the value under it may be any.
+    """
+    lines = [x.strip() for x in before.splitlines() if x.strip()]
+    if not lines:
+        return False
+    stacked = len(lines) >= 3 and not any(re.search(r"\d", x) for x in lines[-3:])
+    tail = re.sub(r"\s+", " ", " ".join(lines[-2:]))[-40:]
+    return not stacked and bool(OTHER_NUMBER_LABEL.search(tail))
+
+
 def normalize(ex: InvoiceExtraction, text: str) -> InvoiceExtraction:
     ex = ex.model_copy(deep=True)
     ex.issuer.name = clean_text(ex.issuer.name)
     ex.number = clean_text(ex.number)
     if ex.number and not re.search(r"\d", ex.number):  # "Facture", "Invoice": a label, not a number
         ex.number = None
+    ex.number = clean_number(ex.number, text)
 
     # UID: trust the text over the model; keep the model's value only if it has the right shape.
     found = find_uid(text)
