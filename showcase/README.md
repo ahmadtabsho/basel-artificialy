@@ -31,4 +31,4 @@ the `CAPS` and `SCENES` arrays at the end of `scene.html`.
 - Deck: fill `[names]`, the merged score on slide 6 and the kept switches on slide 7.
 
 v2: `uv run --with numpy python music2.py`, then
-`uv run --with playwright python render.py ../prismAILogo.jpeg 0.995 video - scene2.html` (the fifth argument picks the scene file).
+`uv run --with playwright python render.py ../prismAILogo.jpeg 0.998 video - scene2.html` (the fifth argument picks the scene file).

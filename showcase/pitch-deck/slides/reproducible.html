@@ -1,10 +1,10 @@
 <section id="reproducible">
 <h2>Anyone can rerun it and get the same answers</h2>
 <div class="row">
-<div class="card"><h3>One notebook</h3><p class="txt">Installs in the first cell, logic in a Python package. Runs locally or on Hugging Face.</p></div>
-<div class="card"><h3>Every call cached</h3><p class="txt">OCR and Apertus answers are stored by a hash of the request, so a rerun is fast and identical.</p></div>
-<div class="card"><h3>Honest scores</h3><p class="txt">Five-fold cross-validation on train, a held-out set, and a log of every experiment kept or dropped.</p></div>
+<div class="card"><h3>One command</h3><p class="txt">The same command builds train and test. The README lists every stage and flag.</p></div>
+<div class="card"><h3>Rebuilt byte for byte</h3><p class="txt">OCR and Apertus answers are cached by request hash: our best file rebuilds exactly, with 0 Apertus calls.</p></div>
+<div class="card"><h3>Honest scores</h3><p class="txt">Every rule scored on all 400 train invoices as fields fixed and broken, kept or dropped.</p></div>
 </div>
 <p class="body" style="font-size:36px;width:1500px">No test invoice was ever decided by hand. The submission is whatever the pipeline outputs.</p>
-<aside>Reproducibility and the evaluation procedure are part of the judging. Our experiment log records each idea with its score before and after, including the ones that made things worse and were removed.</aside>
+<aside>Reproducibility and the evaluation procedure are part of the judging. Our best submission rebuilds byte for byte from the cache with zero Apertus calls. One trap we found and documented: the few-shot examples depend on how many train pages are cached, so a different count changes the prompts. Every rule is reported with the train fields it fixed and broke, including the ones we dropped.</aside>
 </section>
