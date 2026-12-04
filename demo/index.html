@@ -269,7 +269,7 @@ async function drain(){if(busy)return;busy=true;$("go").disabled=true;
 $("go").onclick=async()=>{
   const r=await (await fetch("/api/batch")).json();
   $("inbox").innerHTML="";cards={};$("ledger").tBodies[0].innerHTML="";paid={};nPaid=0;stopped=0;
-  queue=[...r.batch];stats();
+  queue=QS.get("ids")?QS.get("ids").split(","):[...r.batch];stats();
   for(const id of queue){addCard(id,"New invoice");await sleep(90)}
   drain();
 };
@@ -279,5 +279,9 @@ $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;
   addCard(d.id,f.name);queue.push(d.id);stats();drain();e.target.value=""};
 document.querySelector('label[for="file"]').onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}};
 resetDesk();
+// Presenter links: ?ids=doc-a,doc-b&pace=0.7&auto=1 runs a chosen batch by itself.
+const QS=new URLSearchParams(location.search);
+if(QS.get("pace")){const o=document.createElement("option");o.value=QS.get("pace");o.textContent="Custom pace";$("pace").appendChild(o);$("pace").value=o.value}
+if(QS.get("auto"))setTimeout(()=>$("go").click(),400);
 </script>
 </body></html>

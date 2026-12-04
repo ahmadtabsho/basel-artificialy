@@ -21,4 +21,5 @@ cd /path/to/repo                 # the exp/final-analysis branch
 - **Marks on the page:** every word the OCR finds lights up as the scan passes; after the checks,
   each field is boxed where it is printed, green when it passes, red and magnified with its
   reason when a rule fails on it (`demo/scan.py`).
-- The speed menu has a slower "Presenter pace" for live demos.
+- The speed menu has a slower "Presenter pace" for live demos. A presenter link runs a chosen
+  batch by itself: `http://localhost:8765/?ids=doc-0b5cf9cdbd23,doc-04eb38afe645,doc-00429da844c7&pace=0.7&auto=1`.
