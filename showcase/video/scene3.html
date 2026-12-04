@@ -287,7 +287,7 @@ function s4(t) {
   return g + `</g>`;
 }
 function s5(t) {
-  const rows = [['Starting baseline', .777], ['v1  rules + QR-bill', .886], ['v2  grounding', .908], ['v4  VAT checks', .922], ['v5  billing days', .925], ['PrismAI, 1st place', FINAL]];
+  const rows = [['Starting baseline', .777], ['v1  rules + QR-bill', .886], ['v2  grounding', .908], ['v4  VAT checks', .922], ['v5  billing days', .925], ['PrismAI, final', FINAL]];
   let g = `<rect width="1920" height="1080" fill="#f3ead8"/><circle cx="1500" cy="200" r="600" fill="#fff" opacity=".35"/>`;
   g += `<text x="200" y="170" font-size="64" font-weight="700" fill="#2b2620">Public leaderboard score</text>`;
   rows.forEach(([lab, sc], i) => {
@@ -439,7 +439,7 @@ function sPrism(t) {
   return g + `</g>`;
 }
 function sScore(t) {
-  const rows = [['Starting baseline', .777], ['Rules pipeline', .925], ['Team classifier', .950], ['Merged pipeline', .952], ['PrismAI, 1st place', FINAL]];
+  const rows = [['Starting baseline', .777], ['Rules pipeline', .925], ['Team classifier', .950], ['Merged pipeline', .952], ['PrismAI, final', FINAL]];
   let g = `<rect width="1920" height="1080" fill="#f3ead8"/><circle cx="1500" cy="200" r="600" fill="#fff" opacity=".35"/>`;
   g += `<text x="200" y="190" font-size="64" font-weight="700" fill="#2b2620">Public leaderboard score</text>`;
   rows.forEach(([lab, sc], i) => {
@@ -473,7 +473,7 @@ const CAPS = [[.8, 5.6, 'Friday, 5 pm. 600 invoices still to pay.'], [6.6, 11.2,
 [16.6, 21, 'By hand: open, read, type, look up, compare. 600 times.'], [21.2, 24.6, 'Hours of it. Tired eyes start to slip.'], [24.8, 29.6, 'One wrong digit, and a fraudster gets paid.'],
 [30.4, 34.6, 'So Lena hands them to PrismAI.'], [35.6, 40.4, 'Every invoice goes through the prism.'], [40.6, 43.8, 'Apertus reads each field. The books check it.'],
 [44, 47.8, '8.1 % of 5’055 is not 509.50. Stopped.'], [48, 52.7, 'Honest invoices paid. Every refusal explained.'],
-[75.6, 80.6, `From 0.78 to ${FINAL.toFixed(3)}: first place on the leaderboard.`], [82.2, 86.6, 'Pay the honest ones. Stop the rest.']];
+[75.6, 80.6, `From 0.78 to ${FINAL.toFixed(3)}: a perfect public score, tied for first.`], [82.2, 86.6, 'Pay the honest ones. Stop the rest.']];
 const svg = document.getElementById('v');
 window.DUR = 92;
 window.setT = T => {
