@@ -119,6 +119,33 @@ def _printed_as_uid(uid: str, text: str) -> bool:
     return bool(rx.search(text))
 
 
+_SUB_LABEL = re.compile(
+    r"(total netto|netto|zwischensumme|nettobetrag|summe netto|total exkl|exkl\.? mwst|montant hors tva|total ht|"
+    r"sous-total|hors tva|subtotal|sub-total|net total|total excl|excl\.? vat|totale imponibile|imponibile|"
+    r"totale escl|subtotale|totale netto)", re.I)
+_SUB_AMOUNT = re.compile(r"(?<![\d.,'’°])(\d{1,3}(?:[ '’°.,]\d{3})+|\d+)(?:[.,](\d{2}))?(?![\d])")
+_VAT_RATES = (0.081, 0.026, 0.038, 0.077, 0.025, 0.037, 0.0, 0.2, 0.19, 0.21, 0.22, 0.17, 0.1, 0.055, 0.07, 0.16,
+              0.23, 0.13, 0.06)
+
+
+def _confirmed_subtotal(total: float, texts: list[str]) -> float | None:
+    """An amount printed after a subtotal label that gives the total through one VAT rate, to the cent.
+
+    OCR sometimes prints a thousands mark as "°" ("Total netto 1°350.00 CHF", test 8003), and the
+    amount is then dropped; the second read has it clean. Used only when the subtotal is empty.
+    """
+    found = set()
+    for text in texts:
+        for line in text.splitlines():
+            if not (m := _SUB_LABEL.search(line)):
+                continue
+            for a in _SUB_AMOUNT.finditer(line[m.end():]):
+                value = float(re.sub(r"[ '’°.,]", "", a.group(1)) + ("." + a.group(2) if a.group(2) else ""))
+                if 0 < value <= total and any(abs(round(value * (1 + r), 2) - total) < 0.011 for r in _VAT_RATES):
+                    found.add(round(value, 2))
+    return found.pop() if len(found) == 1 else None
+
+
 def _count(phrase: str, low: str) -> int:
     return len(re.findall(r"(?<!\w)" + re.escape(_spaced(phrase)) + r"(?!\w)", low))
 
@@ -253,6 +280,9 @@ def polish(ex: InvoiceExtraction, text: str, qr: list[str], register: Register,
         # Fails its check digits and no read prints it as a UID: made up (test 9252 builds it from IBAN digits).
         changes.append(f"issuer.uid {uid} -> None (printed in no read and fails its check digits)")
         ex.issuer.uid = None
+    if ex.subtotal is None and ex.total and (sub := _confirmed_subtotal(float(ex.total), [text, second_text])):
+        changes.append(f"subtotal None -> {sub} (labelled amount; x VAT rate = the total)")
+        ex.subtotal = sub
     changes += _billing_day(ex, text, history or {}, doc_id)
     changes += _due_from_term(ex, text)
 
