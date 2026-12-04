@@ -1,6 +1,9 @@
 """Tests of the repairs made after extraction: each mends or drops one kind of copy error."""
 
-from invoice_triage.pipeline import repair_copy_errors
+import json
+
+from invoice_triage.features import ExtractionExtras
+from invoice_triage.pipeline import repair_copy_errors, reread_amounts
 from invoice_triage.tools.qr import PaymentQr
 from utils.models import InvoiceExtraction
 
@@ -109,3 +112,42 @@ def test_a_different_spelling_in_the_qr_code_is_not_taken():
     qr = PaymentQr(kind="swiss_qr_bill", creditor_name="Rosi Sàrl")
     repair_copy_errors(invoice, "Rossi Sarl", qr)
     assert invoice.issuer.name == "Rossi Sarl"
+
+
+class FakeClient:
+    """Answers the amounts re-read with a fixed JSON object."""
+
+    def __init__(self, answer: dict) -> None:
+        self.answer, self.calls = answer, 0
+
+    def text(self, messages, **kwargs) -> str:
+        self.calls += 1
+        return json.dumps(self.answer)
+
+
+def amounts(subtotal, vat_total, total) -> dict:
+    return {"subtotal": subtotal, "vat_lines": [], "vat_total": vat_total, "total": total}
+
+
+def test_a_misread_vat_figure_is_replaced_by_the_printed_one_read_again():
+    invoice = extraction(subtotal=7154.48, total=7733.99)
+    extras = ExtractionExtras(vat_total=426.07)
+    client = FakeClient(amounts(7154.48, 579.51, 7733.99))
+    text = "Netto 7'154.48  MWST 8.1% 579.51  Total CHF 7'733.99"
+    reread_amounts(client, invoice, extras, text)
+    assert extras.vat_total == 579.51
+
+
+def test_a_value_read_again_that_the_invoice_does_not_print_is_ignored():
+    invoice = extraction(subtotal=2497.5, total=26998.0)
+    extras = ExtractionExtras(vat_total=202.3)
+    client = FakeClient(amounts(2497.5, 24500.5, 26998.0))
+    reread_amounts(client, invoice, extras, "Netto 2497.50  MWST 202.30  Total 26998.00")
+    assert extras.vat_total == 202.3
+
+
+def test_amounts_that_add_up_are_not_read_again():
+    invoice = extraction(subtotal=100.0, total=108.1)
+    client = FakeClient(amounts(None, None, None))
+    reread_amounts(client, invoice, ExtractionExtras(vat_total=8.1), "Netto 100.00 MWST 8.10")
+    assert client.calls == 0

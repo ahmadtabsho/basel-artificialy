@@ -13,7 +13,7 @@ from utils.metric import SubmissionReader
 from utils.models import InvoiceExtraction
 
 from .. import checks
-from ..features import ExtractionExtras
+from ..features import ExtractionExtras, VatLine
 from ..llm import ApertusClient
 from .qr import PaymentQr
 
@@ -216,3 +216,52 @@ def extract_fields(
     return ExtractionResult(
         extraction=extraction, extras=extras, repairs=MAX_REPAIRS + 1, raw_answer=raw
     )
+
+
+VERIFY_PROMPT = """\
+You check the amounts read off an invoice. The invoice is a scan or a photo turned into text by \
+OCR, so tables may be split or their columns shuffled. Find each amount by its label and copy it \
+exactly as printed.
+
+- subtotal: the total before VAT, labelled e.g. Netto, Total exkl. MWST, Zwischensumme, Total HT, \
+Sous-total, Imponibile, Totale netto, Subtotal, Net total. Not a VAT base of the VAT table, not \
+a line amount. null if no such label is printed.
+- vat_lines: each line of the VAT summary: rate in percent, base, VAT amount, as printed.
+- vat_total: the VAT amount printed as the invoice's total VAT (MWST, TVA, IVA, VAT). With one \
+VAT line, its amount.
+- total: the amount due including VAT, labelled e.g. Total, Gesamtbetrag, Rechnungsbetrag, \
+Total TTC, Montant dû, Totale, Amount due. null if no such label is printed.
+
+Never compute an amount and never correct one: an invoice whose amounts do not add up must be \
+returned as printed, because that is what is being checked. Amounts are numbers with a decimal \
+point (1'234.50 and 1.234,50 are both 1234.5)."""
+
+
+class AmountsAnswer(BaseModel):
+    """The amounts of an invoice, read again on their own."""
+
+    subtotal: float | None
+    vat_lines: list[VatLine]
+    vat_total: float | None
+    total: float | None
+
+
+def verify_amounts(client: ApertusClient, document_text: str) -> AmountsAnswer | None:
+    """Read the amounts of an invoice again, with a prompt about amounts only.
+
+    Used for invoices whose amounts do not add up: a misread VAT figure looks like a falsified
+    one. The prompt does not say which value would make them add up, so a printed error stays.
+    """
+    schema = AmountsAnswer.model_json_schema()
+    messages = [
+        {"role": "system", "content": VERIFY_PROMPT},
+        {"role": "user", "content": f"Invoice:\n{document_text}"},
+    ]
+    raw = client.text(
+        messages, json_schema=_strict(schema, schema.get("$defs", {})), max_tokens=1500
+    )
+    try:
+        return AmountsAnswer.model_validate_json(raw)
+    except ValidationError as error:
+        logger.info("Invalid amounts answer: %s", error)
+        return None

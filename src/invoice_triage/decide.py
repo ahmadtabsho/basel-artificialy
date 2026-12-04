@@ -14,6 +14,8 @@ from .features import InvoiceFlags
 # (see `python -m invoice_triage.evaluate`, which reports every rule's hits per class).
 # `vat_rate_mismatch` and `line_items_mismatch` depend on reading many numbers right, so they
 # are only features of the classifier until a run on extracted train shows them safe.
+# `reference_invalid` refuses no invoice on the correct train extractions and caught no refused
+# one on a full run, where it refused one to pay (a misread reference): a feature only.
 HARD_RULES: tuple[str, ...] = (
     "vendor_unknown",
     "uid_invalid",
@@ -22,7 +24,6 @@ HARD_RULES: tuple[str, ...] = (
     "iban_not_registered",
     "iban_country_differs",
     "number_missing",
-    "reference_invalid",
     "qrr_without_qr_iban",
     "qr_iban_without_qrr",
     "duplicate_paid",

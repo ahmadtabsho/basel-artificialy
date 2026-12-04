@@ -28,11 +28,17 @@ from . import checks
 from .config import CACHE_DIR, DATA_DIR, LLM_NAME, RANDOM_SEED, TRAIN_LABELS_PATH
 from .db import CompanyDatabase
 from .decide import Decision, DecisionModel
-from .features import ExtractionExtras, InvoiceFlags, batch_keys, compute_flags
+from .features import (
+    AMOUNT_TOLERANCE,
+    ExtractionExtras,
+    InvoiceFlags,
+    batch_keys,
+    compute_flags,
+)
 from .llm import ApertusClient
 from .tools.document import read_document
 from .tools.examples import ExampleIndex
-from .tools.extract import extract_fields
+from .tools.extract import extract_fields, verify_amounts
 from .tools.qr import PaymentQr, read_payment_qr
 
 logger = logging.getLogger(__name__)
@@ -192,6 +198,41 @@ def repair_copy_errors(extraction: InvoiceExtraction, text: str, qr: PaymentQr |
     return repairs
 
 
+def reread_amounts(
+    client: ApertusClient, extraction: InvoiceExtraction, extras: ExtractionExtras, text: str
+) -> list[str]:
+    """Read the amounts again when net + VAT != total; say what changed.
+
+    A misread VAT figure looks like a falsified one. The amounts are read again with a prompt
+    about amounts only, which does not say which value would make them add up. A value read
+    again replaces the first only if its digits are printed: a printed error stays. On train
+    this cleared 4 of 8 good invoices refused for their arithmetic and none of 31 falsified ones.
+    """
+    net, vat, total = extraction.subtotal, extras.vat_total, extraction.total
+    if net is None or vat is None or total is None or abs(net + vat - total) <= AMOUNT_TOLERANCE:
+        return []
+    answer = verify_amounts(client, text)
+    if answer is None:
+        return []
+    digits = _digits(text)
+    changes = []
+    if (
+        answer.vat_total is not None
+        and answer.vat_total != vat
+        and _amount_is_printed(answer.vat_total, digits)
+    ):
+        changes.append(f"vat_total {vat!r} -> {answer.vat_total!r} (read again)")
+        extras.vat_total, extras.vat_lines = answer.vat_total, answer.vat_lines
+    if (
+        answer.subtotal is not None
+        and answer.subtotal != net
+        and _amount_is_printed(answer.subtotal, digits)
+    ):
+        changes.append(f"subtotal {net!r} -> {answer.subtotal!r} (read again)")
+        extraction.subtotal = answer.subtotal
+    return changes
+
+
 def read_invoice(
     pdf_path: Path, client: ApertusClient, examples: ExampleIndex | None, shots: int
 ) -> InvoiceRecord:
@@ -200,6 +241,7 @@ def read_invoice(
     nearest = examples.nearest(text, shots, exclude_id=pdf_path.stem) if examples else None
     result = extract_fields(client, text, qr, nearest)
     repairs = repair_copy_errors(result.extraction, text, qr)
+    repairs += reread_amounts(client, result.extraction, result.extras, text)
     return InvoiceRecord(
         id=pdf_path.stem,
         qr=qr,
