@@ -2,7 +2,7 @@
 
 **Hack Apertus Basel, challenge partner Artificialy, December 2026**  
 **Team PrismAI:** TAB Ahmad Tabsho, Tacdin Özmen, Roya Salehi, Yunie Lee, Vinayak Kashyap  
-**Model:** Apertus v1.5 70B (`apertus-v1-5-70b`, OpenAI-compatible gateway). **Result:** public leaderboard **0.99807, 1st place**.  
+**Model:** Apertus v1.5 70B (`apertus-v1-5-70b`, OpenAI-compatible gateway). **Result:** public leaderboard **1.00000** (perfect public half, tied for first).  
 **Code:** `github.com/ahmadtabsho/basel-artificialy`, branch `exp/final-analysis` (pipeline, rules, `ANALYSIS_final.md`).
 
 ## Summary
@@ -103,15 +103,23 @@ to the registered one was refused too: every train invoice with one is `not_pay`
 | Merged pipeline (v8) | five switches ported from the rules pipeline, IBAN/UID re-read | CV 0.9652 | 0.95221 |
 | 2-shot pipeline | Latin OCR, two worked examples, 19 rules | 0.9846 | 0.99507 |
 | + re-read + clean-up (v10) | Section 4, first 8 rules | 0.9876 | 0.99538 |
-| **+ QR number, due terms (v11, final)** | Section 4, all rules | **0.9890** | **0.99807 (1st)** |
+| + QR number, due terms (v11) | Section 4, rules 1–10 | 0.9890 | 0.99807 |
+| + printed issue dates (v12) | billing-day guard, column-table dates | 0.9891 | 0.99923 |
+| + second OCR read (v13) | contrast-enhanced re-read: missed light lines, made-up UID dropped | 0.9891 | 0.99961 |
+| **+ confirmed subtotal (v14, final)** | empty subtotal filled only when amount × VAT rate = total | **0.9891** | **1.00000** |
 
-On the 400 train invoices the final pipeline reaches extraction 0.9984 and balanced accuracy 0.9906 (4 wrong decisions:
-3 bad invoices paid, 1 good refused). On the public half all decisions are right: a single wrong decision would cost about
-0.01. The remaining 0.00193 is about five weight points, roughly two wrong fields out of some 1,100. The extraction loss
-on train went from 0.00558 to 0.00158 with the clean-up.
+On the 400 train invoices the final pipeline reaches extraction 0.9985 and balanced accuracy 0.9906 (4 wrong decisions:
+3 bad invoices paid, 1 good refused). On the public half every decision and every scored field is right (1.00000). The last four steps
+(v11 to v14) each changed only fields that we checked against the page image, and each rule was run on all 400 train
+invoices first: none broke a train field. The extraction loss on train went from 0.00558 to 0.00148 with the clean-up.
 
-**Final selections:** v11 (0.99807) and v10 (0.99538). Most clean-up fixes sit on the private half, which the public board
-cannot show.
+v13 adds a second OCR read of each scanned page (grey, auto-contrast, sharpened, 180 dpi). Photographed pages print some
+lines in a light colour that the first read skipped, so the true issue and due dates never reached Apertus. The second
+read is used only where the first read has no labelled date of that kind.
+
+**Final selections:** v14 (1.00000) and v13 (0.99961). The final test set runs through the same pipeline with one
+command, `src/final_run.py` (see `FINAL_RUN.md`): checked inputs, a retry for failed invoices, and every row validated
+before the CSV is written.
 
 ## 6. Error analysis
 

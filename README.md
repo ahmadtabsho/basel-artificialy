@@ -11,7 +11,7 @@ The submission must comply with the [HackApertus T&C](https://hackapertus.ch/ter
 
 ## PrismAI: reproduce our best submission
 
-Public score **0.99807** (1st place on 2026-12-04). Every answer comes from Apertus; everything
+Public score **1.00000** (perfect public half, tied for first on 2026-12-04). Every answer comes from Apertus; everything
 after it is deterministic code. The file is rebuilt byte for byte from the LLM cache, with
 0 Apertus calls.
 
@@ -46,12 +46,24 @@ The polish rules only use values printed on the page or learned from train label
 | Pipeline | 0.9846 (extraction 0.9939, balanced accuracy 0.9906) | 0.99507 |
 | + `--reread-ids` | 0.9850 | 0.99507 (its change is on the private half) |
 | + `--polish` (v10) | about 0.9876 (extraction loss 0.00558 to 0.00254: 16 fields fixed, 0 broken) | 0.99538 |
-| + QR number, due terms (v11) | about 0.9890 (extraction loss 0.00158: 20 fields fixed, 0 broken) | **0.99807** |
+| + QR number, due terms (v11) | about 0.9890 (extraction loss 0.00158: 20 fields fixed, 0 broken) | 0.99807 |
+| + printed issue dates (v12) | 0.9891 (1 fixed, 0 broken) | 0.99923 |
+| + second OCR read (v13) | 0.9891 (0 fixed, 0 broken: train has no such misses) | 0.99961 |
+| + confirmed subtotal (v14) | 0.9891 (0 fixed, 0 broken) | **1.00000** |
 
 Rules we tested and refused because they broke more train fields than they fixed: taking the other
 team pipeline's value when it matches the register (0 fixed, 3 broken) or when only it is printed
 (2 fixed, 10 broken), and register spellings confirmed by a sharper re-read (all 55 train disputes
 were planted misspellings). The full error analysis is in `ANALYSIS_final.md`.
+
+### Final test set: one command
+
+```bash
+.venv/bin/python -m src.final_run --pdfs /path/to/final/pdfs --template /path/to/submission.csv --out submissions/final.csv
+```
+
+Checks the key, the GPU and the few-shot cache, runs the v14 pipeline, retries failed invoices once and validates every
+row before writing. Details and timings in [FINAL_RUN.md](FINAL_RUN.md).
 
 ### Commands
 
