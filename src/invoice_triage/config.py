@@ -1,6 +1,7 @@
 """Paths and settings of a run, read from the environment (and `.env`, which Git ignores)."""
 
 import os
+import subprocess
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -19,3 +20,17 @@ LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "https://gateway.keera.ch/api/v1")
 LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
 
 RANDOM_SEED = 0
+
+
+def git_commit() -> str:
+    """The short id of the checked-out commit, for the experiment log."""
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=True,
+            cwd=REPOSITORY_DIR,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"

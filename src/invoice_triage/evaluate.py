@@ -11,7 +11,6 @@ pipeline run on train: the score is then the one to expect on test, reading erro
 import argparse
 import itertools
 import json
-import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -23,19 +22,10 @@ from sklearn.model_selection import StratifiedKFold
 from utils.constants import Disposition
 from utils.metric import SubmissionReader
 
-from .config import EXPERIMENT_LOG_PATH, RANDOM_SEED, TRAIN_LABELS_PATH
+from .config import EXPERIMENT_LOG_PATH, RANDOM_SEED, TRAIN_LABELS_PATH, git_commit
 from .db import CompanyDatabase
 from .decide import HARD_RULES, DecisionModel
 from .features import InvoiceFlags, batch_keys, compute_flags
-
-
-def _git_commit() -> str:
-    try:
-        return subprocess.run(
-            ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True
-        ).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        return "unknown"
 
 
 def main() -> None:
@@ -114,7 +104,7 @@ def main() -> None:
                 json.dumps(
                     {
                         "time": datetime.now(UTC).isoformat(timespec="seconds"),
-                        "commit": _git_commit(),
+                        "commit": git_commit(),
                         "experiment": (
                             f"decision_cv_on_{arguments.audit.name}"
                             if arguments.audit
