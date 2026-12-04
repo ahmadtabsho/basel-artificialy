@@ -15,4 +15,10 @@ cd /path/to/repo                 # the exp/final-analysis branch
   Apertus call and every decision matches the final submission (v11).
 - **Upload a PDF** reads a new invoice for real: OCR on this machine, Apertus through the gateway
   in `.env`.
+- **Real timings:** each page is scanned live on the GPU (render, QR decode, OCR) and the
+  milliseconds are shown; median over 50 test invoices: 469 ms per page, 976 ms per scanned
+  invoice, 90 ms for a digital PDF. The decision still uses the cached reading, so it matches v11.
+- **Marks on the page:** every word the OCR finds lights up as the scan passes; after the checks,
+  each field is boxed where it is printed, green when it passes, red and magnified with its
+  reason when a rule fails on it (`demo/scan.py`).
 - The speed menu has a slower "Presenter pace" for live demos.

@@ -37,6 +37,8 @@ from src.polish import Register, polish, train_dates, train_references
 from src.validator import InvoiceValidator
 from src.vendor_dates import VendorBillingDayFixer
 
+from demo.scan import RULE_FIELDS, locate, scan, warm_up
+
 HERE = Path(__file__).resolve().parent
 PORT = 8765
 
@@ -122,6 +124,7 @@ class Desk:
                 if e.get("number") and e["issuer"].get("uid"):
                     self.batch_counts[(checks.normalize_uid(e["issuer"]["uid"]), checks.compact(e["number"]))] += 1
         self.lock = threading.Lock()
+        self.scan_lock = threading.Lock()
 
     def pdf_path(self, doc_id: str) -> tuple[Path, str]:
         up = HERE / "uploads" / f"{doc_id}.pdf"
@@ -132,6 +135,9 @@ class Desk:
     def run(self, doc_id: str, emit, pace: float) -> None:
         pdf, split = self.pdf_path(doc_id)
         s = self.settings
+        with self.scan_lock:  # the GPU scans one page at a time; timings stay honest
+            live = scan(pdf)
+        emit("scan", live)
         t0 = time.time()
         doc = get_or_read_doc(pdf, s.cache_dir, split, dpi=180)
         qr = doc.swiss_qr
@@ -163,9 +169,21 @@ class Desk:
         emit("reread", {"changes": changes, "fields": fields(ex)})
         time.sleep(pace * 0.6)
 
+        t0 = time.perf_counter()
         disposition, reasons = self.validator.decide(analysis, doc=doc, batch_counts=self.batch_counts)
+        check_ms = (time.perf_counter() - t0) * 1000
         keys = [r.partition(":")[0] for r in reasons]
-        emit("check", {"checks": [
+        flds = fields(ex)
+        where = locate(flds, live["boxes"])
+        bad: dict[str, list[str]] = {}
+        for r in reasons:
+            for name in RULE_FIELDS.get(r.partition(":")[0], []):
+                bad.setdefault(name, []).append(plain(r))
+        emit("marks", {"marks": [
+            {"field": name, "ok": name not in bad, "why": bad.get(name, []),
+             "value": next(f["value"] for f in flds if f["name"] == name), "boxes": spans}
+            for name, spans in where.items()]})
+        emit("check", {"ms": round(check_ms, 1), "checks": [
             {"id": cid, "label": label,
              "ok": not any(k in rule_keys for k in keys),
              "why": [plain(r) for r in reasons if r.partition(":")[0] in rule_keys]}
@@ -220,7 +238,7 @@ class Handler(BaseHTTPRequestHandler):
             doc_id = url.path.rsplit("/", 1)[-1].removesuffix(".png")
             pdf, _ = DESK.pdf_path(doc_id)
             with pymupdf.open(pdf) as d:
-                png = d[0].get_pixmap(dpi=int(q.get("dpi", ["110"])[0])).tobytes("png")
+                png = d[min(int(q.get("p", ["0"])[0]), d.page_count - 1)].get_pixmap(dpi=int(q.get("dpi", ["110"])[0])).tobytes("png")
             return self._send(png, "image/png")
         if url.path == "/api/run":
             doc_id = q["id"][0]
@@ -262,6 +280,7 @@ def main() -> None:
     global DESK
     print("Loading the pipeline (register, examples, cache)...", flush=True)
     DESK = Desk()
+    print(f"OCR model loaded on the {warm_up()}", flush=True)
     logo = DESK.settings.repo_root / "demo" / "logo.jpeg"
     if not logo.exists():
         for cand in (DESK.settings.repo_root.parent / "basel-artificialy" / "prismAILogo.jpeg",):
