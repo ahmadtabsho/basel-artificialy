@@ -56,7 +56,7 @@ def _extract_one(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run invoice extraction & decision pipeline.")
-    parser.add_argument("--split", choices=["train", "test"], default="train")
+    parser.add_argument("--split", default="train", help="data/<split> folder: train, test, or a new one (final)")
     parser.add_argument("--limit", type=int, default=20, help="Number of invoices (0 = all).")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output", type=Path, default=None)
