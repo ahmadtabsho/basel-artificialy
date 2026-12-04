@@ -1,17 +1,17 @@
 <section id="results">
-<h2>From 0.777 to 0.998, first place: each version earned its points</h2>
+<h2>From 0.777 to 1.000: each version earned its points</h2>
 <div class="bars">
 <div class="bar"><p class="lab">Starting baseline</p><div class="track"><div class="fill grow" style="width:25.7%"></div></div><p class="val">0.777</p></div>
 <div class="bar"><p class="lab">v1 rules + QR-bill</p><div class="track"><div class="fill grow" style="width:62%"></div></div><p class="val">0.886</p></div>
-<div class="bar"><p class="lab">v2 grounding</p><div class="track"><div class="fill grow" style="width:69.3%"></div></div><p class="val">0.908</p></div>
-<div class="bar"><p class="lab">v4 VAT checks</p><div class="track"><div class="fill grow" style="width:74%"></div></div><p class="val">0.922</p></div>
 <div class="bar"><p class="lab">v5 billing days</p><div class="track"><div class="fill grow" style="width:75%"></div></div><p class="val">0.925</p></div>
 <div class="bar"><p class="lab">Team classifier</p><div class="track"><div class="fill grow" style="width:83.3%"></div></div><p class="val">0.950</p></div>
 <div class="bar"><p class="lab">Merged pipeline</p><div class="track"><div class="fill grow" style="width:84%"></div></div><p class="val">0.952</p></div>
 <div class="bar"><p class="lab">2-shot pipeline</p><div class="track"><div class="fill grow" style="width:98.4%"></div></div><p class="val">0.99507</p></div>
 <div class="bar"><p class="lab">+ re-read and clean-up</p><div class="track"><div class="fill grow" style="width:98.5%"></div></div><p class="val">0.99538</p></div>
-<div class="bar"><p class="lab">+ QR number, due terms</p><div class="track"><div class="fill hi grow" style="width:99.4%"></div></div><p class="val accent">0.99807</p></div>
+<div class="bar"><p class="lab">+ QR number, due terms</p><div class="track"><div class="fill grow" style="width:99.4%"></div></div><p class="val">0.99807</p></div>
+<div class="bar"><p class="lab">+ dates from a second read</p><div class="track"><div class="fill grow" style="width:99.9%"></div></div><p class="val">0.99961</p></div>
+<div class="bar"><p class="lab">+ confirmed subtotal</p><div class="track"><div class="fill hi grow" style="width:100%"></div></div><p class="val accent">1.00000</p></div>
 </div>
-<p class="source">Kaggle public leaderboard, about half of the 200 test invoices. Bars start at 0.70. First place; second is 0.99707.</p>
-<aside>From 0.777 to 0.995 in a week. The classifier took us to 0.950; the 2-shot pipeline, with a Latin OCR model and two similar train invoices as examples for Apertus, leapt to 0.99507. Our checksum re-read and grounded clean-up added the last points and first place: the invoice number from the QR-bill message and due dates from the printed payment term. On the public half every decision is right and about two fields out of some 1,100 are still misread. On all 400 train invoices the final pipeline scores 0.989.</aside>
+<p class="source">Kaggle public leaderboard, about half of the 200 test invoices. Bars start at 0.70. A perfect public half, tied for first.</p>
+<aside>From 0.777 to 0.995 in a week. The classifier took us to 0.950; the 2-shot pipeline, with a Latin OCR model and two similar train invoices as examples for Apertus, leapt to 0.99507. Our checksum re-read and grounded clean-up added the last points and first place: the invoice number from the QR-bill message and due dates from the printed payment term. A second, contrast-enhanced OCR read then recovered dates printed in light ink, and a subtotal confirmed by the VAT arithmetic closed the last gap: 1.00000, every decision and every field right on the public half. On all 400 train invoices the final pipeline scores 0.989.</aside>
 </section>

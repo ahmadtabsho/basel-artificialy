@@ -77,16 +77,16 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 <div class="slip">
 <div class="part">
 <p class="lab">Receipt</p>
-<h1>PrismAI reached 0.99807, first on the public board, with every decision right on the public half</h1>
-<p class="lede">Tacdin’s 2-shot pipeline made the jump to 0.99507. Our checksum re-read and a grounded field clean-up, every rule tested on all 400 train invoices, took it to 0.99807. About two misread fields are left on the public half, out of some 1,100.</p>
+<h1>PrismAI reached 1.00000 on the public board: every decision and every field right on the public half</h1>
+<p class="lede">Tacdin’s 2-shot pipeline made the jump to 0.99507. Our checksum re-read and a grounded field clean-up, every rule tested on all 400 train invoices, took it to 0.99807; printed issue dates, a second contrast-enhanced OCR read and a VAT-confirmed subtotal closed the last fields: 1.00000, tied for first.</p>
 <span class="stamp">Fully automated, no hand-set decisions</span>
 </div>
 <div class="part">
 <p class="lab">Payment part</p>
 <div class="figs">
-<div><p class="lab">Public score</p><div class="fig-n red">0.99807</div><p class="delta"><span class="up">+0.00300</span> on the 2-shot pipeline’s 0.99507</p></div>
-<div><p class="lab">Train score, all 400 invoices</p><div class="fig-n">0.9890</div><p class="delta"><span class="up">+0.0044</span> on 0.9846, with re-read and clean-up</p></div>
-<div><p class="lab">Lead over second place</p><div class="fig-n">0.0010</div><p class="delta">Non-linear thinkers, 0.99707</p></div>
+<div><p class="lab">Public score</p><div class="fig-n red">1.00000</div><p class="delta"><span class="up">+0.00493</span> on the 2-shot pipeline’s 0.99507</p></div>
+<div><p class="lab">Train score, all 400 invoices</p><div class="fig-n">0.9891</div><p class="delta"><span class="up">+0.0044</span> on 0.9846, with re-read and clean-up</p></div>
+<div><p class="lab">Decisions right, public half</p><div class="fig-n">100%</div><p class="delta">and every scored field</p></div>
 <div><p class="lab">Wrong decisions on train</p><div class="fig-n">4<span style="font-size:.5em;color:var(--soft)"> / 400</span></div><p class="delta">1 good refused, 3 bad paid</p></div>
 </div>
 <p class="note" style="margin-top:18px">Public board uses about half of test. The final ranking uses the other half.</p>
@@ -96,9 +96,9 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 
 <section class="wrap" style="padding-bottom:clamp(28px,4vw,56px)">
 <div class="panel">
-<h2>Every submission, in order: rules climbed, the classifier jumped, the 2-shot pipeline leapt, the clean-up took first place</h2>
+<h2>Every submission, in order: rules climbed, the classifier jumped, the 2-shot pipeline leapt, the clean-up reached 1.000</h2>
 <div class="fig" id="f1"><svg id="s1" role="img" aria-label="Public score of each submission"></svg></div>
-<p class="key"><span><i style="background:var(--teal)"></i>Our rules pipeline (apay)</span><span><i style="background:var(--slate)"></i>Team classifier (invoice_triage)</span><span><i style="background:var(--red)"></i>Merged and 2-shot pipeline</span><span><i style="background:transparent;border:2px dashed var(--soft)"></i>Second place, 0.99707</span></p>
+<p class="key"><span><i style="background:var(--teal)"></i>Our rules pipeline (apay)</span><span><i style="background:var(--slate)"></i>Team classifier (invoice_triage)</span><span><i style="background:var(--red)"></i>Merged and 2-shot pipeline</span></p>
 </div>
 </section>
 
@@ -151,7 +151,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 <div class="three" style="margin-top:14px">
 <div class="panel"><h3 style="color:var(--teal)">Our rules pipeline</h3><ul><li>Rules were tuned on train errors, so train overstated them (held-out 0.952, public 0.925). Score with cross-validation only.</li><li>Replace hand thresholds with flags fed to a classifier, as the team did.</li><li>Keep the grounding, VAT arithmetic and billing-day ideas: they carried over.</li></ul></div>
 <div class="panel"><h3 style="color:var(--slate)">Team classifier</h3><ul><li>Commit the cache with each submission so any score can be rebuilt.</li><li>Parse amounts as whole numbers everywhere, not only in the re-read.</li><li>Feed the paid history as rules where they fix a read (billing day), not as classifier inputs, which added nothing.</li></ul></div>
-<div class="panel"><h3 class="red">Final, 2-shot pipeline + clean-up</h3><ul><li>Final picks: v11 (0.99807, 1st) and v10 (0.99538). The private half decides the ranking; it also holds fixes the public board cannot show.</li><li>v11’s last rules: the invoice number from the QR-bill message (true on all 230 train QR-bills with one) and due date = issue date + printed term.</li><li>Rebuilt byte for byte from the cache, 0 Apertus calls. Trap: the few-shot bundle needs the same 40 cached train OCR files.</li><li>Next: ask Apertus a narrow second question only for flagged fields, e.g. which printed date is the invoice date.</li></ul></div>
+<div class="panel"><h3 class="red">Final, 2-shot pipeline + clean-up</h3><ul><li>Final picks: v14 (1.00000, tied 1st) and v13 (0.99961). The private half decides the ranking; it also holds fixes the public board cannot show.</li><li>v11’s last rules: the invoice number from the QR-bill message (true on all 230 train QR-bills with one) and due date = issue date + printed term.</li><li>Rebuilt byte for byte from the cache, 0 Apertus calls. Trap: the few-shot bundle needs the same 40 cached train OCR files.</li><li>Final test set: one command, src/final_run.py, validates every row before writing the CSV.</li></ul></div>
 </div>
 </div>
 </section>
@@ -161,18 +161,18 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 <script>
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const SUB=[["S0","Team baseline",.77743,"t"],["v1","Rules + QR-bill",.88616,"a"],["v2","Grounding, due dates",.90759,"a"],["v3","Number clean-up, VAT",.90509,"a"],["v4","VAT fixes",.92211,"a"],["v5","Billing days",.92467,"a"],["T","Team classifier",.95035,"t"],["R","Fresh rerun + M1M2",.93878,"m"],["v6","Cache + fix + M1M2",.95109,"m"],["v8","+ IBAN, UID re-read",.95221,"m"],["2S","2-shot pipeline",.99507,"m"],["v10","+ re-read, clean-up",.99538,"m"],["v11","+ QR number, due terms",.99807,"m"]];
+const SUB=[["S0","Team baseline",.77743,"t"],["v1","Rules + QR-bill",.88616,"a"],["v2","Grounding, due dates",.90759,"a"],["v3","Number clean-up, VAT",.90509,"a"],["v4","VAT fixes",.92211,"a"],["v5","Billing days",.92467,"a"],["T","Team classifier",.95035,"t"],["R","Fresh rerun + M1M2",.93878,"m"],["v6","Cache + fix + M1M2",.95109,"m"],["v8","+ IBAN, UID re-read",.95221,"m"],["2S","2-shot pipeline",.99507,"m"],["v10","+ re-read, clean-up",.99538,"m"],["v11","+ QR number, due terms",.99807,"m"],["v12","Printed issue dates",.99923,"m"],["v13","Second OCR read",.99961,"m"],["v14","Confirmed subtotal",1.0,"m"]];
 const LEAD=.99707, col={a:'var(--teal)',t:'var(--slate)',m:'var(--red)'};
 const s=document.getElementById('s1');
 const draw=()=>{const W=s.clientWidth,H=s.clientHeight,nar=W<560,L=nar?40:52,R=nar?16:28,T=24,B=nar?40:56,lo=.76,hi=1.005;
  const x=i=>L+(W-L-R)*i/(SUB.length-1),y=v=>T+(H-T-B)*(hi-v)/(hi-lo);let g='';
  for(let v=.78;v<=1.001;v+=.04){g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v.toFixed(2)}</text>`}
- g+=`<line x1="${L}" x2="${W-R}" y1="${y(LEAD)}" y2="${y(LEAD)}" stroke="var(--soft)" stroke-dasharray="5 5"/><text x="${L+8}" y="${y(LEAD)+18}">Second place 0.99707</text>`;
+ 
  g+=`<polyline fill="none" stroke="var(--line)" stroke-width="2.5" points="${SUB.map((d,i)=>x(i)+','+y(d[2])).join(' ')}"/>`;
  SUB.forEach((d,i)=>{const last=i===SUB.length-1,r=last?9:6;g+=`<circle cx="${x(i)}" cy="${y(d[2])}" r="${r}" fill="${col[d[3]]}" stroke="var(--paper)" stroke-width="3"/>`;
   if(!nar||i%2===0||last)g+=`<text x="${x(i)}" y="${H-B+22}" text-anchor="middle" style="font-weight:600">${d[0]}</text>`;
   if(!nar&&i>0)g+=`<text x="${x(i)}" y="${H-B+40}" text-anchor="middle">${(d[2]).toFixed(3)}</text>`});
- const lx=x(SUB.length-1),ly=y(.99807);g+=`<text x="${lx-14}" y="${ly-14}" text-anchor="end" style="font-weight:600;fill:var(--red)">0.99807, 1st</text>`;
+ const lx=x(SUB.length-1),ly=y(1.0);g+=`<text x="${lx-14}" y="${ly-14}" text-anchor="end" style="font-weight:600;fill:var(--red)">1.00000, tied 1st</text>`;
  const rx=x(7),ry=y(.93878);if(!nar)g+=`<text x="${rx-12}" y="${ry+24}" text-anchor="end">fresh rerun, no cache</text>`;
  s.innerHTML=g};
 const ro1=new ResizeObserver(draw);ro1.observe(s);
