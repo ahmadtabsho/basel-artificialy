@@ -1,0 +1,222 @@
+id,field,main,alt
+doc-00429da844c7,issuer.uid,CHE-006.160.300,
+doc-00429da844c7,subtotal,9275.0,7155.0
+doc-04eb38afe645,issuer.name,Vlachos Security S.A.,Viachos Security S.A.
+doc-09cd25cd0b64,issuer.uid,CHE-506.453.549,
+doc-09cd25cd0b64,subtotal,28918.0,31251.12
+doc-09cd25cd0b64,total,31251.12,
+doc-0b5cf9cdbd23,subtotal,859.0,
+doc-0de6d7e239e5,issued_on,2026-01-14,
+doc-0de6d7e239e5,due_on,2026-02-13,
+doc-0de6d7e239e5,issuer.uid,CHE-606.157.778,
+doc-0de6d7e239e5,subtotal,58199.1,62913.23
+doc-0f4b0132c7d3,issuer.address.street,Rue de l'Industrie,Rue de l'industrie
+doc-0f4b0132c7d3,payment.iban,LU047473774832815646,
+doc-0fb67f0d8b01,subtotal,38234.4,30515.4
+doc-13a59dfdc03f,total,86966.5,
+doc-14d44e1a7b2b,due_on,2026-03-20,2026-03-30
+doc-14d44e1a7b2b,issuer.uid,CHE-887.055.177,
+doc-14d44e1a7b2b,issuer.address.country,CH,
+doc-14d44e1a7b2b,total,9972.23,
+doc-14d44e1a7b2b,payment.iban,CH9226841251653604339,
+doc-1ab20fe682f6,issuer.uid,CHE-005.891.743,
+doc-1c3830fea99b,subtotal,18682.0,1515.0
+doc-1c3830fea99b,total,20034.03,18682.0
+doc-21267c05244a,issued_on,2025-10-01,
+doc-21267c05244a,due_on,2025-10-21,
+doc-21267c05244a,issuer.uid,CHE-950.279.642,
+doc-21267c05244a,issuer.address.street,Stadtstraße,Stadt
+doc-21267c05244a,issuer.address.house_number,14,
+doc-21267c05244a,issuer.address.zip,1100,
+doc-21267c05244a,issuer.address.city,Wien,Stadt
+doc-21267c05244a,issuer.address.country,AT,CH
+doc-21267c05244a,payment.iban,AT816740867747012926,
+doc-22e3c090852c,issuer.uid,CHE-233.198.789,
+doc-22e3c090852c,issuer.address.zip,1990-207,1990
+doc-22e3c090852c,total,15418.79,
+doc-235e12a83e6a,issuer.uid,CHE-167.624.861,
+doc-256b33d16a23,issuer.uid,CHE-464.856.000,
+doc-2b354ef9fd2e,payment.reference,RF05868743817007,
+doc-2cedcd66db70,issued_on,2025-12-18,
+doc-2cedcd66db70,issuer.uid,CHE-044.574.950,
+doc-371b09155ff0,issued_on,2026-05-14,2026-05-07
+doc-371b09155ff0,due_on,2026-06-13,2026-06-06
+doc-371b09155ff0,issuer.uid,CHE-778.893.888,
+doc-38ea5daac3c7,issuer.address.zip,T12 P928,TI2 P928
+doc-3b69225546e4,issuer.uid,CHE-392.800.406,
+doc-3b7b07fd95c7,subtotal,44456.25,44256.75
+doc-3c6a3e928c3d,issued_on,2025-11-21,
+doc-3c6a3e928c3d,issuer.uid,CHE-005.891.743,
+doc-3d89e21bbb47,issuer.name,Donau Getärnke GmbH,Do Get a GmbH
+doc-3d89e21bbb47,issuer.uid,CHE-795.634.046,
+doc-3d89e21bbb47,payment.iban,LU573738638512329886,LU373738638512329886
+doc-3e9ad09914dc,payment.iban,IE04GSWV46000295076595,
+doc-3f80ac7d173e,issuer.name,Fontana Sagl,Fontang
+doc-3f80ac7d173e,issuer.uid,CHE-794.515.516,
+doc-3f80ac7d173e,issuer.address.street,Via al Fiume,
+doc-3f80ac7d173e,issuer.address.house_number,8,
+doc-3f80ac7d173e,issuer.address.zip,6780,
+doc-3f80ac7d173e,subtotal,321.0,
+doc-3f80ac7d173e,total,347.0,
+doc-3f80ac7d173e,payment.iban,CH5113803295841607489,
+doc-469dabcf205b,issuer.uid,CHE-464.856.000,
+doc-469dabcf205b,subtotal,82520.93,
+doc-4809853bd01b,payment.iban,IT09G4760440690442614855359,IT0964760440690442614855359
+doc-48275ea04821,issuer.uid,CHE-930.600.528,
+doc-48275ea04821,total,18098.1,18098.0
+doc-4ba9caed87ca,issued_on,2025-03-12,2025-02-25
+doc-4ba9caed87ca,due_on,2025-03-26,
+doc-4ba9caed87ca,issuer.uid,CHE-395.252.547,
+doc-4ba9caed87ca,subtotal,27440.0,
+doc-52f5b59996ad,payment.iban,IE04GSWV46000295076595,
+doc-539116d3ed0d,payment.iban,IT55R3929177006455143840928,
+doc-54c6bb307e5c,subtotal,3071.0,
+doc-56141358c99f,due_on,2026-03-21,
+doc-568419943d0c,number,0001/2026,
+doc-568419943d0c,issued_on,2026-04-20,
+doc-568419943d0c,currency,EUR,
+doc-568419943d0c,issuer.name,Clément SA,Ciment
+doc-568419943d0c,issuer.address.street,Avenue Foch,65 Avenue Foch
+doc-568419943d0c,issuer.address.house_number,65,
+doc-568419943d0c,subtotal,4758.75,
+doc-568419943d0c,total,5144.21,
+doc-571fdf6d86ec,number,00011,
+doc-571fdf6d86ec,issued_on,2025-12-21,
+doc-571fdf6d86ec,due_on,2026-01-20,
+doc-571fdf6d86ec,currency,CHF,
+doc-571fdf6d86ec,issuer.name,Imprimerie Sarine Sàrl,Imprimerie Sarine Sari
+doc-571fdf6d86ec,subtotal,10385.0,
+doc-571fdf6d86ec,total,10971.81,
+doc-59cd7f478495,number,0001/2025,
+doc-59cd7f478495,issued_on,2025-03-25,
+doc-59cd7f478495,due_on,2025-04-04,
+doc-59cd7f478495,currency,EUR,
+doc-59cd7f478495,issuer.address.country,FR,
+doc-59cd7f478495,subtotal,222380.0,
+doc-59cd7f478495,total,240338.88,
+doc-59cd7f478495,payment.iban,FR7611448331047644857902692,
+doc-69c067a50ba9,issuer.uid,CHE-277.813.921,
+doc-6c5a474005b6,issuer.address.street,Stadtstraße,Stadtstraße 14
+doc-6c5a474005b6,issuer.address.house_number,14,1100
+doc-6f690715fb03,issuer.name,Mottier Machining Sàrl,Mottier Machining Särl
+doc-6f690715fb03,subtotal,31445.36,2547.07
+doc-72f46f86a8c6,subtotal,8395.51,9075.55
+doc-77babbf11c7c,issuer.uid,CHE-844.252.864,
+doc-792383b88533,issuer.uid,CHE-606.157.778,
+doc-7b4573d3d3f6,issuer.uid,CHE-852.984.923,
+doc-7b4573d3d3f6,payment.iban,IE25KCNO49927102243008,
+doc-7c92d1fa192d,issuer.uid,CHE-685.994.241,
+doc-7c92d1fa192d,subtotal,65199.0,64235.5
+doc-7de2a12d31f8,issued_on,2025-04-02,
+doc-7de2a12d31f8,due_on,2025-06-01,
+doc-7f6e750db787,issuer.address.street,Schulstraße,BJ Schulstraße
+doc-7ff609185b97,issuer.uid,CHE-476.454.542,
+doc-800385402ea8,issued_on,2026-01-05,2025-12-13
+doc-800385402ea8,due_on,2026-01-19,2025-12-27
+doc-800385402ea8,issuer.uid,CHE-035.838.541,
+doc-800385402ea8,subtotal,1350.0,1459.35
+doc-839b7aa60f57,due_on,2025-03-08,
+doc-839b7aa60f57,issuer.uid,CHE-606.157.778,
+doc-839b7aa60f57,subtotal,155245.25,167820.12
+doc-83b8f91abc96,issued_on,2025-11-21,2025-11-23
+doc-83b8f91abc96,total,22956.33,
+doc-83dc27fa6774,issued_on,2025-06-09,
+doc-83dc27fa6774,subtotal,8431.5,
+doc-83e12e899b7e,subtotal,504960.0,504500.0
+doc-83e12e899b7e,total,,504960.0
+doc-89fc8a733bb7,issuer.name,Énergie Bettex SA,Energie Bettex SA
+doc-89fc8a733bb7,issuer.uid,CHE-696.659.781,
+doc-89fc8a733bb7,issuer.address.street,Rue de l'Industrie,Rue de l'industrie
+doc-8b2c65819afb,payment.reference,RF31987757626554,RF319877
+doc-8c27c8aaa54f,issuer.uid,CHE-464.856.000,
+doc-8fe5c4db15f4,due_on,2026-01-21,
+doc-8fe5c4db15f4,issuer.uid,CHE-950.279.642,
+doc-8fe5c4db15f4,payment.iban,AT816740867747012926,
+doc-90f7497cf533,subtotal,74933.8,
+doc-9575a907ede7,issuer.uid,CHE-464.856.000,
+doc-9575a907ede7,subtotal,56338.33,23625.0
+doc-99fe3d37f72d,issuer.uid,CHE-147.011.230,
+doc-99fe3d37f72d,issuer.address.street,Castle Street,Lee Precision 86 Castle Street
+doc-99fe3d37f72d,issuer.address.house_number,86,2
+doc-99fe3d37f72d,issuer.address.zip,T12 P928,Cork
+doc-99fe3d37f72d,subtotal,195137.69,194297.19
+doc-9c84a4ca2e36,payment.iban,IT37H9320287526839284227463,
+doc-9cd07d0e2e67,issued_on,2026-01-30,
+doc-9cd07d0e2e67,due_on,2026-03-01,
+doc-9cd07d0e2e67,issuer.name,Comunicazioni Bianchi S.n.c.,Comunicazioni Bianchi $.n.c
+doc-9cd07d0e2e67,issuer.uid,CHE-759.980.506,
+doc-9cd07d0e2e67,issuer.address.street,Via delle Industrie,
+doc-9cd07d0e2e67,issuer.address.house_number,81,
+doc-9cd07d0e2e67,issuer.address.zip,60121,
+doc-9cd07d0e2e67,issuer.address.city,Ancona,
+doc-9cd07d0e2e67,issuer.address.country,IT,
+doc-9cd07d0e2e67,subtotal,1949.0,
+doc-9cd07d0e2e67,payment.iban,IT55R3929177006455143840928,
+doc-9cd07d0e2e67,payment.reference,RF55624767306939,
+doc-a078e64255ef,issued_on,2024-08-14,
+doc-a078e64255ef,currency,CHF,
+doc-a078e64255ef,issuer.address.street,Rue du Village,
+doc-a078e64255ef,issuer.address.house_number,134,
+doc-a078e64255ef,issuer.address.zip,2720,
+doc-a078e64255ef,issuer.address.city,Tramelan,Basel
+doc-a078e64255ef,subtotal,927.6,
+doc-a078e64255ef,total,1002.74,
+doc-a5caabee40da,subtotal,57201.25,
+doc-a79dbd48bc1f,issued_on,2025-11-04,2025-12-04
+doc-a79dbd48bc1f,due_on,2025-12-04,2026-01-03
+doc-a79dbd48bc1f,issuer.name,Tognola & Figli Sagl,Tognola & Fight Sagi
+doc-a79dbd48bc1f,issuer.uid,CHE-693.111.245,
+doc-ab2d62019076,issuer.uid,CHE-005.891.743,
+doc-aeb0cca19b44,subtotal,52770.0,
+doc-b05ac7416716,subtotal,29579.0,
+doc-baf3962dc7a3,issued_on,2026-04-13,
+doc-bd0cbcc6991b,issuer.uid,CHE-794.515.516,
+doc-bd0cbcc6991b,issuer.address.street,Via al Fiume,
+doc-bd0cbcc6991b,issuer.address.house_number,8,
+doc-bd0cbcc6991b,issuer.address.zip,6780,
+doc-bd3f2d3f0878,issued_on,2025-06-24,2025-05-01
+doc-bd3f2d3f0878,issuer.uid,CHE-261.535.751,
+doc-bfbb934d213e,issued_on,2025-09-13,2025-09-23
+doc-bfbb934d213e,due_on,2025-09-23,2025-10-03
+doc-bfbb934d213e,issuer.address.street,Rue de l'Industrie,Rue de l'industrie
+doc-bfbb934d213e,payment.reference,RF08021026717282,
+doc-c7845146860a,issued_on,2025-08-18,2025-08-11
+doc-c82b2dcd2012,issued_on,2025-10-07,
+doc-c90e1f989852,issuer.uid,CHE-602.113.724,
+doc-ca62a05e0b1e,due_on,2025-12-21,
+doc-ca62a05e0b1e,issuer.uid,CHE-950.279.642,
+doc-ca62a05e0b1e,payment.iban,AT816740867747012926,
+doc-ca8bfd85b628,issuer.uid,CHE-178.399.763,
+doc-ce973ba434f8,subtotal,57510.73,57510.78
+doc-d044090c031b,issuer.uid,CHE-685.994.241,
+doc-d837fb8f01e6,issued_on,2024-05-02,2024-07-01
+doc-d837fb8f01e6,due_on,2024-07-01,2024-08-30
+doc-d837fb8f01e6,issuer.uid,CHE-162.405.323,
+doc-d837fb8f01e6,payment.iban,,RF16426311111830
+doc-d9c52ab48d93,issued_on,2026-04-18,
+doc-d9c52ab48d93,issuer.uid,CHE-676.848.037,
+doc-e700e6925749,issuer.name,Vlachos Security S.A.,Viachos Security S.A.
+doc-ea01ca4f3e81,number,0030/2025,
+doc-ea01ca4f3e81,issuer.uid,CHE-519.428.354,
+doc-ea01ca4f3e81,subtotal,2893.5,28.5
+doc-ef3c7cde0e00,subtotal,1561.0,
+doc-f0fcc9a6c7a6,number,0001/2025,
+doc-f0fcc9a6c7a6,issued_on,2025-03-18,
+doc-f0fcc9a6c7a6,issuer.uid,CHE-277.813.921,
+doc-f0fcc9a6c7a6,issuer.address.street,Rue Anatole France,tue Anatole France
+doc-f0fcc9a6c7a6,issuer.address.house_number,129,
+doc-f0fcc9a6c7a6,issuer.address.city,Lyon,F-69007
+doc-f25333e2c9d1,subtotal,46149.0,4149.0
+doc-f504f725c26e,issuer.name,Industrieservice Jacoby S.à r.l.,I) Industrieservice Jacoby S.à r.l.
+doc-f504f725c26e,issuer.uid,CHE-027.992.507,
+doc-f504f725c26e,issuer.address.street,Rue de l'Industrie,
+doc-f504f725c26e,issuer.address.house_number,53,
+doc-f504f725c26e,issuer.address.zip,9201,
+doc-f51c07b75261,issuer.uid,CHE-044.574.950,
+doc-f7729dab35fe,total,54482.4,
+doc-f9eb8abe0ab4,issued_on,2025-05-29,
+doc-f9eb8abe0ab4,due_on,2025-07-13,
+doc-f9eb8abe0ab4,issuer.uid,CHE-789.595.159,
+doc-f9eb8abe0ab4,subtotal,80886.5,
+doc-fc8a39489f79,issuer.uid,CHE-157.551.829,
+doc-fc8a39489f79,payment.iban,CH4621057798496482793,

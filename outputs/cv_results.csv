@@ -1,0 +1,5 @@
+model,acc,f1_not_pay,logloss,auc
+rules only,1.0,1.0,0.020202707317519466,1.0
+tabpfn,1.0,1.0,0.001224945424638593,1.0
+rules + tabpfn,1.0,1.0,0.0008587346507317675,1.0
+rules + tabpfn (GroupKFold vendor),1.0,1.0,0.0007480453198083134,1.0

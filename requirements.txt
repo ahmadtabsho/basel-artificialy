@@ -1,0 +1,17 @@
+# Python 3.14 (PaddlePaddle has no 3.14 build -> PaddleOCR PP-OCR models run on ONNX Runtime via RapidOCR)
+pymupdf
+rapidocr
+onnxruntime
+zxing-cpp
+opencv-python
+rapidfuzz
+pydantic>=2
+pandas
+numpy
+scikit-learn
+lightgbm
+tabpfn
+requests
+# GPU: pip install torch --index-url https://download.pytorch.org/whl/cu130
+torch
+# external binary: Tesseract OCR (rescue pass), https://github.com/UB-Mannheim/tesseract
