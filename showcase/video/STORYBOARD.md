@@ -1,67 +1,79 @@
-# PrismAI pitch video: storyboard, narration and prompt
+# PrismAI pitch video: storyboard, dialogue and prompt
 
-**File:** `PrismAI_v5_voice.mp4`, 92 s, 1920×1080, 30 fps.
-**Sources:**
-- `scene3.html`: every frame, drawn from a time `t`.
-- `record_desk.py`: the live desk clip.
-- `music3.py`: the original music.
-- `voice.py`: the narration.
-- `render.py`: turns the frames into video.
+**Current version:** `PrismAI_v6_prism_agent.mp4`, 97 s, 1920×1080, 30 fps.
+**Sources:** `scene4.html` (frames), `dialogue.json` (the lines), `voice4.py` (the voices), `music4.py` (the music), `record_desk.py` (the desk clip), `render.py`.
+The earlier narrated version is `PrismAI_v5_voice.mp4` (92 s, one narrator; sources `scene3.html`, `voice.py`, `music3.py`).
 
 **Tagline:** Pay the honest ones. Stop the rest.
 
 ## Story in one breath
 
-Lena, an accounts-payable clerk, has 600 invoices to pay by Friday evening. Typing and checking them by
-hand is slow, and one tired mistake pays a fraudster. She hands the pile to PrismAI: Apertus reads every
-field, the company's own books check it, and each invoice is paid or stopped with a reason. A perfect
-public score, and Lena goes home on time.
+Lena, an accounts-payable clerk, grumbles through 600 invoices on a Friday evening and wishes for a robot.
+**Prism**, a small cheerful agent, pops out of her laptop, takes the pile and explains what it does as it goes.
+It reads each page, Apertus copies every field, and the company's books check them. An invoice whose VAT
+doesn't add up is stopped with a reason, and Lena keeps the last word. Then the score, and Lena goes home on time.
 
-## Scenes
+## Characters
 
-Times are in seconds. Captions are the words shown on screen. Narration is the voice-over (Kokoro TTS, voice `af_heart`).
+| Character | Look | Voice (Kokoro TTS, open source) |
+| --- | --- | --- |
+| Lena | Clerk with brown hair and a yellow jumper | `af_heart`, warm and a little fed up |
+| Prism | Rounded rainbow prism, big eyes, pink cheeks, little arms, a sparkle on top; floats and bobs; mouth moves when it talks | `am_puck` pitched up 1.22×, small and cheerful |
 
-| # | Time | Scene (`scene3.html`) | What is on screen | Caption | Narration |
-|---|---|---|---|---|---|
-| 1 | 0–6 | `s1` Friday | Lena at her laptop between two towers of invoices; a wall clock at 5, night outside the window | Friday, 5 pm. 600 invoices still to pay. | Meet Lena. Friday, five p.m. Six hundred invoices still to pay. |
-| 2 | 6–16 | `sHard` Why it is hard | Stamped "RECEIVED" scans; "Rechnung / Facture / Fattura / Invoice"; one number written three ways; tiny blurry print, "O or 0? l or 1?" | Scans, stamps, four languages. And tiny print where 0 looks like O. | Some are scans. Some are photos. Four languages. And one was clearly printed by a potato. Is that a zero, or the letter O? Nobody knows. |
-| 3 | 16–30 | `sHuman` By hand | Lena types fields one by one; the IBAN on the invoice (…442 **7**) against the IBAN on file (…442 **1**); stamped PAID, then "Wrong account!" | By hand: open, read, type, look up, compare. 600 times. Hours of it. Tired eyes start to slip. One wrong digit, and a fraudster gets paid. | So Lena does it by hand. Open. Read. Type. Check the IBAN. Check the VAT. Six hundred times. By invoice three hundred, her coffee is cold, her eyes are square, and one wrong digit pays a fraudster. |
-| 4 | 30–35 | `s3` Hand-off | The PrismAI app: "Drop this month's invoices", 600 PDFs dropped, "All 600 read. Checking them now." | So Lena hands them to PrismAI. | So Lena does something smart. She hands the pile to PrismAI. |
-| 5 | 35–53 | `sPrism` The prism | Invoices fly through a 3D glass prism and split into fields. A VAT check fails, "8.1 % of 5'055.00 = 409.46" against a printed VAT of 509.50 ✗, so NOT PAY. Honest invoices come out PAID. | Every invoice goes through the prism. Apertus reads each field. The books check it. 8.1 % of 5'055 is not 509.50. Stopped. Honest invoices paid. Every refusal explained. | Every invoice goes through the prism. The page is read in half a second. Apertus, the Swiss open model, pulls out every field, exactly as printed. Then the company's own books check it. Known vendor? Paid before? Does the VAT add up? This one doesn't. Nice try. Stopped. |
-| 6 | 53–75 | `sDesk` Live desk | A real screen recording of the PrismAI desk (`demo/app.py`): real GPU scan time in ms, word boxes, fields marked green (fine) or red (wrong, magnified), checks ticking, a PAY or NOT PAY stamp, the ledger | The PrismAI desk, live. Real GPU scan time, every field checked on the page. | This is the PrismAI desk, live. An invoice lands. Green means checked and fine. Red means somebody got creative. Scan, read, check, decide: a few seconds per invoice. Six hundred of them? Done before Lena's coffee cools down. And she still has the last word. She just stops typing, and starts deciding. |
-| 7 | 75–81 | `sScore` Score | Bars: baseline 0.777, rules 0.925, team classifier 0.950, merged 0.952, **PrismAI final 1.000** | From 0.78 to 1.000: a perfect public score, tied for first. | The result? A perfect public score. One point zero. Tied for first. |
-| 8 | 81–87 | `sHappy` Done | The invoice towers are gone; Lena high-fives a colleague, with PrismAI on the wall screen | Pay the honest ones. Stop the rest. | Lena goes home on time. The fraudsters? Not so much. |
-| 9 | 87–92 | `sEnd` Logo | The PrismAI prism logo on black; "Built on Apertus for Hack Apertus × Artificialy 2026" | — | PrismAI. Pay the honest ones. Stop the rest. |
+Subtitles are speech bubbles with a name tag: orange for Lena, rainbow for Prism.
 
-**Facts behind the numbers:**
-- **0.5 s per scanned page:** 469 ms per page measured on an RTX 4060.
-- **2.1 s per invoice for Apertus.**
-- **The VAT example:** a planted error.
-- **The score bars:** real Kaggle public scores.
+## Scenes and dialogue
+
+| # | Time (s) | Scene | What is on screen | Dialogue |
+| --- | --- | --- | --- | --- |
+| 1 | 0–6 | `s1` Friday | Lena between two towers of invoices, 5 pm, night outside | **Lena:** Ugh. Friday, five p.m. Six hundred invoices. Who even invented invoices? |
+| 2 | 6–16 | `sHard` Why it is hard | Stamped scans, four languages, blurry print: O or 0? | **Lena:** This one is a photo. This one is in Italian. And this one was printed by a potato. Is that a zero, or an O? |
+| 3 | 16–30 | `sHuman` By hand | Lena types and compares; a wrong IBAN digit gets stamped PAID: "Wrong account!" | **Lena:** Open. Read. Type. Check the IBAN. Check the VAT. Again. And again. And again.<br>**Lena:** Wait. Did I just pay the wrong account? I need a robot. |
+| 4 | 30–35 | `sMeet` Prism arrives | A flash from the laptop: Prism, a small glowing prism with big eyes and little arms, pops out and waves; Lena's frown turns into a smile | **Prism:** Did someone say robot? Hi Lena, I'm Prism! Give me the pile. |
+| 5 | 35–40 | `s3` Hand-off | The PrismAI app swallows the 600 PDFs; Prism sits beside the screen | **Lena:** You're a triangle.<br>**Prism:** A prism! Six hundred PDFs? Easy. |
+| 6 | 40–58 | `sPrism` The prism | Invoices pass through the prism and split into checked fields; the VAT sum fails (8.1 % of 5'055.00 = 409.46, printed 509.50) and it is stamped NOT PAY; Prism explains from the corner | **Prism:** Watch. I read each page in half a second. Apertus, my Swiss brain, copies every field.<br>**Prism:** Then I check your books. Known vendor? Paid before?<br>**Prism:** Does the VAT add up? Not on this one. Stopped!<br>**Lena:** Just like that?<br>**Prism:** Honest ones paid. Every no explained. |
+| 7 | 58–80 | `sDesk` Live desk | Screen recording of the real PrismAI desk: GPU scan time, green and red marks, PAY / NOT PAY stamps; Prism in the corner | **Prism:** Here's my desk, live. Green means fine. Red means somebody got creative.<br>**Lena:** Why did you stop that one?<br>**Prism:** Blacklisted vendor. I always say why, and you keep the last word.<br>**Lena:** A few seconds per invoice? Okay. I could get used to this.<br>**Prism:** All six hundred, done before your coffee gets cold. |
+| 8 | 80–86 | `sScore` Score | Bars climb from 0.777 to 1.000; Prism beams with closed happy eyes | **Prism:** Oh, and the score? A perfect one point zero!<br>**Lena:** Show-off. |
+| 9 | 86–92 | `sHappy` Done | Lena high-fives a colleague; Prism celebrates beside the desk | **Lena:** I'm going home on time!<br>**Prism:** And the fraudsters? Not today. |
+| 10 | 92–97 | `sEnd` Logo | The PrismAI logo; Prism waves goodbye | **Prism:** PrismAI. Pay the honest ones. Stop the rest. |
+
+**Facts behind the lines:**
+- **"Half a second" per page:** 469 ms measured on an RTX 4060.
+- **"A few seconds per invoice":** OCR, plus Apertus at about 2.1 s, plus the checks.
+- **"Every no explained":** each refusal names the rule that fired.
+- **"A perfect one point zero":** the Kaggle public score of v14.
+- **The VAT stop:** a planted error from the challenge data.
 
 ## Prompt to remake or adapt the video
 
-Use this with any video or animation tool, or give it to a designer:
-
-> A 90-second explainer video for **PrismAI**, an AI accounts-payable clerk built for the Hack Apertus × Artificialy
-> challenge. Warm paper-craft look (cream paper, soft shadows, a red stamp colour #D52B1E, the PrismAI rainbow-prism logo),
-> 16:9, 1080p, upbeat light music that ducks under a friendly, slightly funny female narrator.
+> A 95-second, funny explainer for **PrismAI**, an AI accounts-payable agent built on the Swiss open model Apertus
+> (Hack Apertus × Artificialy). Warm paper-craft look, cream paper, soft shadows, a red stamp colour, 16:9 1080p,
+> light upbeat music that ducks under the dialogue.
 >
-> 1. *(0–6 s)* Friday 5 pm. Lena, a tired clerk, sits behind a tower of 600 invoices.
-> 2. *(6–16 s)* Why invoices are hard: stamped scans, photos, four languages (Rechnung, Facture, Fattura, Invoice), blurry print where 0 looks like O.
-> 3. *(16–30 s)* Lena does it by hand: open, read, type, compare. Her coffee goes cold. One wrong IBAN digit gets stamped PAID: "Wrong account!"
-> 4. *(30–35 s)* She drops all 600 PDFs into the PrismAI app.
-> 5. *(35–53 s)* The invoices pass through a glowing glass prism and split into fields. Apertus, the Swiss open language model, reads them exactly as printed, and the company's own books check them (known vendor? paid before? does the VAT add up?). One fails the VAT sum and is stamped NOT PAY with its reason. Honest ones are paid.
-> 6. *(53–75 s)* A screen recording of the live PrismAI desk: real scan time in milliseconds, green and red marks on the PDF, PAY and NOT PAY stamps.
-> 7. *(75–81 s)* A bar chart climbing from 0.777 to a perfect 1.000, tied for first.
-> 8. *(81–87 s)* The towers are gone; Lena high-fives a colleague.
-> 9. *(87–92 s)* The logo, "Built on Apertus for Hack Apertus × Artificialy 2026". Tagline: "Pay the honest ones. Stop the rest."
+> Two characters: **Lena**, a tired, sarcastic clerk, and **Prism**, a tiny, cheerful rainbow-prism agent with big
+> eyes, rosy cheeks and little arms that floats beside her.
 >
-> Narration: use the lines in the table above. Tone: light, a little cheeky ("printed by a potato", "somebody got creative"), never mocking the clerk. The human keeps the last word.
+> 1. Friday 5 pm, Lena behind towers of invoices: "Ugh. Who even invented invoices?"
+> 2. She complains about photos, four languages, and an invoice "printed by a potato": is that a zero or an O?
+> 3. By hand: open, read, type, check the IBAN and the VAT, again and again; she pays a wrong account and sighs, "I need a robot."
+> 4. Prism pops out of her laptop: "Did someone say robot? Give me the pile." Lena: "You're a triangle." Prism: "A prism!"
+> 5. Inside the prism, Prism explains: it reads each page in half a second, Apertus copies every field, and the company's books
+>    check vendor, past payments and VAT. One invoice fails the VAT sum and is stamped NOT PAY. "Honest ones paid. Every no explained."
+> 6. The real PrismAI desk, live: green and red marks on the invoice, stamps. Lena asks why one was stopped: "Blacklisted vendor.
+>    I always say why, and you keep the last word."
+> 7. The score climbs to a perfect 1.000. Lena: "Show-off."
+> 8. Lena goes home on time. Prism: "And the fraudsters? Not today."
+> 9. Logo and tagline: "Pay the honest ones. Stop the rest."
+>
+> Tone: playful and warm, never mocking Lena; the human keeps the last word.
 
 ## Rebuild
 
-See `../README.md`, sections Video and Voice-over (v5). In short:
-1. `render.py` turns `scene3.html` into `silent.mp4`.
-2. ffmpeg overlays the desk clip (`record_desk.py`) from 53.2 to 74.8 s and adds `music3.wav`.
-3. `voice.py` writes `voice.wav`, and ffmpeg mixes it in with the music ducked.
+```bash
+video/.tts/bin/python voice4.py              # voice4.wav + dialogue_timed.json (subtitle timings)
+python3 music4.py                            # music4.wav, 97 s
+uv run --with playwright python render.py ../prismAILogo.jpeg 1.0 video - scene4.html   # silent.mp4
+# overlay the desk clip from 58.2 to 79.8 s, then mix music (ducked) and voices: see README, Video v6
+```
+Each pronunciation was checked by transcribing the mix with Whisper. Fixes: IBAN → "eye-ban", VAT spelled out,
+Apertus by phonemes, and "Oh, and the score".

@@ -6,7 +6,7 @@ here = pathlib.Path(__file__).parent
 logo = base64.b64encode(pathlib.Path(sys.argv[1]).read_bytes()).decode()
 final = sys.argv[2]
 mode = sys.argv[3]  # "stills" or "video"
-html = (here / (sys.argv[5] if len(sys.argv) > 5 else "scene.html")).read_text().replace("__LOGO__", "data:image/jpeg;base64," + logo).replace("__FINAL__", final)
+html = (here / (sys.argv[5] if len(sys.argv) > 5 else "scene.html")).read_text().replace("__LOGO__", "data:image/jpeg;base64," + logo).replace("__FINAL__", final).replace("__LINES__", (here / "dialogue_timed.json").read_text() if (here / "dialogue_timed.json").exists() else "[]")
 (here / "built.html").write_text(html)
 FPS = 30
 with sync_playwright() as p:
