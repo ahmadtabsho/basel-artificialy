@@ -176,7 +176,12 @@ def _ocr_engine():
         logging.getLogger("RapidOCR").setLevel(logging.ERROR)
         torch = EngineType.TORCH  # the backend this environment installs (as Docling uses it)
         _ENGINE = RapidOCR(
-            params={"Det.engine_type": torch, "Cls.engine_type": torch, "Rec.engine_type": torch}
+            params={
+                "Det.engine_type": torch,
+                "Cls.engine_type": torch,
+                "Rec.engine_type": torch,
+                "EngineConfig.torch.use_cuda": True,
+            }
         )
         return _ENGINE
 
@@ -292,3 +297,44 @@ def vlm_crop_text(pdf_path, cache_dir) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"text": text}, ensure_ascii=False), encoding="utf-8")
     return text
+
+
+# --- M7: spelling of the vendor's name and address from the vendor register -------------------
+#
+# Train: 17 names and 16 addresses lost points on spelling only: "&amp;" left as an HTML code,
+# accents dropped by OCR (Sarl/Sàrl, Geneve/Genève, Pfaffikon/Pfäffikon). When the read and the
+# register differ only in accents, case, punctuation or spaces, the register's spelling is the
+# printed one. A real difference (a planted typo such as "Sàrrl") is never touched.
+
+
+def _fold(value: str) -> str:
+    import html
+    import unicodedata
+
+    decomposed = unicodedata.normalize("NFKD", html.unescape(value))
+    return "".join(c for c in decomposed if c.isalnum() and not unicodedata.combining(c)).lower()
+
+
+def fix_vendor_spelling(extraction: InvoiceExtraction, database: CompanyDatabase) -> list[str]:
+    import html
+
+    issuer, changes = extraction.issuer, []
+    if issuer.name and "&" in issuer.name:
+        unescaped = html.unescape(issuer.name)
+        if unescaped != issuer.name:
+            changes.append(f"name {issuer.name!r} -> {unescaped!r} (HTML code)")
+            issuer.name = unescaped
+    vendor = database.vendor(issuer.uid)
+    if vendor is None:
+        return changes
+    pairs = [(issuer, "name", vendor.name)]
+    if issuer.address is not None:
+        pairs += [
+            (issuer.address, field, getattr(vendor, field, None)) for field in ("street", "city")
+        ]
+    for holder, field, registered in pairs:
+        read = getattr(holder, field)
+        if read and registered and read != registered and _fold(read) == _fold(registered):
+            changes.append(f"{field} {read!r} -> {registered!r} (register spelling)")
+            setattr(holder, field, registered)
+    return changes

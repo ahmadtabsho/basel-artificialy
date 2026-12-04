@@ -294,7 +294,13 @@ def vote_amounts(
     text: str,
 ) -> list[str]:
     """M5/M6 (merged.py): read subtotal and VAT again from a sharper crop; change a value only
-    when two independent reads agree on another printed one."""
+    when two independent reads agree on another printed one.
+
+    Only on invoices with one VAT rate: with several rates a read may take one rate's base or
+    VAT for the invoice's (test doc-69c0, doc-ec38: two rates, refused by mistake in apay v3)."""
+    rates = {line.rate_percent for line in extras.vat_lines if line.rate_percent is not None}
+    if len(rates) > 1:
+        return []
     crop = (
         merged.vlm_crop_text(pdf_path, CACHE_DIR)
         if merged.enabled("M6")
@@ -478,6 +484,9 @@ def main() -> None:
     )
     for record, decision in zip(records, decisions, strict=True):
         record.decision = decision
+    if merged.enabled("M7"):  # spelling of the submitted fields only, after the decisions
+        for record in records:
+            record.repairs += merged.fix_vendor_spelling(record.extraction, database)
 
     rows = [
         {
