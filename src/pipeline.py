@@ -12,13 +12,14 @@ import pandas as pd
 from tqdm import tqdm
 
 from src import checks
-from src.id_reread import reread_ids
 from src.cache_ocr import cache_pdfs_parallel, get_or_read_doc
 from src.config import load_settings
 from src.document_reader import DocumentContent, read_header_footer_strips
 from src.examples import ExampleIndex
 from src.extractor import ApertusExtractor, InvoiceAnalysis, build_db_accent_lookup
+from src.id_reread import reread_ids
 from src.llm_cache import CachedApertusClient
+from src.polish import Register, polish, train_references
 from src.validator import InvoiceValidator
 from src.vendor_dates import VendorBillingDayFixer
 from utils.logging_setup import setup_logger
@@ -66,6 +67,11 @@ def main() -> None:
         "--reread-ids",
         action="store_true",
         help="Read a checksum-failing IBAN/UID again from a 350-dpi OCR (src/id_reread.py).",
+    )
+    parser.add_argument(
+        "--polish",
+        action="store_true",
+        help="Grounded clean-up of the fields after the decision (src/polish.py).",
     )
     args = parser.parse_args()
 
@@ -128,6 +134,10 @@ def main() -> None:
         if e.number and e.issuer.uid:
             batch_counts[(checks.normalize_uid(e.issuer.uid), checks.compact(e.number))] += 1
 
+    if args.polish:
+        register = Register(settings.db_path)
+        example_refs = train_references(settings.data_dir / "train.csv")
+
     rows: list[dict[str, str]] = []
     for pdf_path in pdfs:
         doc_id = pdf_path.stem
@@ -138,6 +148,10 @@ def main() -> None:
         disposition, reasons = validator.decide(analysis, doc=doc, batch_counts=batch_counts)
         if reasons:
             logger.info("%s -> %s (%s)", doc_id, disposition.value, "; ".join(reasons))
+        if args.polish:  # after the decision, so it never changes one
+            for change in polish(analysis.extraction, "\n".join(doc.pages_text), doc.qr_payloads,
+                                 register, example_refs, doc_id):
+                logger.info("%s: %s (polish)", doc_id, change)
         rows.append(
             {
                 "id": doc_id,
