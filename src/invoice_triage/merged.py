@@ -1,0 +1,294 @@
+"""Ideas ported from the `apay` pipeline (branch feat/v5-vat-recheck-dates), each behind a switch.
+
+    MERGE=M1,M2,M3,M4 uv run python -m invoice_triage.pipeline --split train ...
+
+M1  invoice number: shape and label rules. On all 400 train invoices a number has no space and
+    starts with a digit. Scan watermarks glue letters in front ("DA R RADRA 00050"), OCR glues a
+    label ("FACTURE0020/2024"), and the model picks delivery notes (BL..., LS-...), phone
+    numbers (T 023...) or values printed only after a delivery/customer/order label.
+M2  issue date from the vendor's billing day: 48 vendors of `paid_invoices` always bill on one
+    day of the month. A date read on another day is usually the delivery or order date: if
+    exactly one printed date within 62 days falls on the vendor's day, it is the issue date.
+M3  read the amounts again also when no VAT total was read at all (the arithmetic check could
+    not run; test doc-b14e: printed net 19'965.00, VAT base and line items 19'993.50).
+M4  two more classifier inputs from the paid history: issue day off the vendor's billing day,
+    and an issue date equal to a paid invoice's.
+
+Each is kept only if it raises the cross-validated train score (see experiments/log.jsonl).
+"""
+
+import os
+import re
+from datetime import date
+
+from utils.models import InvoiceExtraction
+
+from .db import CompanyDatabase
+
+ENABLED = {part.strip() for part in os.environ.get("MERGE", "").split(",") if part.strip()}
+
+
+def enabled(part: str) -> bool:
+    return part in ENABLED
+
+
+# --- M1: invoice number -----------------------------------------------------------------------
+
+OTHER_NUMBER_LABEL = re.compile(
+    r"(deliver\w*|lieferung|lieferschein|livraison|consegna|customer|kunden|client\w*|"
+    r"order|bestell\w*|auftrag|commande|ordine)\s*(no\.?|nr\.?|n°|number|nummer|numéro)?"
+    r"[\s.:#]*$",
+    re.IGNORECASE,
+)
+INVOICE_WORD = re.compile(r"^(facture|rechnung|invoice|fattura|nr\.?|no\.?|n°)\s*", re.IGNORECASE)
+INVOICE_PREFIX = re.compile(r"^(INV|RE|RG|FA)[-/]", re.IGNORECASE)
+
+
+def _after_other_label(before: str) -> bool:
+    """The text right before a value is a delivery/customer/order label (not in a label stack)."""
+    lines = [line.strip() for line in before.splitlines() if line.strip()]
+    if not lines:
+        return False
+    stacked = len(lines) >= 3 and not any(re.search(r"\d", line) for line in lines[-3:])
+    tail = re.sub(r"\s+", " ", " ".join(lines[-2:]))[-40:]
+    return not stacked and bool(OTHER_NUMBER_LABEL.search(tail))
+
+
+def clean_number(number: str | None, text: str) -> str | None:
+    if not number:
+        return number
+    number = INVOICE_WORD.sub("", number.split()[-1])
+    if not number or not re.search(r"\d", number):
+        return None
+    if not number[0].isdigit() and not INVOICE_PREFIX.match(number):
+        return None
+    before = [
+        text[max(0, m.start() - 200) : m.start()] for m in re.finditer(re.escape(number), text)
+    ]
+    if before and all(_after_other_label(b) for b in before):
+        return None
+    return number
+
+
+# --- M2: issue date ---------------------------------------------------------------------------
+
+_MONTHS = [
+    "jan january januar janvier gennaio janeiro enero",
+    "feb february februar février fevrier febbraio fevereiro",
+    "mar march märz maerz mars marzo março",
+    "apr april avril aprile abril",
+    "may mai maggio maio mayo",
+    "jun june juni juin giugno junho",
+    "jul july juli juillet luglio julho",
+    "aug august août aout agosto",
+    "sep sept september septembre settembre setembro",
+    "oct october oktober octobre ottobre outubro",
+    "nov november novembre novembro",
+    "dec december dezember décembre decembre dicembre dezembro",
+]
+MONTH = {name: i + 1 for i, names in enumerate(_MONTHS) for name in names.split()}
+MAX_DISTANCE_DAYS = 62
+
+
+def _date(year: int, month: int, day: int) -> date | None:
+    try:
+        return date(year, month, day)
+    except ValueError:
+        return None
+
+
+def dates_in(text: str) -> set[date]:
+    found = set()
+    for d, m, y in re.findall(r"\b(\d{1,2})[./](\d{1,2})[./](\d{2,4})\b", text):
+        found.add(_date(int(y) + (2000 if int(y) < 100 else 0), int(m), int(d)))
+    for y, m, d in re.findall(r"\b(20\d\d)-(\d\d)-(\d\d)\b", text):
+        found.add(_date(int(y), int(m), int(d)))
+    for d, name, y in re.findall(r"\b(\d{1,2})\.?\s+([^\W\d_]+)\.?\s+(20\d\d)\b", text):
+        if (month := MONTH.get(name.lower())) is not None:
+            found.add(_date(int(y), month, int(d)))
+    found.discard(None)
+    return found
+
+
+def billing_day(extraction: InvoiceExtraction, database: CompanyDatabase) -> int | None:
+    history = database.paid_invoices(database.vendor(extraction.issuer.uid))
+    days = {date.fromisoformat(p.issued_on).day for p in history}
+    return next(iter(days)) if len(history) >= 3 and len(days) == 1 else None
+
+
+def fix_issue_date(
+    extraction: InvoiceExtraction, text: str, database: CompanyDatabase
+) -> str | None:
+    """Move a misread issue date to the vendor's billing day; return the repair, if any."""
+    day = billing_day(extraction, database)
+    issued = extraction.issued_on
+    if day is None or issued is None or issued.day == day:
+        return None
+    near = [
+        d for d in dates_in(text) if d.day == day and abs((d - issued).days) <= MAX_DISTANCE_DAYS
+    ]
+    if len(near) != 1:
+        return None
+    extraction.issued_on = near[0]
+    return f"issued_on {issued.isoformat()} -> {near[0].isoformat()} (vendor bills on day {day})"
+
+
+# --- M4: classifier inputs --------------------------------------------------------------------
+
+
+def history_flags(
+    extraction: InvoiceExtraction, database: CompanyDatabase
+) -> tuple[bool | None, bool | None]:
+    """(issue day differs from the vendor's billing day, issue date equals a paid invoice's)."""
+    issued = extraction.issued_on
+    if issued is None:
+        return None, None
+    history = database.paid_invoices(database.vendor(extraction.issuer.uid))
+    if not history:
+        return None, None
+    day = billing_day(extraction, database)
+    off_day = None if day is None else issued.day != day
+    return off_day, any(p.issued_on == issued.isoformat() for p in history)
+
+
+# --- M5: totals block read again from a sharper crop (Christina's idea), 2-of-3 vote ------------
+#
+# The amounts are the most common misread left (train: subtotal 7 of the apay errors, 3+2 of
+# the team's). The lower part of the last page, where the totals and the VAT table sit, is
+# rendered at 350 dpi, cleaned (grey, auto-contrast, unsharp mask) and OCR'd on its own; Apertus
+# reads only the amounts from it. A value changes only when two independent reads agree on a
+# printed value the first read did not give: one disagreeing read never changes anything, so a
+# falsified amount stays as printed.
+
+CROP_DPI = 350
+CROP_TOP = 0.25  # keep the lower 75 % of the last page: totals, VAT table, payment slip
+
+
+def _ocr_engine():
+    global _ENGINE
+    try:
+        return _ENGINE
+    except NameError:
+        import logging
+
+        from rapidocr import EngineType, RapidOCR
+
+        logging.getLogger("RapidOCR").setLevel(logging.ERROR)
+        torch = EngineType.TORCH  # the backend this environment installs (as Docling uses it)
+        _ENGINE = RapidOCR(
+            params={"Det.engine_type": torch, "Cls.engine_type": torch, "Rec.engine_type": torch}
+        )
+        return _ENGINE
+
+
+def totals_crop_images(pdf_path) -> list:
+    """The cleaned crop of the last page (and of the one before, on multi-page invoices)."""
+    import pypdfium2 as pdfium
+    from PIL import ImageFilter, ImageOps
+
+    document = pdfium.PdfDocument(pdf_path)
+    images = []
+    for index in sorted({len(document) - 1, max(0, len(document) - 2)}):
+        page = document[index].render(scale=CROP_DPI / 72).to_pil()
+        width, height = page.size
+        crop = (
+            page.crop((0, int(height * CROP_TOP), width, height))
+            if index == len(document) - 1
+            else page
+        )
+        crop = ImageOps.autocontrast(ImageOps.grayscale(crop), cutoff=1)
+        images.append(crop.filter(ImageFilter.UnsharpMask(radius=2, percent=150, threshold=3)))
+    return images
+
+
+def totals_crop_text(pdf_path, cache_dir) -> str:
+    """OCR of the cleaned crops, cached per invoice."""
+    import json
+
+    path = cache_dir / "totals_crop" / f"{pdf_path.stem}.json"
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))["text"]
+    parts = []
+    for image in totals_crop_images(pdf_path):
+        result = _ocr_engine()(image)
+        parts.append("\n".join(result.txts or []))
+    text = "\n\f\n".join(parts)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"text": text}, ensure_ascii=False), encoding="utf-8")
+    return text
+
+
+def vote(first: float | None, *others: float | None, printed=lambda value: True) -> float | None:
+    """The first read, unless two other reads agree on another printed value."""
+    counts: dict[float, int] = {}
+    for value in others:
+        if value is not None:
+            counts[round(value, 2)] = counts.get(round(value, 2), 0) + 1
+    for value, count in counts.items():
+        if count >= 2 and (first is None or abs(value - first) > 0.005) and printed(value):
+            return value
+    return first
+
+
+# --- M6: the same crop transcribed by an open vision model (only if M5 leaves misreads) --------
+#
+# Apertus is text-only, so it cannot look at pixels itself. A small open VLM turns the crop into
+# text, and Apertus still reads the amounts from that text: the answers stay Apertus's.
+
+VLM_NAME = os.environ.get("MERGE_VLM", "Qwen/Qwen2.5-VL-3B-Instruct")
+
+
+def _vlm():
+    global _VLM
+    try:
+        return _VLM
+    except NameError:
+        import torch
+        from transformers import AutoModelForImageTextToText, AutoProcessor
+
+        processor = AutoProcessor.from_pretrained(VLM_NAME)
+        model = AutoModelForImageTextToText.from_pretrained(
+            VLM_NAME, torch_dtype=torch.bfloat16, device_map="auto"
+        )
+        _VLM = (processor, model)
+        return _VLM
+
+
+def vlm_crop_text(pdf_path, cache_dir) -> str:
+    """Transcription of the totals crop by the VLM: text only, no interpretation. Cached."""
+    import json
+
+    path = cache_dir / "totals_vlm" / f"{pdf_path.stem}.json"
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))["text"]
+    processor, model = _vlm()
+    parts = []
+    for image in totals_crop_images(pdf_path):
+        image.thumbnail((1600, 1600))
+        messages = [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "image"},
+                    {
+                        "type": "text",
+                        "text": "Transcribe all text in this image exactly, line by line, "
+                        "keeping table rows on one line. Do not summarise or correct anything.",
+                    },
+                ],
+            }
+        ]
+        prompt = processor.apply_chat_template(messages, add_generation_prompt=True)
+        inputs = processor(text=[prompt], images=[image.convert("RGB")], return_tensors="pt").to(
+            model.device
+        )
+        output = model.generate(**inputs, max_new_tokens=1200, do_sample=False)
+        parts.append(
+            processor.batch_decode(
+                output[:, inputs["input_ids"].shape[1] :], skip_special_tokens=True
+            )[0]
+        )
+    text = "\n\f\n".join(parts)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"text": text}, ensure_ascii=False), encoding="utf-8")
+    return text

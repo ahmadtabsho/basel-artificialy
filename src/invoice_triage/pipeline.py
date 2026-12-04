@@ -11,6 +11,7 @@ orchestrator is compared with.
 import argparse
 import json
 import logging
+import re
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -24,7 +25,7 @@ from utils.logging_setup import setup_logger
 from utils.metric import SubmissionReader
 from utils.models import InvoiceExtraction
 
-from . import checks
+from . import checks, merged
 from .config import CACHE_DIR, DATA_DIR, LLM_NAME, RANDOM_SEED, TRAIN_LABELS_PATH
 from .db import CompanyDatabase
 from .decide import Decision, DecisionModel
@@ -82,6 +83,33 @@ def _amount_is_printed(amount: float, text_digits: str) -> bool:
     with_cents = _digits(f"{abs(amount):.2f}")
     without_cents = _digits(f"{abs(amount):.2f}".rstrip("0").rstrip("."))
     return with_cents in text_digits or without_cents in text_digits
+
+
+# An amount with thousands groups (1.777,74  22'832.81  1 234.50) or a plain one (12.5, 593,65).
+# Spaces as a thousands mark are ambiguous next to another amount ("593,65 635,08"), so the
+# text is read both ways and every reading counts as printed.
+AMOUNT_GROUPED = (
+    r"(?<![\d.,'’])\d{{1,3}}(?:[{sep}]\d{{3}})+(?:[.,]\d{{1,2}})?(?![\d])",
+    r"(?<![\d.,'’])\d+(?:[.,]\d{1,2})?(?![\d])",
+)
+AMOUNT_PATTERNS = [
+    re.compile(AMOUNT_GROUPED[0].format(sep="'’.,")),
+    re.compile(AMOUNT_GROUPED[0].format(sep="'’., \u202f\u00a0")),
+    re.compile(AMOUNT_GROUPED[1]),
+]
+
+
+def _amount_value(token: str) -> float:
+    match = re.fullmatch(r"(.*\d)[.,](\d{1,2})", token)
+    whole, cents = (match.group(1), match.group(2)) if match else (token, "0")
+    return round(float(re.sub(r"\D", "", whole) + "." + cents), 2)
+
+
+def printed_amounts(text: str) -> set[float]:
+    """Every amount printed in the text, parsed as a whole: 22.832,81 and 22'832.81 are both
+    22832.81. Comparing whole values stops a truncated read (22.832 from 22.832,81) from
+    passing as printed, which a digits-only substring check let through (test doc-14c7)."""
+    return {_amount_value(m.group()) for p in AMOUNT_PATTERNS for m in p.finditer(text)}
 
 
 def _is_printed_vendor_uid(uid: str, text: str) -> bool:
@@ -209,27 +237,96 @@ def reread_amounts(
     this cleared 4 of 8 good invoices refused for their arithmetic and none of 31 falsified ones.
     """
     net, vat, total = extraction.subtotal, extras.vat_total, extraction.total
-    if net is None or vat is None or total is None or abs(net + vat - total) <= AMOUNT_TOLERANCE:
+    if merged.enabled("M3") and vat is None and net is not None and total is not None:
+        pass  # no VAT read at all: read it again so the arithmetic can be checked (merged.py)
+    elif net is None or vat is None or total is None or abs(net + vat - total) <= AMOUNT_TOLERANCE:
         return []
     answer = verify_amounts(client, text)
     if answer is None:
         return []
-    digits = _digits(text)
+    printed = printed_amounts(text)
     changes = []
     if (
         answer.vat_total is not None
         and answer.vat_total != vat
-        and _amount_is_printed(answer.vat_total, digits)
+        and round(answer.vat_total, 2) in printed
     ):
         changes.append(f"vat_total {vat!r} -> {answer.vat_total!r} (read again)")
         extras.vat_total, extras.vat_lines = answer.vat_total, answer.vat_lines
     if (
         answer.subtotal is not None
         and answer.subtotal != net
-        and _amount_is_printed(answer.subtotal, digits)
+        and round(answer.subtotal, 2) in printed
     ):
         changes.append(f"subtotal {net!r} -> {answer.subtotal!r} (read again)")
         extraction.subtotal = answer.subtotal
+    return changes
+
+
+def merged_repairs(extraction: InvoiceExtraction, text: str) -> list[str]:
+    """Repairs ported from the apay pipeline, each behind its MERGE switch (see merged.py)."""
+    repairs = []
+    if merged.enabled("M1"):
+        number = merged.clean_number(extraction.number, text)
+        if number != extraction.number:
+            repairs.append(f"number {extraction.number!r} -> {number!r} (shape/label)")
+            extraction.number = number
+    if merged.enabled("M2") and (repair := merged.fix_issue_date(extraction, text, _database())):
+        repairs.append(repair)
+    return repairs
+
+
+_DATABASE: CompanyDatabase | None = None
+
+
+def _database() -> CompanyDatabase:
+    global _DATABASE
+    if _DATABASE is None:
+        _DATABASE = CompanyDatabase()
+    return _DATABASE
+
+
+def vote_amounts(
+    client: ApertusClient,
+    pdf_path: Path,
+    extraction: InvoiceExtraction,
+    extras: ExtractionExtras,
+    text: str,
+) -> list[str]:
+    """M5/M6 (merged.py): read subtotal and VAT again from a sharper crop; change a value only
+    when two independent reads agree on another printed one."""
+    crop = (
+        merged.vlm_crop_text(pdf_path, CACHE_DIR)
+        if merged.enabled("M6")
+        else merged.totals_crop_text(pdf_path, CACHE_DIR)
+    )
+    crop_answer = verify_amounts(client, crop) if crop.strip() else None
+    if crop_answer is None:
+        return []
+    net, vat = extraction.subtotal, extras.vat_total
+    if (crop_answer.subtotal is None or crop_answer.subtotal == net) and (
+        crop_answer.vat_total is None or crop_answer.vat_total == vat
+    ):
+        return []  # the crop agrees with the first read: nothing to settle
+    full_answer = verify_amounts(client, text)  # the third, tie-breaking read (cached)
+    amounts = printed_amounts(text) | printed_amounts(crop)
+    printed = lambda value: round(value, 2) in amounts
+    changes = []
+    new_net = merged.vote(
+        net, crop_answer.subtotal, full_answer.subtotal if full_answer else None, printed=printed
+    )
+    if new_net != net:
+        changes.append(f"subtotal {net!r} -> {new_net!r} (2 of 3 reads)")
+        extraction.subtotal = new_net
+    new_vat = merged.vote(
+        vat, crop_answer.vat_total, full_answer.vat_total if full_answer else None, printed=printed
+    )
+    if new_vat != vat:
+        changes.append(f"vat_total {vat!r} -> {new_vat!r} (2 of 3 reads)")
+        extras.vat_total = new_vat
+        extras.vat_lines = (
+            full_answer if full_answer and full_answer.vat_total == new_vat else crop_answer
+        ).vat_lines
     return changes
 
 
@@ -241,7 +338,10 @@ def read_invoice(
     nearest = examples.nearest(text, shots, exclude_id=pdf_path.stem) if examples else None
     result = extract_fields(client, text, qr, nearest)
     repairs = repair_copy_errors(result.extraction, text, qr)
+    repairs += merged_repairs(result.extraction, text)
     repairs += reread_amounts(client, result.extraction, result.extras, text)
+    if merged.enabled("M5") or merged.enabled("M6"):
+        repairs += vote_amounts(client, pdf_path, result.extraction, result.extras, text)
     return InvoiceRecord(
         id=pdf_path.stem,
         qr=qr,

@@ -15,7 +15,7 @@ from rapidfuzz import fuzz
 
 from utils.models import InvoiceExtraction
 
-from . import checks
+from . import checks, merged
 from .db import CompanyDatabase
 
 # The VAT rates an invoice of this world may print (CH now and before 2024, and the reduced ones).
@@ -75,17 +75,22 @@ class InvoiceFlags(BaseModel):
     log_total_vs_vendor_median: float | None
     paid_history_count: int
     payment_term_days: int | None
+    # M4 (merged.py): classifier inputs from the paid history; absent from older audit logs.
+    issue_day_off_billing_day: bool | None = None
+    issue_date_of_paid_invoice: bool | None = None
     evidence: list[str] = Field(default_factory=list)
 
     def failed(self) -> list[str]:
         """The names of the boolean checks that failed."""
-        return [
-            name for name, value in self.model_dump(exclude={"evidence"}).items() if value is True
-        ]
+        exclude = {"evidence", "issue_day_off_billing_day", "issue_date_of_paid_invoice"}
+        return [name for name, value in self.model_dump(exclude=exclude).items() if value is True]
 
     def as_features(self) -> dict[str, float]:
         """The flags as numbers for a tabular model; an undecided check is NaN."""
-        values = self.model_dump(exclude={"evidence"})
+        exclude = {"evidence"}
+        if not merged.enabled("M4"):
+            exclude |= {"issue_day_off_billing_day", "issue_date_of_paid_invoice"}
+        values = self.model_dump(exclude=exclude)
         return {name: math.nan if value is None else float(value) for name, value in values.items()}
 
 
@@ -194,6 +199,7 @@ def compute_flags(
                 )
 
     issued, due = extraction.issued_on, extraction.due_on
+    off_day, paid_date = merged.history_flags(extraction, database)
     median_paid = _median([p.total for p in history])
 
     return InvoiceFlags(
@@ -227,6 +233,8 @@ def compute_flags(
         ),
         paid_history_count=len(history),
         payment_term_days=(due - issued).days if isinstance(issued, date) and due else None,
+        issue_day_off_billing_day=off_day,
+        issue_date_of_paid_invoice=paid_date,
         evidence=evidence,
     )
 
