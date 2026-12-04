@@ -15,6 +15,8 @@ from pathlib import Path
 from utils.models import InvoiceExtraction
 
 from .qrbill import QrBill
+from .vat import VatBlock
+from .vat import check as vat_check
 
 
 def norm(s: str | None) -> str:
@@ -64,7 +66,8 @@ def che_uid_valid(uid: str) -> bool | None:
 MAX_VAT_RATIO = 1.10
 
 
-def reasons(ex: InvoiceExtraction, db: CompanyDB, qr: QrBill | None = None) -> list[str]:
+def reasons(ex: InvoiceExtraction, db: CompanyDB, qr: QrBill | None = None,
+            vat: VatBlock | None = None) -> list[str]:
     """Every rule below fires on 0 of the 168 `pay` invoices of train (ground-truth audit)."""
     out: list[str] = []
     uid, iban, name = norm(ex.issuer.uid), norm(ex.payment.iban), norm(ex.issuer.name)
@@ -113,9 +116,15 @@ def reasons(ex: InvoiceExtraction, db: CompanyDB, qr: QrBill | None = None) -> l
     # 6. Payment slip disagrees with the printed invoice
     if qr and qr.amount is not None and ex.total is not None and abs(qr.amount - ex.total) > 0.005:
         out.append("QR amount differs from printed total")
+
+    # 7. D5: the printed VAT block adds up (see vat.py)
+    if vat is not None:
+        printed_total = qr.amount if qr and qr.amount is not None else ex.total
+        out += vat_check(vat, total=printed_total)
     return out
 
 
-def decide(ex: InvoiceExtraction, db: CompanyDB, qr: QrBill | None = None) -> tuple[str, list[str]]:
-    r = reasons(ex, db, qr)
+def decide(ex: InvoiceExtraction, db: CompanyDB, qr: QrBill | None = None,
+           vat: VatBlock | None = None) -> tuple[str, list[str]]:
+    r = reasons(ex, db, qr, vat)
     return ("not_pay" if r else "pay"), r

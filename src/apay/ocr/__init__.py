@@ -30,6 +30,20 @@ def tesseract(doc: Document) -> str:
     return PAGE_BREAK.join(out)
 
 
+def rapidocr(doc: Document) -> str:
+    """RapidOCR (PP-OCR, ONNX) on the page image, text layer when there is one.
+
+    ~5 s per page on a laptop CPU, versus minutes for Docling there: the backend for local runs.
+    No layout model, so tables come out as one cell per line.
+    """
+    from .footer import _engine
+
+    out = []
+    for p in doc.pages:
+        out.append(p.text if p.has_text_layer else "\n".join(_engine()(p.image).txts or []))
+    return PAGE_BREAK.join(out)
+
+
 def docling(doc: Document) -> str:
     """Docling: layout analysis + OCR, exported as Markdown (tables preserved)."""
     from .docling_backend import convert
@@ -40,6 +54,7 @@ def docling(doc: Document) -> str:
 BACKENDS: dict[str, Backend] = {
     "textlayer": textlayer,
     "tesseract": tesseract,
+    "rapidocr": rapidocr,
     "docling": docling,
 }
 

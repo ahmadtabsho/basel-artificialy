@@ -21,12 +21,12 @@ from tqdm.auto import tqdm
 from utils.logging_setup import setup_logger
 from utils.models import InvoiceExtraction
 
-from . import documents, extract, ocr, qrbill
+from . import documents, extract, ocr, qrbill, vat
 from .config import ROOT, settings
 from .decide import CompanyDB, decide
 
 log = logging.getLogger(__name__)
-STAGES = ("qr", "ocr", "extract", "lines", "decide")
+STAGES = ("qr", "ocr", "extract", "lines", "vat", "decide")
 
 
 class Cache:
@@ -38,12 +38,12 @@ class Cache:
 
     def get(self, stage: str, doc_id: str):
         p = self.path(stage, doc_id)
-        return json.loads(p.read_text()) if p.exists() else None
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
     def put(self, stage: str, doc_id: str, value) -> None:
         p = self.path(stage, doc_id)
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(json.dumps(value, ensure_ascii=False, indent=1, default=str))
+        p.write_text(json.dumps(value, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
 
 
 def _text(cache: Cache, ocr_stage: str, doc_id: str) -> str:
@@ -67,6 +67,7 @@ def run(split: str, stages=STAGES, limit: int | None = None, force=(), workers: 
     model = re.sub(r"[^0-9A-Za-z.]+", "-", s.llm_name).strip("-")
     # one cache per OCR x model x prompt version: experiments never mix
     ext_stage = f"extract_{backend}_{model}" + ("" if extract.PROMPT_VERSION == "v1" else f"_{extract.PROMPT_VERSION}")
+    vat_stage = f"vat_{backend}_{model}"
 
     def need(stage, doc_id):
         return stage.split("_")[0] in force or cache.get(stage, doc_id) is None
@@ -115,6 +116,16 @@ def run(split: str, stages=STAGES, limit: int | None = None, force=(), workers: 
         with ThreadPoolExecutor(workers) as pool:
             list(tqdm(pool.map(work_lines, todo), total=len(todo), desc="line items (Apertus)"))
 
+    if "vat" in stages:
+        todo = [i for i in ids if need(vat_stage, i)]
+
+        def work_vat(doc_id):
+            text = (cache.get(ocr_stage, doc_id) or {}).get("text", "")
+            cache.put(vat_stage, doc_id, vat.read(text).model_dump() if text else None)
+
+        with ThreadPoolExecutor(workers) as pool:
+            list(tqdm(pool.map(work_vat, todo), total=len(todo), desc="VAT block (Apertus)"))
+
     rows = []
     db = CompanyDB.load(s.db_path)
     for doc_id in ids:
@@ -124,7 +135,9 @@ def run(split: str, stages=STAGES, limit: int | None = None, force=(), workers: 
         # Re-apply the (idempotent) deterministic clean-up, so a fix to normalize.py reaches
         # cached extractions without asking Apertus again.
         ex = extract.merge_qr(extract.normalize(ex, _text(cache, ocr_stage, doc_id)), qr)
-        disposition, why = decide(ex, db, qr)
+        raw_vat = cache.get(vat_stage, doc_id)
+        block = vat.VatBlock.model_validate(raw_vat) if raw_vat else None
+        disposition, why = decide(ex, db, qr, block)
         rows.append({"id": doc_id, "extraction": ex.model_dump_json(),
                      "disposition": disposition, "reasons": "; ".join(why)})
     return pd.DataFrame(rows)
@@ -146,12 +159,15 @@ def main() -> None:
     ap.add_argument("--ocr-backend")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--dev", action="store_true", help="only the fixed dev sample of train")
+    ap.add_argument("--ids-file", type=Path, help="only the invoice ids listed in this file")
     a = ap.parse_args()
     setup_logger(ROOT / "logs")
     ids = None
     if a.dev:
         from .evaluate import dev_ids
         ids = dev_ids()
+    if a.ids_file:
+        ids = a.ids_file.read_text().split()
     df = run(a.split, a.stages.split(","), a.limit, tuple(filter(None, a.force.split(","))),
              a.workers, a.ocr_backend, ids)
     write_submission(df, a.out or ROOT / f"{a.split}_submission.csv")

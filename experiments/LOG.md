@@ -33,6 +33,27 @@ Only 1 of the 13 unexplained refusals (Gruyère 112.5 kg, 94×) stands out from 
 Other rejected ideas: preferring a UID known to the DB when several CHE numbers are printed
 (first CHE number is already right on 398/400).
 
+### D5: the printed VAT block adds up (`src/apay/vat.py`, branch `feat/vat-check`)
+Unlike the line-item rules above, it reads only the VAT summary. The 13 are all VAT blocks that contradict themselves: VAT printed but not added to the total
+(00076), a VAT amount that is not rate x base (00067: 8.1 % of 1'950.50 printed as 50.71),
+a subtotal that is not the sum of the bases (0025/2024). Apertus reads the VAT block in a
+separate cached call (`vat` stage); a deterministic check refuses when no reading of the printed
+numbers adds up to the printed total (QR amount, else the main extraction's total).
+Run end to end: RapidOCR (new local backend) -> Apertus-v1.5-70B. Script: `scripts/eval_vat.py`.
+
+| # | Sample | Change | Caught (of 13) | False refusals |
+|---|---|---|---|---|
+| D5a | tuning: 13 targets + 47 pay (22 with odd VAT ratios) | rate x base and subtotal + VAT = total, on the VAT read alone | 11 | 4 / 47 |
+| D5b | tuning | total from QR / main extraction; pass if ANY reading adds up (columns swapped in flat OCR text) | 11 | 0 / 47 |
+| D5c | tuning | drop main-extraction subtotal (model back-computed total - VAT) and sum of bases (hides a wrong subtotal) | **13** | **0 / 47** |
+| D5c | **held out**: 60 other pay | none (not tuned on) | n/a | **1 / 60** |
+
+The one false refusal (doc-cbc2b69c6550, no QR, 3-page photo) is a misread total in the main
+extraction (9'929.00 for 10'733.25), not the rule. Requiring the VAT read's total to fail too
+fixes nothing (it read 9'929.00 as well) and loses a true refusal, so it was rejected.
+Expected effect on train: not_pay recall +13/232, pay recall -~1.7 % -> balanced accuracy ~+2 pts.
+
+
 ## Extraction
 | # | Setup | n | Extraction | Classification | Product |
 |---|---|---|---|---|---|
