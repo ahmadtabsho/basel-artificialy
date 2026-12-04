@@ -46,6 +46,7 @@ section(16, 30, ['Dm', 'Am', 'Em', 'Am'], [0, None, 0, None, 1, None, 0, None], 
 for k in range(28): bell(16 + k * .5, 96 if k % 2 else 91, .05, .08)                   # clock ticking
 bell(25.4, 77, .12, .3); thunk(25.4, .35)                                               # PAID stamp
 for m in (58, 59, 64): bell(27.1, m, .16, 1.4)                                          # wrong-account sting
+bell(1.25, 88, .14, .5); bell(1.37, 93, .12, .6)                                     # boss mail 'pling'
 section(30, 35, ['C', 'F', 'G', 'C'], [0, 2, 4, 2, 3, 5, 4, None], .8)                   # Prism pops out
 for k in range(5): bell(30.3 + k * .07, 86 + [0, 4, 7, 12, 16][k], .1, .9)               # pop sparkle
 section(35, 40, ['F', 'G', 'C', 'C'], [0, 1, 2, 3, 2, 3, 4, None], .9)

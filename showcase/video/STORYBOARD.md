@@ -1,6 +1,6 @@
 # PrismAI pitch video: storyboard, dialogue and prompt
 
-**Current version:** `PrismAI_v7_expressive.mp4` (expressive Chatterbox voices, lines in `dialogue5.json`, bubbles over the desk). Same story as `PrismAI_v6_prism_agent.mp4`, 97 s, 1920×1080, 30 fps.
+**Current version:** `PrismAI_v8_elsinore.mp4`: expressive Chatterbox voices, lines in `dialogue5.json`, bubbles over the desk, and an opening that shows Lena works in accounts payable at Elsinore Research AG and gets the 600 invoices from her boss. Same story as `PrismAI_v6_prism_agent.mp4`, 97 s, 1920×1080, 30 fps.
 **Sources:** `scene4.html` (frames), `dialogue.json` (the lines), `voice4.py` (the voices), `music4.py` (the music), `record_desk.py` (the desk clip), `render.py`.
 The earlier narrated version is `PrismAI_v5_voice.mp4` (92 s, one narrator; sources `scene3.html`, `voice.py`, `music3.py`).
 
@@ -26,7 +26,7 @@ Subtitles are speech bubbles with a name tag: orange for Lena, rainbow for Prism
 
 | # | Time (s) | Scene | What is on screen | Dialogue |
 | --- | --- | --- | --- | --- |
-| 1 | 0–6 | `s1` Friday | Lena between two towers of invoices, 5 pm, night outside | **Lena:** Ugh. Friday, five p.m. Six hundred invoices. Who even invented invoices? |
+| 1 | 0–6 | `s1` Friday | Lena between two towers of invoices at Elsinore Research AG (nameplate: Accounts Payable, Basel); at 5 pm an e-mail from her boss slides in: "Please check and pay all 600 invoices before Monday. Thanks!" and her face drops | **Lena:** Ugh. Friday, five p.m. Six hundred invoices. Who even invented invoices? |
 | 2 | 6–16 | `sHard` Why it is hard | Stamped scans, four languages, blurry print: O or 0? | **Lena:** This one is a photo. This one is in Italian. And this one was printed by a potato. Is that a zero, or an O? |
 | 3 | 16–30 | `sHuman` By hand | Lena types and compares; a wrong IBAN digit gets stamped PAID: "Wrong account!" | **Lena:** Open. Read. Type. Check the IBAN. Check the VAT. Again. And again. And again.<br>**Lena:** Wait. Did I just pay the wrong account? I need a robot. |
 | 4 | 30–35 | `sMeet` Prism arrives | A flash from the laptop: Prism, a small glowing prism with big eyes and little arms, pops out and waves; Lena's frown turns into a smile | **Prism:** Did someone say robot? Hi Lena, I'm Prism! Give me the pile. |
@@ -53,7 +53,7 @@ Subtitles are speech bubbles with a name tag: orange for Lena, rainbow for Prism
 > Two characters: **Lena**, a tired, sarcastic clerk, and **Prism**, a tiny, cheerful rainbow-prism agent with big
 > eyes, rosy cheeks and little arms that floats beside her.
 >
-> 1. Friday 5 pm, Lena behind towers of invoices: "Ugh. Who even invented invoices?"
+> 1. Friday 5 pm at Elsinore Research AG, accounts payable. Her boss e-mails: pay all 600 invoices before Monday. Lena: "And my boss just sent me... six hundred invoices."
 > 2. She complains about photos, four languages, and an invoice "printed by a potato": is that a zero or an O?
 > 3. By hand: open, read, type, check the IBAN and the VAT, again and again; she pays a wrong account and sighs, "I need a robot."
 > 4. Prism pops out of her laptop: "Did someone say robot? Give me the pile." Lena: "You're a triangle." Prism: "A prism!"
