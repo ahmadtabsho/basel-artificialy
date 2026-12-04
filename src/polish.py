@@ -12,21 +12,31 @@ or QR payload), so the extraction stays "what the invoice prints". Decisions are
     most 2 edits away (a planted misspelling such as "BBeffa" is printed everywhere, so it stays).
   * vendor name, street, city: when the read value and the register's differ only by accents,
     case or punctuation (OCR read "Sàrl" as "Särl"), the register's spelling is used.
-  * house number: filled from the register when it is missing and "street number" is printed.
+  * house number: filled from the register when it is missing and "street number" is printed,
+    or, without a register entry, when exactly one number is printed right after the street.
+  * currency: replaced when the code read is printed nowhere and exactly one other is printed.
+  * issue date (src/issue_date.py): when the date read is a delivery or service date, the date
+    printed after an issue-date label; or, for a vendor whose train invoices all fall on one day
+    of the month, that day of the same month, with the due date at the vendor's usual term.
 """
 
 from __future__ import annotations
 
 import html
+import json
 import re
 import sqlite3
 import unicodedata
+from datetime import date, timedelta
 from pathlib import Path
 
+from src import issue_date
 from src.checks import compact, creditor_reference_is_valid, iban_is_valid, normalize_uid
 from utils.models import InvoiceExtraction
 
 MAX_EDIT = 2
+CURRENCY_MARKS = {"CHF": r"\bCHF\b|\bS?Fr\.", "EUR": r"\bEUR\b|€", "USD": r"\bUSD\b|US\$",
+                  "GBP": r"\bGBP\b|£"}
 _LETTER = {"0": "O", "1": "I", "5": "S", "8": "B", "2": "Z", "6": "G"}
 
 
@@ -69,6 +79,44 @@ def _count(phrase: str, low: str) -> int:
     return len(re.findall(r"(?<!\w)" + re.escape(_spaced(phrase)) + r"(?!\w)", low))
 
 
+def train_dates(train_csv: Path) -> dict[str, list[tuple[str, date, date | None]]]:
+    """Per IBAN, the (id, issue date, due date) of each train invoice, from the labels."""
+    import pandas as pd
+
+    history: dict[str, list[tuple[str, date, date | None]]] = {}
+    for doc_id, extraction in pd.read_csv(train_csv)[["id", "extraction"]].itertuples(index=False):
+        e = json.loads(extraction)
+        if e["payment"]["iban"] and e["issued_on"]:
+            due = date.fromisoformat(e["due_on"]) if e["due_on"] else None
+            history.setdefault(compact(e["payment"]["iban"]), []).append(
+                (doc_id, date.fromisoformat(e["issued_on"]), due))
+    return history
+
+
+def _billing_day(ex: InvoiceExtraction, text: str, history, doc_id: str) -> list[str]:
+    """Same month, vendor's billing day, when the date read is a delivery or service date."""
+    past = [h for h in history.get(compact(ex.payment.iban), []) if h[0] != doc_id]
+    days = {h[1].day for h in past}
+    if len(past) < 2 or len(days) != 1 or ex.issued_on is None:
+        return []
+    day, read = days.pop(), ex.issued_on
+    if read.day == day or read not in issue_date.delivery_dates(text):
+        return []
+    try:
+        new = read.replace(day=day)
+    except ValueError:
+        return []
+    if new < read:
+        return []
+    changes = [f"issued_on {read} -> {new} (vendor bills on day {day}; {read} is a delivery date)"]
+    ex.issued_on = new
+    terms = {(h[2] - h[1]).days for h in past if h[2]}
+    if len(terms) == 1 and (due := new + timedelta(days=terms.pop())) != ex.due_on:
+        changes.append(f"due_on {ex.due_on} -> {due} (vendor's usual term)")
+        ex.due_on = due
+    return changes
+
+
 def train_references(train_csv: Path) -> dict[str, set[str]]:
     """Each reference printed on a train invoice, with the ids of the invoices that print it."""
     import json
@@ -83,7 +131,8 @@ def train_references(train_csv: Path) -> dict[str, set[str]]:
 
 
 def polish(ex: InvoiceExtraction, text: str, qr: list[str], register: Register,
-           example_refs: dict[str, set[str]] | None = None, doc_id: str = "") -> list[str]:
+           example_refs: dict[str, set[str]] | None = None, doc_id: str = "",
+           history: dict | None = None) -> list[str]:
     """Clean `ex` in place; returns one line per change."""
     changes: list[str] = []
     printed = _squash(text + " " + " ".join(qr))
@@ -128,4 +177,24 @@ def polish(ex: InvoiceExtraction, text: str, qr: list[str], register: Register,
                 and re.search(re.escape(_spaced(a.street)) + r",?\s+" + re.escape(vendor["house_number"].lower()) + r"\b", low):
             a.house_number = vendor["house_number"]
             changes.append(f"house number filled: {vendor['house_number']!r}")
+
+    flat = " ".join(text.split())
+    a = ex.issuer.address
+    if a.house_number is None and a.street:
+        found = set(re.findall(re.escape(a.street) + r",?\s+(\d{1,4}[a-zA-Z]?)\b", flat))
+        if len(found) == 1:
+            a.house_number = found.pop()
+            changes.append(f"house number {a.house_number!r} printed after the street")
+
+    if ex.currency:
+        count = {code: len(re.findall(mark, flat)) for code, mark in CURRENCY_MARKS.items()}
+        printed_codes = [code for code, n in count.items() if n]
+        if count.get(ex.currency, 0) == 0 and len(printed_codes) == 1:
+            changes.append(f"currency {ex.currency} -> {printed_codes[0]} (only one printed)")
+            ex.currency = printed_codes[0]
+
+    if (labelled := issue_date.fix_issue_date(ex.issued_on, text)) is not None:
+        changes.append(f"issued_on {ex.issued_on} -> {labelled} (labelled issue date)")
+        ex.issued_on = labelled
+    changes += _billing_day(ex, text, history or {}, doc_id)
     return changes

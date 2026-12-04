@@ -19,7 +19,7 @@ from src.examples import ExampleIndex
 from src.extractor import ApertusExtractor, InvoiceAnalysis, build_db_accent_lookup
 from src.id_reread import reread_ids
 from src.llm_cache import CachedApertusClient
-from src.polish import Register, polish, train_references
+from src.polish import Register, polish, train_dates, train_references
 from src.validator import InvoiceValidator
 from src.vendor_dates import VendorBillingDayFixer
 from utils.logging_setup import setup_logger
@@ -137,6 +137,7 @@ def main() -> None:
     if args.polish:
         register = Register(settings.db_path)
         example_refs = train_references(settings.data_dir / "train.csv")
+        history = train_dates(settings.data_dir / "train.csv")
 
     rows: list[dict[str, str]] = []
     for pdf_path in pdfs:
@@ -150,7 +151,7 @@ def main() -> None:
             logger.info("%s -> %s (%s)", doc_id, disposition.value, "; ".join(reasons))
         if args.polish:  # after the decision, so it never changes one
             for change in polish(analysis.extraction, "\n".join(doc.pages_text), doc.qr_payloads,
-                                 register, example_refs, doc_id):
+                                 register, example_refs, doc_id, history):
                 logger.info("%s: %s (polish)", doc_id, change)
         rows.append(
             {
