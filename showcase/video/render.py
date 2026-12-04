@@ -18,7 +18,16 @@ with sync_playwright() as p:
     pg.wait_for_function("document.fonts.ready.then(()=>true)")
     pg.wait_for_timeout(800)
     if errs: print("JS errors:", errs); sys.exit(1)
-    if mode == "stills":
+    if mode == "overlay":  # transparent subtitle layer for seconds a..b (argv[4] = "a,b") -> subs.mov
+        a, bb = [float(x) for x in sys.argv[4].split(",")]
+        pg.evaluate("SUBS_ONLY = true; document.body.style.background = 'transparent'; document.documentElement.style.background = 'transparent'; document.getElementById('grain').style.display = 'none'")
+        ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "image2pipe", "-framerate", str(FPS), "-i", "-",
+                               "-c:v", "qtrle", "-pix_fmt", "argb", str(here / "subs.mov")], stdin=subprocess.PIPE)
+        for i in range(int(round((bb - a) * FPS))):
+            pg.evaluate(f"setT({a + i / FPS})")
+            ff.stdin.write(pg.screenshot(type="png", omit_background=True))
+        ff.stdin.close(); ff.wait()
+    elif mode == "stills":
         for t in [float(x) for x in sys.argv[4].split(",")]:
             pg.evaluate(f"setT({t})"); pg.screenshot(path=str(here / f"still_{t:05.1f}.jpg"), type="jpeg", quality=85)
     else:

@@ -547,7 +547,11 @@ const SCENES = [[0, 6, s1], [6, 16, sHard], [16, 30, sHuman], [30, 35, sMeet], [
 const CAPS = [];
 const svg = document.getElementById('v');
 window.DUR = 97;
+// Subtitles over the live-desk clip go in a separate transparent layer (render.py overlay), laid on top of the clip.
+const DESK_A = 58.2, DESK_B = 79.8;
+window.SUBS_ONLY = false;
 window.setT = T => {
+  if (window.SUBS_ONLY) { svg.innerHTML = DEFS + PDEFS + subtitles(T); return; }
   let out = DEFS + PDEFS;
   for (const [a, b, fn] of SCENES) {
     if (T < a - .45 || T > b + .45) continue;
@@ -557,7 +561,7 @@ window.setT = T => {
   }
   if (T < 92) out += `<rect width="1920" height="1080" fill="url(#vig)"/>` + badge(seg(T, .5, 1.2) * (1 - seg(T, 91.4, 92)));
   out += botAt(T);
-  out += subtitles(T);
+  if (T < DESK_A || T > DESK_B) out += subtitles(T);
   out += `<rect width="1920" height="1080" fill="#000" opacity="${f2(1 - seg(T, 0, .6) + seg(T, 96.2, 97))}"/>`;
   svg.innerHTML = out;
 };
