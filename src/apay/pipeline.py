@@ -46,6 +46,13 @@ class Cache:
         p.write_text(json.dumps(value, ensure_ascii=False, indent=1, default=str))
 
 
+def _text(cache: Cache, ocr_stage: str, doc_id: str) -> str:
+    text = (cache.get(ocr_stage, doc_id) or {}).get("text", "")
+    if footer := (cache.get("footer", doc_id) or {}).get("text"):
+        text += f"\n\f\n[page headers/footers, high-resolution OCR]\n{footer}"
+    return text
+
+
 def _qr_obj(d: dict | None) -> qrbill.QrBill | None:
     return qrbill.QrBill(**d) if d else None
 
@@ -58,7 +65,8 @@ def run(split: str, stages=STAGES, limit: int | None = None, force=(), workers: 
     cache = Cache(s.artifacts_dir / split)
     ocr_stage = f"ocr_{backend}"
     model = re.sub(r"[^0-9A-Za-z.]+", "-", s.llm_name).strip("-")
-    ext_stage = f"extract_{backend}_{model}"  # one cache per OCR x model: experiments never mix
+    # one cache per OCR x model x prompt version: experiments never mix
+    ext_stage = f"extract_{backend}_{model}" + ("" if extract.PROMPT_VERSION == "v1" else f"_{extract.PROMPT_VERSION}")
 
     def need(stage, doc_id):
         return stage.split("_")[0] in force or cache.get(stage, doc_id) is None
@@ -88,10 +96,7 @@ def run(split: str, stages=STAGES, limit: int | None = None, force=(), workers: 
         todo = [i for i in ids if need(ext_stage, i)]
 
         def work(doc_id):
-            text = (cache.get(ocr_stage, doc_id) or {}).get("text", "")
-            if footer := (cache.get("footer", doc_id) or {}).get("text"):
-                text += f"\n\f\n[page headers/footers, high-resolution OCR]\n{footer}"
-            ex = extract.extract(text, _qr_obj(cache.get("qr", doc_id)))
+            ex = extract.extract(_text(cache, ocr_stage, doc_id), _qr_obj(cache.get("qr", doc_id)))
             cache.put(ext_stage, doc_id, json.loads(ex.model_dump_json()))
 
         with ThreadPoolExecutor(workers) as pool:
@@ -115,7 +120,11 @@ def run(split: str, stages=STAGES, limit: int | None = None, force=(), workers: 
     for doc_id in ids:
         raw = cache.get(ext_stage, doc_id)
         ex = InvoiceExtraction.model_validate(raw) if raw else InvoiceExtraction()
-        disposition, why = decide(ex, db, _qr_obj(cache.get("qr", doc_id)))
+        qr = _qr_obj(cache.get("qr", doc_id))
+        # Re-apply the (idempotent) deterministic clean-up, so a fix to normalize.py reaches
+        # cached extractions without asking Apertus again.
+        ex = extract.merge_qr(extract.normalize(ex, _text(cache, ocr_stage, doc_id)), qr)
+        disposition, why = decide(ex, db, qr)
         rows.append({"id": doc_id, "extraction": ex.model_dump_json(),
                      "disposition": disposition, "reasons": "; ".join(why)})
     return pd.DataFrame(rows)

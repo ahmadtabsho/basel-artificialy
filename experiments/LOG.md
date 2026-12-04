@@ -54,7 +54,21 @@ Lessons: E2→E3 the UID sits in the footer, which Docling drops by default. E3:
 prompt was copied verbatim by the model on 4/44 invoices. E4/E5 were tuned on the dev sample, so the
 held-out 356 are the honest estimate (below).
 
+## Full train, honest numbers (Docling GPU + Apertus-70B)
+| # | Change | All 400 | Held-out 356 |
+|---|---|---|---|
+| F1 | v1 pipeline (= Kaggle S1) | 0.881 | 0.870 |
+| F2 | + due date from payment terms (clean-up only, no new LLM calls) | 0.883 | 0.873 |
+| F3 | + **total grounding**: a total not printed anywhere is dropped (the model computed it); never refilled from the QR | **0.907** | **0.897** |
+| F4 | prompt v2 (stricter number/total/subtotal rules), 70B | 0.902 | 0.892 → rejected |
+| F5 | prompt v2 with Apertus-v1.5-**8B** | 0.653 | 0.658 → rejected |
+
+Wrong decisions after F3 (train): 30 of 400. 12 are invisible to field rules even with perfect reading;
+the rest are misreads (subtotal 9, invented invoice numbers 5, OCR-garbled totals 2, UID/IBAN 2).
+Rejected: invoice number must follow an "Invoice no." label (fixes 4, breaks 14).
+
 ## Kaggle submissions
 | # | Date | Version | Public score | Notes |
 |---|---|---|---|---|
-| S1 | 2026-12-04 14:49 | v1: Docling (GPU) + QR + Apertus-70B + normalisation + rules D4 | **0.88616** | 102 pay / 98 not_pay; dev-44 estimate was 0.964 (optimistic, tuned on it) |
+| S1 | 2026-12-04 14:49 | v1: Docling (GPU) + QR + Apertus-70B + normalisation + rules D4 | **0.88616** | 102 pay / 98 not_pay; held-out estimate 0.870 |
+| S2 | 2026-12-04 | v2 = F3: total grounding + due-date terms | (pending) | 97 pay / 103 not_pay; 5 decisions changed (all "missing total"); held-out estimate 0.897 |

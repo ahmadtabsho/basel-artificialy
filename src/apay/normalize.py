@@ -28,6 +28,40 @@ HOUSE_AFTER = re.compile(r"^(?P<street>.*?\D)[\s,]*(?P<no>\d+\s?[a-zA-Z]?)$")
 HOUSE_BEFORE = re.compile(r"^(?P<no>\d+\s?[a-zA-Z]?)[\s,]+(?P<street>\D.*)$")
 
 
+NUMBER_RE = re.compile(r"\d[\d'’ .,]*\d|\d")
+
+
+def numbers_in(text: str) -> set[float]:
+    """Every amount printed in the text, read in each plausible notation
+    (1'234.50, 1.234,50, 1,234.50, 1 234,50, 235.-)."""
+    out: set[float] = set()
+    for m in NUMBER_RE.finditer(text):
+        s = m.group(0).replace("’", "'").replace(" ", "").replace("'", "")
+        cands = set()
+        if "," in s and "." in s:
+            last_comma = s.rfind(",") > s.rfind(".")
+            cands.add(s.replace(".", "").replace(",", ".") if last_comma else s.replace(",", ""))
+        elif "," in s:
+            head, tail = s.rsplit(",", 1)
+            cands.add(head.replace(",", "") + "." + tail if len(tail) in (1, 2) else s.replace(",", ""))
+            cands.add(s.replace(",", ""))
+        elif "." in s:
+            head, tail = s.rsplit(".", 1)
+            if len(tail) == 3:
+                cands.add(s.replace(".", ""))
+            cands.add(head.replace(".", "") + "." + tail)
+        else:
+            cands.add(s)
+        for c in cands:
+            try:
+                out.add(round(float(c), 2))
+            except ValueError:
+                pass
+    for m in re.finditer(r"(\d[\d'’]*)\.[-–]", text):
+        out.add(float(m.group(1).replace("'", "").replace("’", "")))
+    return out
+
+
 def find_uid(text: str) -> str | None:
     """The vendor's CHE UID in the text: the first one that is not Elsinore's."""
     for m in UID_RE.finditer(text):
@@ -73,6 +107,12 @@ def normalize(ex: InvoiceExtraction, text: str) -> InvoiceExtraction:
     a = ex.issuer.address
     a.street, a.house_number = split_street(clean_text(a.street), clean_text(a.house_number))
     a.city = clean_text(a.city)
+
+    # Grounding: the total must be printed somewhere. The model otherwise computes one
+    # (subtotal + VAT) on invoices whose planted error is a missing total: 14 invented vs 2
+    # true totals the OCR garbled, on train. merge_qr() restores a total the QR-bill proves.
+    if ex.total is not None and round(ex.total, 2) not in numbers_in(text):
+        ex.total = None
 
     if ex.due_on is None and ex.issued_on is not None and (days := terms_days(text)):
         ex.due_on = ex.issued_on + timedelta(days=days)

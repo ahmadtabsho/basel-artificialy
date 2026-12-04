@@ -24,6 +24,10 @@ from .qrbill import QrBill
 
 log = logging.getLogger(__name__)
 
+# Part of the cache key, so answers of different prompts never mix. "v2" (stricter rules on
+# number/total/subtotal) was tried on train 2026-12-04 and scored lower (held-out 0.892 vs 0.897).
+PROMPT_VERSION = "v1"
+
 SYSTEM = """You read vendor invoices for the accounts-payable team of Elsinore Research AG \
 (Basel). Elsinore is the CUSTOMER: never return Elsinore's own name, address or VAT number. \
 Return only the fields of the VENDOR who issued the invoice.
@@ -67,8 +71,8 @@ def merge_qr(ex: InvoiceExtraction, qr: QrBill | None) -> InvoiceExtraction:
         a.country = qr.creditor_country
     if qr.currency:
         ex.currency = qr.currency
-    if ex.total is None and qr.amount is not None:
-        ex.total = qr.amount
+    # The total is never filled from the QR-bill: a total missing from the printed invoice is a
+    # refusal reason in its own right, and a QR amount that disagrees with it is another.
     return ex
 
 
