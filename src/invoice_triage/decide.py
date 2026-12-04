@@ -12,6 +12,8 @@ from .features import InvoiceFlags
 
 # Checks whose failure alone refuses an invoice. Each must refuse no invoice to pay in train
 # (see `python -m invoice_triage.evaluate`, which reports every rule's hits per class).
+# `vat_rate_mismatch` and `line_items_mismatch` depend on reading many numbers right, so they
+# are only features of the classifier until a run on extracted train shows them safe.
 HARD_RULES: tuple[str, ...] = (
     "vendor_unknown",
     "uid_invalid",
@@ -29,8 +31,6 @@ HARD_RULES: tuple[str, ...] = (
     "amounts_missing",
     "vat_ratio_implausible",
     "vat_sum_mismatch",
-    "vat_rate_mismatch",
-    "line_items_mismatch",
     "due_before_issue",
 )
 
@@ -61,7 +61,7 @@ def make_classifier(kind: str):
 
         # v2 weights: not licence-gated, so a run needs no login (see technical_report.md).
         return TabPFNClassifier.create_default_for_version(
-            ModelVersion.V2, device="cpu", random_state=RANDOM_SEED
+            ModelVersion.V2, device="auto", random_state=RANDOM_SEED
         )
 
     from sklearn.impute import SimpleImputer

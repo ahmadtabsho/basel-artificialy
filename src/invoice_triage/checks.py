@@ -3,6 +3,8 @@
 None of these change what an invoice prints; they only say whether a value is valid.
 """
 
+import re
+
 from utils.constants import UID_VAT_SUFFIX
 
 # Swiss UID check digit: weights of the first eight digits, modulo 11.
@@ -71,6 +73,69 @@ def creditor_reference_is_valid(reference: str | None) -> bool:
     if not value.startswith("RF") or len(value) < 5 or not value.isalnum():
         return False
     return _mod97(value[4:] + value[:4]) == 1
+
+
+_IBAN_CANDIDATE = re.compile(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]){11,30}\b")
+_QRR_CANDIDATE = re.compile(r"\b\d{2}(?:[ ]?\d){25}\b")
+
+
+def valid_ibans_in(text: str) -> list[str]:
+    """Every IBAN printed in a text that passes its check digits, compacted, in order."""
+    found: list[str] = []
+    for match in _IBAN_CANDIDATE.finditer(text.upper()):
+        candidate = compact(match.group())
+        # A match may run into the next word: try the longest valid prefix.
+        for end in range(len(candidate), 14, -1):
+            if iban_is_valid(candidate[:end]):
+                if candidate[:end] not in found:
+                    found.append(candidate[:end])
+                break
+    return found
+
+
+def valid_qr_references_in(text: str) -> list[str]:
+    """Every 27-digit QR reference printed in a text that passes its check digit."""
+    found: list[str] = []
+    for match in _QRR_CANDIDATE.finditer(text):
+        candidate = compact(match.group())
+        if qr_reference_is_valid(candidate) and candidate not in found:
+            found.append(candidate)
+    return found
+
+
+_UID_CANDIDATE = re.compile(r"CHE[-\s]?\d{3}[.\s]?\d{3}[.\s]?\d{3}")
+# The recipient's own UID, printed on some invoices as the customer's VAT number.
+RECIPIENT_UID = "CHE-030.006.295"
+
+
+def valid_vendor_uids_in(text: str) -> list[str]:
+    """Every valid Swiss UID printed in a text, but the recipient's, as CHE-123.456.789."""
+    found: list[str] = []
+    for match in _UID_CANDIDATE.finditer(text.upper()):
+        digits = "".join(character for character in match.group() if character.isdigit())
+        uid = f"CHE-{digits[:3]}.{digits[3:6]}.{digits[6:]}"
+        if uid_is_valid(uid) and uid != RECIPIENT_UID and uid not in found:
+            found.append(uid)
+    return found
+
+
+def repair_copied_value(value: str | None, valid_candidates: list[str], is_valid) -> str | None:
+    """Mend a value the model miscopied from the text, never one the invoice misprints.
+
+    A value that passes its check is kept. One that fails is replaced only when exactly one valid
+    value printed in the text is close to it (it starts with the value, or differs by one
+    character), which is what a dropped or misread character looks like.
+    """
+    if not value or is_valid(value):
+        return value
+    target = compact(value)
+    close = [
+        candidate
+        for candidate in valid_candidates
+        if candidate.startswith(target)
+        or (len(candidate) == len(target) and sum(a != b for a, b in zip(candidate, target)) == 1)
+    ]
+    return close[0] if len(close) == 1 else value
 
 
 def reference_kind(reference: str | None) -> str:

@@ -8,6 +8,8 @@ requires-python = ">=3.12"
 
 # What `utils/` needs, in the versions Kaggle scores with. Add yours with `uv add <package>`.
 dependencies = [
+    "docling>=2.156.0",
+    "openai>=3.63.0",
     "pandas>=2.3,<3",
     "pillow>=13.0.0",
     "pydantic>=2.10,<3",
@@ -16,7 +18,20 @@ dependencies = [
     "rapidfuzz>=3.14.7",
     "scikit-learn>=1.9.1",
     "tabpfn>=10.3.0",
+    "torch>=2.14",
+    "torchvision>=0.29",
+    "zxing-cpp>=3.2.1",
 ]
+
+# torch with CUDA on Windows and Linux (OCR and TabPFN on an NVIDIA GPU); it still runs on CPU.
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu130", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cu130", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }]
 
 [dependency-groups]
 dev = [

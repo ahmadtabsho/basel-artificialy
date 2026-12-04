@@ -37,10 +37,15 @@ class ExtractionExtras(BaseModel):
 
     vat_lines: list[VatLine] = Field(default_factory=list)
     vat_total: float | None = Field(default=None, description="Total VAT amount printed.")
-    line_items_total: float | None = Field(
-        default=None,
-        description="Sum of the line item amounts, as computed from the printed lines.",
+    line_item_amounts: list[float] = Field(
+        default_factory=list,
+        description="The amount (line total, net) of each line item, as printed, in order.",
     )
+
+    @property
+    def line_items_total(self) -> float | None:
+        """The sum of the line items, computed here: a model is not trusted to add."""
+        return round(sum(self.line_item_amounts), 2) if self.line_item_amounts else None
 
 
 class InvoiceFlags(BaseModel):

@@ -31,3 +31,7 @@ build/
 
 # The log files of your runs
 /logs/
+
+# Caches of a run: OCR, QR and model answers
+/cache/
+/runs/
