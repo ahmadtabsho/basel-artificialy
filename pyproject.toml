@@ -9,7 +9,13 @@ requires-python = ">=3.12"
 # What `utils/` needs, in the versions Kaggle scores with. Add yours with `uv add <package>`.
 dependencies = [
     "pandas>=2.3,<3",
+    "pillow>=13.0.0",
     "pydantic>=2.10,<3",
+    "pypdfium2>=5.15.2",
+    "python-dotenv>=1.2.4",
+    "rapidfuzz>=3.14.7",
+    "scikit-learn>=1.9.1",
+    "tabpfn>=10.3.0",
 ]
 
 [dependency-groups]
