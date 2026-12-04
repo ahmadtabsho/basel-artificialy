@@ -9,6 +9,72 @@ things in the same place.
 Submissions must use the v1.5 Apertus model family.
 The submission must comply with the [HackApertus T&C](https://hackapertus.ch/terms-and-conditions) and the [model and challenge requirements](https://hackapertus.notion.site/basel-challenges-model-requirements)
 
+## PrismAI: reproduce our best submission
+
+Public score **0.99538** (2nd place on 2026-12-04). Every answer comes from Apertus; everything
+after it is deterministic code. The file is rebuilt byte for byte from the LLM cache, with
+0 Apertus calls.
+
+### Pipeline
+
+| Stage | Code | What it does |
+| --- | --- | --- |
+| Read | `src/document_reader.py`, `src/cache_ocr.py` | RapidOCR with a Latin model (GPU via onnxruntime-gpu when available), QR-bill decoding, a 300-dpi strip of the header and footer |
+| Examples | `src/examples.py` | 2 train invoices with similar wording (TF-IDF), given to Apertus as worked examples |
+| Extract | `src/extractor.py`, `src/llm_cache.py` | Apertus fills the fields; each request is cached by its hash (temperature 0, fixed seed) |
+| Re-read IDs | `src/id_reread.py` (`--reread-ids`) | an IBAN or UID that fails its check digits is read again at 350 dpi; a candidate within 2 edits is taken only if its check digits are valid |
+| Decide | `src/validator.py`, `src/vendor_dates.py` | deterministic rules over the company database: register, blacklist, check digits, VAT arithmetic, duplicates, dates |
+| Polish | `src/polish.py`, `src/issue_date.py` (`--polish`) | grounded field clean-up after the decision, so it never changes one (below) |
+
+The polish rules only use values printed on the page or learned from train labels:
+- a reference printed nowhere that belongs to another train invoice is dropped (copied from a few-shot example);
+- an "IBAN" that is really a printed RF creditor reference moves to the reference;
+- an OCR digit in the IBAN country code is fixed when the IBAN then validates (`F1` to `FI`);
+- an OCR misspelling of the vendor name or street takes the register's spelling when that spelling is printed more often;
+- a missing house number is filled when exactly one number is printed right after the street;
+- the currency is replaced when the code read is printed nowhere and exactly one other is printed;
+- a delivery or service date read as the issue date is replaced by the labelled issue date, or by the vendor's
+  billing day learned from train labels (leave-one-out on train), with the due date at the vendor's usual term.
+
+### Results
+
+| | Train, all 400 invoices | Public test |
+| --- | --- | --- |
+| Pipeline | 0.9846 (extraction 0.9939, balanced accuracy 0.9906) | 0.99507 |
+| + `--reread-ids` | 0.9850 | 0.99507 (its change is on the private half) |
+| + `--polish` | about 0.9876 (extraction loss 0.00558 to 0.00254: 16 fields fixed, 0 broken) | **0.99538** |
+
+Rules we tested and refused because they broke more train fields than they fixed: taking the other
+team pipeline's value when it matches the register (0 fixed, 3 broken) or when only it is printed
+(2 fixed, 10 broken), and register spellings confirmed by a sharper re-read (all 55 train disputes
+were planted misspellings).
+
+### Commands
+
+```bash
+uv sync                                   # once
+uv pip install onnxruntime-gpu nvidia-cudnn-cu12 nvidia-cublas-cu12   # optional, for GPU OCR
+cp .env.example .env                      # then set the Apertus gateway key
+
+# test submission (uses the cache: 0 Apertus calls)
+.venv/bin/python -m src.pipeline --split test --limit 0 --shots 2 --reread-ids --polish --output submission.csv
+
+# score on all train invoices (prints extraction, balanced accuracy and leaderboard score)
+.venv/bin/python -m src.pipeline --split train --limit 0 --shots 2 --reread-ids --polish --output logs/train.csv
+```
+
+Run with `.venv/bin/python`, not `uv run`: `uv run` resyncs the environment and removes onnxruntime-gpu.
+
+### Reproducibility: the one trap
+
+The few-shot bundle (`cache/ocr_latin/train_example_texts.json`) is rebuilt whenever the number of
+files in `cache/ocr_latin/train` changes. Then the prompts change, every LLM call misses the cache,
+and Apertus answers again with slightly different results. To rebuild the submission exactly,
+`cache/ocr_latin/train` must hold the same 40 files as when the cache was made. Running train OCR on
+all 394 invoices changes that count: keep that OCR in another folder (we use
+`cache/ocr_latin/train_full_gpu`) and swap it in only for train runs. A correct test run logs no
+`POST https` line.
+
 ## 🎯 The Challenge
 
 **To Pay, or Not to Pay, that is the question.**
