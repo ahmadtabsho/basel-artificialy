@@ -1,0 +1,10 @@
+<section id="merge" class="red">
+<h2>Two pipelines, one better clerk</h2>
+<div class="row">
+<div class="card" style="background:#B8241A"><h3>From our rules</h3><p class="txt" style="color:#FFE3DD">Invoice number clean-up, billing-day dates, a VAT re-read when no VAT was read, paid-history signals.</p></div>
+<div class="card" style="background:#B8241A"><h3>From the team’s model</h3><p class="txt" style="color:#FFE3DD">Few-shot examples, IBAN repair, copy-error fixes, a TabPFN classifier scored by honest cross-validation.</p></div>
+<div class="card" style="background:#B8241A"><h3>New: sharper totals</h3><p class="txt" style="color:#FFE3DD">The totals block cropped at 350 dpi, cleaned and read again. A value changes only if 2 of 3 reads agree.</p></div>
+</div>
+<p class="soft" style="font-size:36px;width:1500px">Each idea stays only if it raises the cross-validated train score: [M1 __, M2 __, M3 __, M4 __, M5 __].</p>
+<aside>We didn’t pick a winner between our two pipelines: we took the stronger one as the base and ported each idea from the other one behind a switch, keeping it only if the honest score went up. [Fill in which switches survived and the final train score.]</aside>
+</section>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrismAI pipeline comparison</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a results report for the team and the judges, finding first, honest about failures
+   IDEA a Swiss QR-bill payment slip: receipt part (the finding) | perforation | payment part (the figures)
+   PICTURE the public-score path of every submission, merged result at its summit, the leader as a line above
+   COLOUR slip white, ink, Swiss red for the merged result and refusals, teal for our apay rules, slate for the team model
+   TYPE Archivo 800 for headings and figures, Inter for text
+   LAYOUT laptop: slip across the top (finding left, figures right), wide chart under it; phone: finding, figures, chart stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ec,#121417);--paper:light-dark(#fffefa,#1b1e23);--ink:light-dark(#15171c,#eef0f2);--soft:light-dark(#555b66,#a9b0bb);--line:light-dark(#d9d4c8,#343a43);--red:light-dark(#d52b1e,#ff6a5c);--teal:light-dark(#0d7680,#4cc3cc);--slate:light-dark(#4a5568,#9aa6b8);--tint:light-dark(#f1ede3,#22262c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-n{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;font-weight:800;text-wrap:balance;margin-bottom:8px}
+h3{font-size:19px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding-block:clamp(28px,4vw,56px)}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:12px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--paper)}
+.nav a{flex:none;color:var(--soft);text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+.nav a:hover,.nav a:focus-visible{background:var(--tint);color:var(--ink);outline:2px solid transparent}
+.nav a:focus-visible{outline:2px solid var(--teal)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+.slip{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--paper);border:1px solid var(--line);border-radius:6px;margin-top:22px}
+.part{padding:clamp(22px,3vw,40px)}
+.part+.part{border-left:2px dashed var(--line)}
+.lab{font-size:13px;font-weight:600;color:var(--soft);margin:0 0 2px}
+.lede{font-size:18px;color:var(--soft);margin-top:14px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px}
+.fig-n{font-size:clamp(34px,4vw,48px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.delta{font-size:14px;color:var(--soft);margin-top:4px}
+.up{color:var(--teal);font-weight:600}.dn{color:var(--red);font-weight:600}
+.red{color:var(--red)}
+.stamp{display:inline-block;border:3px solid var(--red);color:var(--red);font:800 15px Archivo,sans-serif;padding:4px 10px;border-radius:6px;transform:rotate(-4deg);margin-top:16px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:clamp(16px,2.4vw,28px)}
+.fig{position:relative;min-height:380px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin:8px 0 0}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.win td{background:color-mix(in srgb,var(--red) 8%,transparent)}
+.row{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.row .bar{height:22px;background:var(--tint);border-radius:4px;overflow:hidden}
+.row .bar b{display:block;height:100%;background:var(--slate);border-radius:4px}
+.row.hi .bar b{background:var(--red)}.row.ok .bar b{background:var(--teal)}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.row small{display:block;color:var(--soft);font-size:13px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--soft);white-space:nowrap}
+.tag.k{background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal)}
+.tag.x{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+ul{margin:0;padding-left:20px}li{margin-bottom:8px}
+a{color:var(--teal)}
+.note{font-size:14px;color:var(--soft)}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+@media(max-width:860px){.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.slip,.two{grid-template-columns:minmax(0,1fr)}.part+.part{border-left:0;border-top:2px dashed var(--line)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:600;color:var(--soft);flex:none;width:7.5em}.row{grid-template-columns:minmax(0,1fr) 4.5em}.row .bar{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:no-preference){.grow{transition:width .9s cubic-bezier(.2,.7,.2,1)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<nav class="nav" aria-label="Sections"><a href="#result">Result</a><a href="#methods">Two methods</a><a href="#merge">The merge</a><a href="#lesson">Rerun lesson</a><a href="#errors">What’s left</a><a href="#next">Next steps</a></nav>
+
+<header class="wrap band" id="result">
+<div class="slip">
+<div class="part">
+<p class="lab">Receipt</p>
+<h1>Merging both pipelines took PrismAI to 0.95109, second on the public board</h1>
+<p class="lede">The team’s classifier was the stronger base. Two of our rules on top of its exact cached run, plus one bug fix, gave our best score. The leader is about one decision ahead.</p>
+<span class="stamp">Fully automated, no hand-set decisions</span>
+</div>
+<div class="part">
+<p class="lab">Payment part</p>
+<div class="figs">
+<div><p class="lab">Public score</p><div class="fig-n red">0.95109</div><p class="delta"><span class="up">+0.00074</span> on the team’s 0.95035</p></div>
+<div><p class="lab">Train score, 5-fold CV</p><div class="fig-n">0.9652</div><p class="delta"><span class="up">+0.0193</span> on 0.9459, with M5, M7, M8</p></div>
+<div><p class="lab">Gap to first place</p><div class="fig-n">0.0088</div><p class="delta">Panky, 0.95990</p></div>
+<div><p class="lab">Wrong decisions on train</p><div class="fig-n">7<span style="font-size:.5em;color:var(--soft)"> / 400</span></div><p class="delta">down from 12: 4 good refused, 3 bad paid</p></div>
+</div>
+<p class="note" style="margin-top:18px">Public board uses about half of test. The final ranking uses the other half.</p>
+</div>
+</div>
+</header>
+
+<section class="wrap" style="padding-bottom:clamp(28px,4vw,56px)">
+<div class="panel">
+<h2>Every submission, in order: rules climbed, the classifier jumped, the merge edged ahead</h2>
+<div class="fig" id="f1"><svg id="s1" role="img" aria-label="Public score of each submission"></svg></div>
+<p class="key"><span><i style="background:var(--teal)"></i>Our rules pipeline (apay)</span><span><i style="background:var(--slate)"></i>Team classifier (invoice_triage)</span><span><i style="background:var(--red)"></i>Merged</span><span><i style="background:transparent;border:2px dashed var(--soft)"></i>Leader, 0.95990</span></p>
+</div>
+</section>
+
+<section class="band" id="methods" style="background:var(--paper);border-block:1px solid var(--line)">
+<div class="wrap">
+<h2>Same reader, different judge: rules decided by hand, the team let a classifier decide</h2>
+<p class="note">Both read pages with Docling and RapidOCR and both use Apertus 70B for every field. They differ in what happens after the read.</p>
+<div class="scroll" style="margin-top:14px"><table class="stack">
+<thead><tr><th>Stage</th><th>Our rules pipeline (apay v1–v5)</th><th>Team classifier (invoice_triage)</th></tr></thead>
+<tbody id="tm"></tbody></table></div>
+</div>
+</section>
+
+<section class="wrap band" id="merge">
+<h2>The merge kept five ideas, and the checksum-gated IBAN and UID re-read did most of the work</h2>
+<p>Each idea from our pipeline went into the team’s code behind its own switch. A switch stays only if the cross-validated train score goes up on the team’s exact cached run, so nothing else moves.</p>
+<div class="two" style="margin-top:18px">
+<div class="panel"><h3>Train score, 5-fold CV, per switch</h3><div id="mg"></div><p class="note" style="margin-top:10px">Bars start at 0.944. Rows with + add to the line above. On test, M5 to M8 change no decision, only 4 fields: test has no good invoice refused for a misread IBAN or UID.</p></div>
+<div class="panel"><h3>What each switch does</h3><div class="scroll"><table class="stack"><thead><tr><th>Switch</th><th>Idea</th><th>Kept</th></tr></thead><tbody id="sw"></tbody></table></div></div>
+</div>
+</section>
+
+<section class="band" id="lesson" style="background:var(--paper);border-block:1px solid var(--line)">
+<div class="wrap two" style="align-items:start">
+<div>
+<h2>A plain rerun lost 0.012: Apertus answers drift, the cache doesn’t</h2>
+<p>Our first merged file came from a fresh run and scored <b>0.93878</b>. Only one of its five changed decisions came from the merge. The rest came from Apertus giving slightly different answers on a second run, and from a parsing bug the drift exposed.</p>
+<p>With the teammate’s cache, their code made zero Apertus calls and rebuilt the 0.95035 file byte for byte. From then on every change was measured alone.</p>
+<p class="note">Fix shipped: a re-read amount must be printed as a whole number. Test invoice 14c7 printed 22.832,81 and a re-read of 22.832 passed the old digit check.</p>
+</div>
+<div class="panel"><h3>The five decisions that moved in the fresh run</h3><div class="scroll"><table class="stack"><thead><tr><th>Invoice</th><th>Change</th><th>Cause</th></tr></thead><tbody id="rr"></tbody></table></div></div>
+</div>
+</section>
+
+<section class="wrap band" id="errors">
+<h2>What’s left is reading, not judging: 12 wrong decisions, mostly misread numbers</h2>
+<div class="two" style="margin-top:14px">
+<div class="panel"><h3>Wrong decisions on train by cause</h3><div id="er"></div></div>
+<div class="panel"><h3>Two shortcuts we tested and refused</h3>
+<p><b>Snap a broken IBAN to the registered one.</b> All 10 train invoices that print a checksum-invalid IBAN are not_pay, and two are one character off the real IBAN. Snapping would pay them.</p>
+<p><b>Snap a broken UID the same way.</b> All 11 train invoices with an invalid UID are not_pay. The strict rule stays.</p>
+<p class="note">Both checks are kept strict because the challenge plants exactly these errors.</p></div>
+</div>
+</section>
+
+<section class="band" id="next" style="background:var(--paper);border-top:1px solid var(--line)">
+<div class="wrap">
+<h2>How each method gets better</h2>
+<div class="three" style="margin-top:14px">
+<div class="panel"><h3 style="color:var(--teal)">Our rules pipeline</h3><ul><li>Rules were tuned on train errors, so train overstated them (held-out 0.952, public 0.925). Score with cross-validation only.</li><li>Replace hand thresholds with flags fed to a classifier, as the team did.</li><li>Keep the grounding, VAT arithmetic and billing-day ideas: they carried over.</li></ul></div>
+<div class="panel"><h3 style="color:var(--slate)">Team classifier</h3><ul><li>Commit the cache with each submission so any score can be rebuilt.</li><li>Parse amounts as whole numbers everywhere, not only in the re-read.</li><li>Feed the paid history as rules where they fix a read (billing day), not as classifier inputs, which added nothing.</li></ul></div>
+<div class="panel"><h3 class="red">Merged, next</h3><ul><li><b>M5:</b> read the totals block again from a 350-dpi cleaned crop, change a value only when 2 of 3 reads agree. Targets 5 of the 12 errors.</li><li><b>M6:</b> if crops still misread, an open vision model transcribes the crop and Apertus still answers.</li><li>Pick the two final submissions by train CV, not by the public half.</li></ul></div>
+</div>
+</div>
+</section>
+
+<footer class="wrap band"><p>PrismAI, Hack Apertus × Artificialy, December 2026. Code: branches <code>feat/v5-vat-recheck-dates</code> (rules) and <code>merge/team-plus-v5</code> (merged). Scores are Kaggle public scores and 5-fold cross-validation on the 400 train invoices.</p></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const SUB=[["S0","Team baseline",.77743,"t"],["v1","Rules + QR-bill",.88616,"a"],["v2","Grounding, due dates",.90759,"a"],["v3","Number clean-up, VAT",.90509,"a"],["v4","VAT fixes",.92211,"a"],["v5","Billing days",.92467,"a"],["T","Team classifier",.95035,"t"],["R","Fresh rerun + M1M2",.93878,"m"],["v6","Cache + fix + M1M2",.95109,"m"]];
+const LEAD=.9599, col={a:'var(--teal)',t:'var(--slate)',m:'var(--red)'};
+const s=document.getElementById('s1');
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight,nar=W<560,L=nar?40:52,R=nar?16:28,T=24,B=nar?40:56,lo=.76,hi=.97;
+ const x=i=>L+(W-L-R)*i/(SUB.length-1),y=v=>T+(H-T-B)*(hi-v)/(hi-lo);let g='';
+ for(let v=.78;v<=.961;v+=.04){g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v.toFixed(2)}</text>`}
+ g+=`<line x1="${L}" x2="${W-R}" y1="${y(LEAD)}" y2="${y(LEAD)}" stroke="var(--soft)" stroke-dasharray="5 5"/><text x="${W-R}" y="${y(LEAD)-8}" text-anchor="end">Leader 0.9599</text>`;
+ g+=`<polyline fill="none" stroke="var(--line)" stroke-width="2.5" points="${SUB.map((d,i)=>x(i)+','+y(d[2])).join(' ')}"/>`;
+ SUB.forEach((d,i)=>{const last=i===SUB.length-1,r=last?9:6;g+=`<circle cx="${x(i)}" cy="${y(d[2])}" r="${r}" fill="${col[d[3]]}" stroke="var(--paper)" stroke-width="3"/>`;
+  if(!nar||i%2===0||last)g+=`<text x="${x(i)}" y="${H-B+22}" text-anchor="middle" style="font-weight:600">${d[0]}</text>`;
+  if(!nar&&i>0)g+=`<text x="${x(i)}" y="${H-B+40}" text-anchor="middle">${(d[2]).toFixed(3)}</text>`});
+ const lx=x(SUB.length-1),ly=y(.95109);g+=`<text x="${lx-14}" y="${ly+26}" text-anchor="end" style="font-weight:600;fill:var(--red)">0.95109, 2nd</text>`;
+ const rx=x(7),ry=y(.93878);if(!nar)g+=`<text x="${rx-12}" y="${ry+24}" text-anchor="end">fresh rerun, no cache</text>`;
+ s.innerHTML=g};
+const ro1=new ResizeObserver(draw);ro1.observe(s);
+const TM=[["Reading","Docling at 200 dpi, a 300-dpi footer crop for the UID, QR-bill decoded","Docling and RapidOCR, a second OCR pass, QR-bill decoded"],
+["Extraction","Apertus with a long prompt, every value grounded in the page text","Apertus with TF-IDF few-shot examples from train, LLM cache keyed by request hash"],
+["Repairs","Invoice-number shape rules, VAT block re-read, billing-day dates","IBAN repair by check digits, copy-error fixes, amount re-read when VAT doesn’t add up"],
+["Decision","Hand-written rules over the company database","Hard rules for sure fraud, TabPFN classifier on about 30 flags for the rest"],
+["Evaluation","Train and a held-out split, rules designed on train errors","5-fold cross-validation on real extractions, experiment log"],
+["Best public","0.92467 (v5)","0.95035"],
+["Strength","Every refusal has a readable reason, strong date and number rules","Honest scores, learns how flags combine, reproducible cache"],
+["Weakness","Overfit to train: held-out 0.952 fell to 0.925 public","Fresh runs drift without the cache; one parsing bug"]];
+document.getElementById('tm').innerHTML=TM.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+const MG=[["Team base","exact cached run",.9459,""],["M1","invoice number",.9480,"ok"],["M2","billing-day dates",.9463,"ok"],["M3","VAT re-read",.9459,""],["M4","history as inputs",.9459,""],["M1 + M2","submitted as v6",.9484,"ok"],["+ M5","totals crop, one VAT rate",.9508,"ok"],["+ M7","register spelling",.9520,"ok"],["+ M8","IBAN and UID re-read, v8",.9652,"hi"]];
+const lo2=.944,hi2=.967;
+document.getElementById('mg').innerHTML=MG.map(([a,b,v,c])=>`<div class="row ${c}"><div>${esc(a)}<small>${esc(b)}</small></div><div class="bar"><b class="grow" style="width:${v?Math.max(2,(v-lo2)/(hi2-lo2)*100):0}%"></b></div><div class="v">${v?v.toFixed(4):'running'}</div></div>`).join('');
+const SW=[["M1","Number has no spaces and starts with a digit; drop delivery, order and PO numbers","k"],["M2","48 vendors bill on one fixed day: move a misread issue date to the printed date on that day","k"],["M3","Re-read amounts when no VAT total was read","x"],["M4","Billing-day and paid-date flags as classifier inputs","x"],["Fix","Re-read amounts must be printed as whole numbers","k"],["M5","Totals block at 350 dpi, cleaned, 2-of-3 vote, only with one VAT rate","k"],["M7","Name, street, city in the register’s spelling when only accents or punctuation differ","k"],["M8","IBAN or UID read again at 350 dpi, taken only with valid check digits","k"]];
+const tg={k:'<span class="tag k">kept</span>',x:'<span class="tag x">no gain</span>',p:'<span class="tag">testing</span>'};
+document.getElementById('sw').innerHTML=SW.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${tg[r[2]]}</td></tr>`).join('');
+const RR=[["14c7","pay → not_pay","Re-read parsed 22.832,81 as 22.832 (bug, now fixed)"],["f51c","pay → not_pay","UID read differently, failed its checksum"],["a127","pay → not_pay","Apertus answer drift"],["528c","not_pay → pay","Planted VAT error slipped through"],["ab2d","pay → not_pay","M1: only a PO number printed, no invoice number"]];
+document.getElementById('rr').innerHTML=RR.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td style="white-space:nowrap">${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+const ER=[["Subtotal or total misread","31a9, 46ec, 88ad, dbf1, aec6",5,"hi"],["IBAN misread","3930, 8681, f74c",3,""],["UID misread","ee3b, f7ec",2,""],["Number or dates misread","0fef, c73c",2,""]];
+document.getElementById('er').innerHTML=ER.map(([a,b,v,c])=>`<div class="row ${c}"><div>${esc(a)}<small>${esc(b)}</small></div><div class="bar"><b class="grow" style="width:${v/5*100}%"></b></div><div class="v">${v}</div></div>`).join('')+'<p class="note" style="margin-top:10px">M5 targets the red row.</p>';
+}
+</script>
+</body></html>
