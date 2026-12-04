@@ -1,7 +1,7 @@
 # To Pay, or Not to Pay: PrismAI Technical Report
 
 **Hack Apertus Basel, challenge partner Artificialy, December 2026**  
-**Team PrismAI:** Ahmad Tabsho (team lead), Tacdin Özmen, Roya Salehi, Yunie Lee, Vinayak Kashyap  
+**Team PrismAI:** TAB Ahmad Tabsho, Tacdin Özmen, Roya Salehi, Yunie Lee, Vinayak Kashyap  
 **Model:** Apertus v1.5 70B (`apertus-v1-5-70b`, OpenAI-compatible gateway). **Result:** public leaderboard **0.99807, 1st place**.  
 **Code:** `github.com/ahmadtabsho/basel-artificialy`, branch `exp/final-analysis` (pipeline, rules, `ANALYSIS_final.md`).
 
