@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrismAI accounts payable desk</title>
+<style>
+/* PrismAI desk: the invoice on the table, the clerk's checklist beside it, the stamp at the end.
+   Paper and ink like a Swiss QR-bill; Swiss red for refusals, green for payments, teal for Apertus. */
+:root{--bg:#efece4;--paper:#fffefa;--ink:#16181d;--soft:#5d636e;--line:#dcd6c9;--tint:#f4f1e9;
+--red:#d52b1e;--green:#1f8a4c;--teal:#0d7680;--amber:#b7791f;--shadow:0 1px 2px rgba(22,24,29,.06),0 8px 24px rgba(22,24,29,.07)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+h1,h2,h3{font-family:Archivo,Inter,system-ui,sans-serif;letter-spacing:-.015em;margin:0}
+button{font:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:20px;padding:12px 22px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{height:38px;width:38px;object-fit:cover;object-position:50% 38%;border-radius:8px;background:#000}
+.brand h1{font-size:19px;font-weight:800}
+.brand p{margin:0;font-size:13px;color:var(--soft)}
+.stats{display:flex;gap:26px;margin-left:auto}
+.stat b{display:block;font:800 22px Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{font-size:12.5px;color:var(--soft)}
+.stat.pay b{color:var(--green)}.stat.stop b{color:var(--red)}
+.actions{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.card:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--paper)}
+main{flex:1;display:grid;grid-template-columns:250px minmax(0,1fr) 460px;gap:16px;padding:16px 22px;min-height:0}
+.col{display:flex;flex-direction:column;min-height:0}
+.col h2{font-size:14px;font-weight:700;color:var(--soft);margin:0 0 8px}
+.inbox{overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;text-align:left;width:100%;color:inherit}
+.card .who{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .meta{grid-column:1;font-size:12.5px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .st{grid-row:1/3;grid-column:2;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--tint);color:var(--soft)}
+.card.active{border-color:var(--ink);box-shadow:var(--shadow)}
+.card.pay .st{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.card.not_pay .st{background:color-mix(in srgb,var(--red) 13%,transparent);color:var(--red)}
+.card.busy .st{background:color-mix(in srgb,var(--teal) 14%,transparent);color:var(--teal)}
+.card.arrive{animation:arrive .5s ease-out both}
+@keyframes arrive{from{opacity:0;transform:translateY(-8px)}}
+.doc{flex:1;background:#d9d4c8;border-radius:12px;position:relative;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;padding:18px}
+.doc img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12),0 18px 40px rgba(0,0,0,.14);transform:rotate(-.6deg)}
+.doc .empty{margin:auto;text-align:center;color:var(--soft);max-width:34ch}
+.doc .empty h3{color:var(--ink);font-size:20px;margin-bottom:6px}
+.beam{position:absolute;left:0;right:0;height:90px;top:-90px;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--teal) 22%,transparent) 70%,color-mix(in srgb,var(--teal) 55%,transparent));border-bottom:2px solid var(--teal);pointer-events:none;opacity:0}
+.reading .beam{opacity:1;animation:scan 1.4s linear infinite}
+@keyframes scan{to{top:100%}}
+.badge{position:absolute;left:18px;bottom:18px;background:var(--ink);color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;opacity:0;transition:opacity .3s}
+.badge.on{opacity:.92}
+.stamp{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%) rotate(-12deg) scale(1);border:7px solid currentColor;border-radius:14px;padding:6px 26px;font:900 64px Archivo,Inter,sans-serif;letter-spacing:.02em;opacity:0;pointer-events:none;background:color-mix(in srgb,#fff 55%,transparent)}
+.stamp.pay{color:var(--green)}.stamp.not_pay{color:var(--red)}
+.stamp.on{animation:stamp .42s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{from{opacity:0;transform:translate(-50%,-50%) rotate(-12deg) scale(2.4)}to{opacity:.94;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}}
+.desk{overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px}
+.panel{padding:12px 14px!important}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.panel h3{font-size:15px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.panel h3 small{font:500 12.5px Inter,sans-serif;color:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.step{font-size:12px;color:var(--soft);text-align:center;position:relative;padding-top:20px}
+.step::before{content:"";position:absolute;top:4px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--line)}
+.step.now{color:var(--teal);font-weight:700}.step.now::before{background:var(--teal);box-shadow:0 0 0 5px color-mix(in srgb,var(--teal) 20%,transparent)}
+.step.done{color:var(--ink)}.step.done::before{background:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td{padding:4px 0;border-bottom:1px solid var(--tint);vertical-align:top}
+td:first-child{color:var(--soft);width:36%;padding-right:10px}
+td.v{font-variant-numeric:tabular-nums;word-break:break-word}
+td.v.new{animation:flash 1.2s ease-out}
+@keyframes flash{from{background:color-mix(in srgb,var(--teal) 25%,transparent)}}
+.none{color:#a7abb3}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.f{display:flex;flex-direction:column;border-bottom:1px solid var(--tint);padding-bottom:3px}
+.f.wide{grid-column:1/-1}
+.f span{font-size:11.5px;color:var(--soft)}
+.f b{font-weight:600;font-size:13.5px;font-variant-numeric:tabular-nums;word-break:break-word}
+.f b.none{font-weight:400}
+.f b.new{animation:flash 1.2s ease-out}
+.qr{font-size:13px;color:var(--soft);margin:6px 0 0}
+.checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:3px 12px}
+.checks li{display:grid;grid-template-columns:16px 1fr;gap:4px;font-size:12.5px;line-height:1.35;align-items:start;opacity:.35;transition:opacity .25s}
+.checks li.shown{opacity:1}
+.checks i{font-style:normal;font-weight:800;text-align:center}
+.checks li.ok i{color:var(--green)}.checks li.bad i{color:var(--red)}
+.checks li.bad span{font-weight:600}
+.checks small{display:block;color:var(--red);font-weight:500;font-size:11.5px}
+.checks li.bad{grid-column:1/-1}
+.verdict{display:none}.verdict.on{display:block}
+.verdict .big{font:800 26px Archivo,Inter,sans-serif}
+.verdict.pay .big{color:var(--green)}.verdict.not_pay .big{color:var(--red)}
+.verdict ul{margin:6px 0 0;padding-left:18px}.verdict li{margin:2px 0}
+.note{font-size:13px;color:var(--soft)}
+.ledger{grid-column:1/-1;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 16px;max-height:170px;overflow:auto}
+.ledger table td{border-bottom:1px solid var(--tint);padding:5px 8px 5px 0}
+.ledger td:first-child{width:auto;color:var(--ink);font-weight:600}
+.ledger .p{color:var(--green);font-weight:700}.ledger .n{color:var(--red);font-weight:700}
+.err{color:var(--red);font-weight:600}
+@media (max-width:1180px){main{grid-template-columns:200px minmax(0,1fr) 380px}}
+@media (max-width:900px){main{grid-template-columns:1fr}.doc{min-height:60vh}.stats{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<header class="top">
+  <div class="brand"><img src="/logo.jpeg" alt=""><div><h1>PrismAI accounts payable desk</h1><p>Elsinore Research AG, Basel. Apertus reads, the books decide.</p></div></div>
+  <div class="stats" aria-live="polite">
+    <div class="stat pay"><b id="sPaid">0</b><span id="sPaidAmt">approved to pay</span></div>
+    <div class="stat stop"><b id="sStop">0</b><span>stopped</span></div>
+    <div class="stat"><b id="sLeft">0</b><span>left in the inbox</span></div>
+  </div>
+  <div class="actions">
+    <select id="pace" aria-label="Speed"><option value="1.1">Presenter pace</option><option value="0.5" selected>Normal</option><option value="0.05">Fast</option></select>
+    <label class="btn ghost" for="file" tabindex="0">Upload a PDF</label><input id="file" type="file" accept="application/pdf" hidden>
+    <button class="btn" id="go">Open today's mail</button>
+  </div>
+</header>
+
+<main>
+  <section class="col" aria-label="Inbox"><h2>Inbox</h2><div class="inbox" id="inbox"></div></section>
+
+  <section class="col" aria-label="Invoice">
+    <div class="doc" id="doc">
+      <div class="empty" id="empty"><h3>Nine invoices arrived this morning</h3>Some are honest, some carry a planted error: a changed IBAN, a blacklisted vendor, VAT that was never added. Press <b>Open today's mail</b> and watch each one get read, checked and decided.</div>
+      <img id="page" alt="" hidden>
+      <div class="beam"></div>
+      <div class="badge" id="badge"></div>
+      <div class="stamp" id="stamp"></div>
+    </div>
+  </section>
+
+  <section class="col" aria-label="Desk">
+    <div class="desk">
+      <div class="panel"><div class="steps" id="steps">
+        <div class="step" data-s="read">Read</div><div class="step" data-s="extract">Apertus</div>
+        <div class="step" data-s="reread">Re-read IDs</div><div class="step" data-s="check">Check books</div><div class="step" data-s="decide">Decide</div>
+      </div></div>
+      <div class="panel verdict" id="verdict" aria-live="polite"><div class="big" id="vBig"></div><ul id="vWhy"></ul><p class="note" id="vClean"></p></div>
+      <div class="panel"><h3>Checked against the books <small id="ckNote"></small></h3><ul class="checks" id="checks"></ul></div>
+      <div class="panel"><h3>What the invoice says <small id="exNote"></small></h3><div class="fields" id="fields"></div><p class="qr" id="qr"></p></div>
+    </div>
+  </section>
+
+  <section class="ledger" aria-label="Ledger"><table id="ledger"><tbody></tbody></table></section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const FIELD_NAMES=["Vendor","Address","UID","Invoice number","Issued","Due","IBAN","Reference","Subtotal","Total","Currency"];
+const CHECK_LABELS=["All required fields printed","IBAN check digits valid","Vendor UID check digits valid","Vendor in the register","Vendor not blacklisted","IBAN belongs to this vendor","Subtotal + VAT = total","QR-bill matches the invoice","Not paid before","Due date after issue date","Total is positive"];
+let queue=[],busy=false,paid={},nPaid=0,stopped=0,cards={};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const pace=()=>parseFloat($("pace").value);
+
+function resetDesk(){
+  $("fields").innerHTML=FIELD_NAMES.map(n=>`<div class="f${n==="Address"||n==="IBAN"?" wide":""}"><span>${n}</span><b class="v none" data-f="${esc(n)}">waiting</b></div>`).join("");
+  $("checks").innerHTML=CHECK_LABELS.map(l=>`<li><i>·</i><span>${esc(l)}</span></li>`).join("");
+  $("qr").textContent="";$("exNote").textContent="";$("ckNote").textContent="";
+  $("verdict").className="panel verdict";$("stamp").className="stamp";$("badge").className="badge";
+  document.querySelectorAll(".step").forEach(s=>s.className="step");
+}
+function step(name){let seen=false;document.querySelectorAll(".step").forEach(s=>{if(s.dataset.s===name){s.className="step now";seen=true}else s.className=seen?"step":"step done"})}
+function setFields(list,flash){
+  for(const f of list){const td=document.querySelector(`[data-f="${CSS.escape(f.name)}"]`);if(!td)continue;
+    const val=f.value??"not printed";if(td.textContent!==val){td.textContent=val;td.className="v"+(f.value?"":" none")+(flash?" new":"")}}
+}
+function addCard(id,label){
+  const b=document.createElement("button");b.className="card arrive";b.innerHTML=`<span class="who">${esc(label||id)}</span><span class="meta">${esc(id)}</span><span class="st">waiting</span>`;
+  $("inbox").appendChild(b);cards[id]=b;
+}
+function setCard(id,cls,st,who,meta){const c=cards[id];if(!c)return;c.className="card "+cls;c.querySelector(".st").textContent=st;if(who)c.querySelector(".who").textContent=who;if(meta)c.querySelector(".meta").textContent=meta}
+function stats(){$("sPaid").textContent=nPaid;const amt=Object.entries(paid).map(([c,v])=>c+" "+Math.round(v).toLocaleString("de-CH")).join(" · ");$("sPaidAmt").textContent=amt?"paid: "+amt:"approved to pay";$("sStop").textContent=stopped;$("sLeft").textContent=queue.length}
+
+async function process(id){
+  resetDesk();$("empty").hidden=true;
+  Object.values(cards).forEach(c=>c.classList.remove("active"));setCard(id,"busy active","reading");
+  const img=$("page");img.hidden=false;img.src=`/api/page/${encodeURIComponent(id)}.png`;
+  $("doc").classList.add("reading");step("read");
+  await new Promise(resolve=>{
+    const es=new EventSource(`/api/run?id=${encodeURIComponent(id)}&pace=${pace()}`);
+    es.addEventListener("read",e=>{const d=JSON.parse(e.data);
+      $("doc").classList.remove("reading");step("extract");setCard(id,"busy active","Apertus");
+      $("badge").textContent=`${d.scanned?"Scanned":"Digital"} PDF, ${d.pages} page${d.pages>1?"s":""}, ${d.chars.toLocaleString()} characters read`+(d.qr?" · Swiss QR-bill decoded":"");$("badge").className="badge on";
+      if(d.qr)$("qr").textContent=`QR-bill: ${d.qr.creditor||""} · ${d.qr.amount?d.qr.amount+" "+(d.qr.currency||""):"no amount"} · ${d.qr.iban||""}`;});
+    es.addEventListener("extract",e=>{const d=JSON.parse(e.data);setFields(d.fields,true);step("reread");
+      const v=d.fields.find(f=>f.name==="Vendor")?.value;setCard(id,"busy active","checking",v);
+      $("exNote").textContent=(d.calls?`${d.calls} Apertus call${d.calls>1?"s":""}`:"Apertus answer from cache")+(d.examples?.length?` · examples: ${d.examples.join(", ")}`:"");});
+    es.addEventListener("reread",e=>{const d=JSON.parse(e.data);step("check");if(d.changes.length){setFields(d.fields,true);$("exNote").textContent+=" · ID re-read at 350 dpi"}});
+    es.addEventListener("check",async e=>{const d=JSON.parse(e.data);const lis=[...$("checks").children];
+      for(let i=0;i<d.checks.length;i++){const c=d.checks[i],li=lis[i];
+        li.className=(c.ok?"ok":"bad")+" shown";li.innerHTML=`<i>${c.ok?"✓":"✗"}</i><span>${esc(c.label)}${c.why.map(w=>`<small>${esc(w)}</small>`).join("")}</span>`;
+        await sleep(pace()*140)}
+      const bad=d.checks.filter(c=>!c.ok).length;$("ckNote").textContent=bad?`${bad} failed`:"all passed";step("decide")});
+    es.addEventListener("decide",e=>{const d=JSON.parse(e.data),pay=d.disposition==="pay";
+      const st=$("stamp");st.textContent=pay?"PAY":"NOT PAY";st.className="stamp "+d.disposition+" on";
+      $("verdict").className="panel verdict on "+d.disposition;
+      $("vBig").textContent=pay?`Pay ${d.total!=null?d.currency+" "+Number(d.total).toLocaleString("de-CH",{minimumFractionDigits:2}):""}`:"Do not pay";
+      $("vWhy").innerHTML=pay?"<li>Every check passed: the vendor is known, the IBAN is theirs, the amounts add up.</li>":d.reasons.map(r=>`<li>${esc(r)}</li>`).join("");
+      document.querySelectorAll(".step").forEach(s=>s.className="step done");
+      if(pay){nPaid++;if(d.total)paid[d.currency||"CHF"]=(paid[d.currency||"CHF"]||0)+Number(d.total)}else stopped++;stats();
+      setCard(id,d.disposition,pay?"PAY":"NOT PAY",d.vendor,pay?`${d.currency} ${Number(d.total||0).toLocaleString("de-CH")}`:(d.reasons[0]||""));
+      const row=document.createElement("tr");row.innerHTML=`<td>${esc(d.vendor||id)}</td><td>${esc(d.total!=null?d.currency+" "+Number(d.total).toLocaleString("de-CH",{minimumFractionDigits:2}):"")}</td><td class="${pay?"p":"n"}">${pay?"PAY":"NOT PAY"}</td><td>${esc(pay?"all checks passed":d.reasons.join("; "))}</td>`;
+      $("ledger").tBodies[0].prepend(row)});
+    es.addEventListener("polish",e=>{const d=JSON.parse(e.data);if(d.changes.length){setFields(d.fields,true);$("vClean").textContent="Cleaned up from the page: "+d.changes.join("; ")}});
+    es.addEventListener("fail",e=>{$("doc").classList.remove("reading");$("vBig").innerHTML=`<span class="err">${esc(JSON.parse(e.data).error)}</span>`;$("verdict").className="panel verdict on";setCard(id,"","error")});
+    es.addEventListener("end",()=>{es.close();resolve()});
+    es.onerror=()=>{es.close();resolve()};
+  });
+  await sleep(pace()*2200);
+}
+async function drain(){if(busy)return;busy=true;$("go").disabled=true;
+  while(queue.length){const id=queue.shift();stats();await process(id)}
+  busy=false;$("go").disabled=false;$("go").textContent="Run again";}
+
+$("go").onclick=async()=>{
+  const r=await (await fetch("/api/batch")).json();
+  $("inbox").innerHTML="";cards={};$("ledger").tBodies[0].innerHTML="";paid={};nPaid=0;stopped=0;
+  queue=[...r.batch];stats();
+  for(const id of queue){addCard(id,"New invoice");await sleep(90)}
+  drain();
+};
+$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  const res=await fetch("/api/upload",{method:"POST",body:f});const d=await res.json();
+  if(d.error){alert(d.error);return}
+  addCard(d.id,f.name);queue.push(d.id);stats();drain();e.target.value=""};
+document.querySelector('label[for="file"]').onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}};
+resetDesk();
+</script>
+</body></html>
