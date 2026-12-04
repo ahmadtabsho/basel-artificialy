@@ -40,3 +40,8 @@ Dev sample: 44 train invoices, stratified by capture × QR × label, seed 0 (`de
 Lessons: E2→E3 the UID sits in the footer, which Docling drops by default. E3: an example value in the
 prompt was copied verbatim by the model on 4/44 invoices. E4/E5 were tuned on the dev sample, so the
 held-out 356 are the honest estimate (below).
+
+## Kaggle submissions
+| # | Date | Version | Public score | Notes |
+|---|---|---|---|---|
+| S1 | 2026-12-04 14:49 | v1: Docling (GPU) + QR + Apertus-70B + normalisation + rules D4 | **0.88616** | 102 pay / 98 not_pay; dev-44 estimate was 0.964 (optimistic, tuned on it) |

@@ -43,3 +43,4 @@ vllm.log
 
 # Notebook copies with secrets inside
 *WITH_KEYS*
+/submissions/

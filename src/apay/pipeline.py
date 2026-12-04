@@ -26,7 +26,7 @@ from .config import ROOT, settings
 from .decide import CompanyDB, decide
 
 log = logging.getLogger(__name__)
-STAGES = ("qr", "ocr", "extract", "decide")
+STAGES = ("qr", "ocr", "extract", "lines", "decide")
 
 
 class Cache:
@@ -96,6 +96,19 @@ def run(split: str, stages=STAGES, limit: int | None = None, force=(), workers: 
 
         with ThreadPoolExecutor(workers) as pool:
             list(tqdm(pool.map(work, todo), total=len(todo), desc="extract (Apertus)"))
+
+    lines_stage = f"lines_{backend}_{model}"
+    if "lines" in stages:
+        from .lines import extract_lines
+
+        todo = [i for i in ids if need(lines_stage, i)]
+
+        def work_lines(doc_id):
+            text = (cache.get(ocr_stage, doc_id) or {}).get("text", "")
+            cache.put(lines_stage, doc_id, extract_lines(text).model_dump())
+
+        with ThreadPoolExecutor(workers) as pool:
+            list(tqdm(pool.map(work_lines, todo), total=len(todo), desc="line items (Apertus)"))
 
     rows = []
     db = CompanyDB.load(s.db_path)
