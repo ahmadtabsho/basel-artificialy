@@ -31,3 +31,8 @@ build/
 
 # The log files of your runs
 /logs/
+
+# Local OCR and LLM response caches and temporary validation outputs
+/cache/
+train_submission.csv
+test_submission.csv
