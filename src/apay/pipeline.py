@@ -24,9 +24,12 @@ from utils.models import InvoiceExtraction
 from . import documents, extract, ocr, qrbill, vat
 from .config import ROOT, settings
 from .decide import CompanyDB, decide
+from .normalize import numbers_in
 
 log = logging.getLogger(__name__)
-STAGES = ("qr", "ocr", "extract", "lines", "vat", "decide")
+# `lines` is opt-in (--stages ...,lines,...): every line-item rule was rejected on train
+# (experiments/LOG.md), so the default run does not pay for its Apertus call.
+STAGES = ("qr", "ocr", "extract", "vat", "decide")
 
 
 class Cache:
@@ -136,7 +139,8 @@ def run(split: str, stages=STAGES, limit: int | None = None, force=(), workers: 
         # cached extractions without asking Apertus again.
         ex = extract.merge_qr(extract.normalize(ex, _text(cache, ocr_stage, doc_id)), qr)
         raw_vat = cache.get(vat_stage, doc_id)
-        block = vat.VatBlock.model_validate(raw_vat) if raw_vat else None
+        block = (vat.ground(vat.VatBlock.model_validate(raw_vat),
+                            numbers_in(_text(cache, ocr_stage, doc_id))) if raw_vat else None)
         disposition, why = decide(ex, db, qr, block)
         rows.append({"id": doc_id, "extraction": ex.model_dump_json(),
                      "disposition": disposition, "reasons": "; ".join(why)})

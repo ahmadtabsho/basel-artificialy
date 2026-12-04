@@ -58,6 +58,20 @@ def read(text: str) -> VatBlock:
         return VatBlock()
 
 
+def ground(v: VatBlock, printed: set[float]) -> VatBlock:
+    """Drop every amount that is printed nowhere in the text: Apertus computed it.
+
+    Same principle as the total grounding in normalize.py. Without it, a VAT read that adds
+    subtotal + VAT itself (doc-ba68a7aa1ea8: 17'376 + 1'407.46) makes a broken invoice look
+    consistent. Rates are kept: "8.1 %" is not always tokenised as a number.
+    """
+    keep = lambda x: x if x is not None and round(x, 2) in printed else None
+    return VatBlock(
+        subtotal=keep(v.subtotal), vat_total=keep(v.vat_total), total=keep(v.total),
+        vat_lines=[VatLine(rate=line.rate, base=keep(line.base), amount=keep(line.amount))
+                   for line in v.vat_lines])
+
+
 def check(v: VatBlock, total: float | None = None) -> list[str]:
     """Why the printed amounts cannot add up; empty when they can, or when too little was read.
 

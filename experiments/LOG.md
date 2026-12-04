@@ -53,6 +53,25 @@ extraction (9'929.00 for 10'733.25), not the rule. Requiring the VAT read's tota
 fixes nothing (it read 9'929.00 as well) and loses a true refusal, so it was rejected.
 Expected effect on train: not_pay recall +13/232, pay recall -~1.7 % -> balanced accuracy ~+2 pts.
 
+Integrated on top of F3 (35a3cbc = Kaggle public 0.908), scored through the pipeline's own
+decision step (`scripts/eval_vat.py score`, clean-up re-applied):
+
+| # | Change | Tuning: caught / false refusals | Held-out pay: false refusals |
+|---|---|---|---|
+| D5d | + grounding of the VAT read (`vat.ground`): an amount printed nowhere is dropped, as for the total | 11/13 · 0/47 | 1/60 |
+| D5e | + fix `numbers_in` (below) | **13/13 · 0/47** | **1/60** |
+
+`numbers_in` fixes (affect F3's total grounding too):
+- a number was read across a column gap: "173.160,00␣␣␣␣␣14.025,96" became one garbage number,
+  so a printed amount looked "not printed" and was dropped (doc-a03ee8d1c37b, text layer);
+- OCR returns the Swiss thousands apostrophe as a prime (5′267.65, U+2032) or a thin space.
+On the 120 local invoices the total grounding now keeps 118/119 right totals (was 117) and still
+drops the invented one. Strictly additive: it only ever finds more printed numbers.
+
+On those 120 (13 D5 targets + 107 pay, so not representative of the label mix), end to end with
+RapidOCR on a laptop CPU: extraction 0.979, balanced accuracy 0.524 without D5 → 0.986 with it.
+`lines` is no longer a default stage: no line-item rule was kept, so the default run skips its call.
+
 
 ## Extraction
 | # | Setup | n | Extraction | Classification | Product |

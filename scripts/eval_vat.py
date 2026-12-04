@@ -13,15 +13,12 @@ and random `pay` invoices up to 47.
 from __future__ import annotations
 
 import argparse
-import json
-import re
 import sys
 
 import pandas as pd
 
 from apay.config import ROOT, settings
 from apay.decide import CompanyDB, reasons
-from apay.vat import VatBlock, check
 from utils.models import InvoiceExtraction
 
 IDS = ROOT / "experiments" / "vat_ids.txt"
@@ -48,31 +45,20 @@ def sample() -> None:
 
 
 def score(backend: str, ids_file=IDS) -> None:
-    s = settings()
-    model = re.sub(r"[^0-9A-Za-z.]+", "-", s.llm_name).strip("-")
-    tr = pd.read_csv(s.data_dir / "train.csv").set_index("id")
-    art = s.artifacts_dir / "train"
+    """Score D5 through the pipeline's own decision step (clean-up, grounding, QR total)."""
+    from apay.pipeline import run
 
-    def cached(stage: str, doc_id: str):
-        p = art / stage / f"{doc_id}.json"
-        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
-
-    rows = []
-    for doc_id in ids_file.read_text().split():
-        raw = cached(f"vat_{backend}_{model}", doc_id)
-        ex = cached(f"extract_{backend}_{model}", doc_id) or {}
-        qr = cached("qr", doc_id) or {}
-        # The printed total as the pipeline knows it: QR amount, else the main extraction.
-        total = qr.get("amount") if qr.get("amount") is not None else ex.get("total")
-        why = check(VatBlock.model_validate(raw), total=total) if raw else []
-        rows.append({"id": doc_id, "truth": tr.disposition[doc_id], "fires": bool(why),
-                     "read": raw is not None, "why": "; ".join(why)})
-    df = pd.DataFrame(rows)
+    tr = pd.read_csv(settings().data_dir / "train.csv").set_index("id")
+    df = run("train", stages=("decide",), ocr_backend=backend, ids=ids_file.read_text().split())
+    df["truth"] = df.id.map(tr.disposition)
+    df["why"] = df.reasons.fillna("").map(
+        lambda r: "; ".join(x for x in r.split("; ") if x.startswith("VAT block")))
+    df["fires"] = df.why != ""
     print(pd.crosstab(df.truth, df.fires, margins=True))
     print("\nfalse refusals (pay, rule fires):")
     print(df[(df.truth == "pay") & df.fires][["id", "why"]].to_string(index=False))
     print("\nmisses (not_pay, rule silent):")
-    print(df[(df.truth == "not_pay") & ~df.fires][["id", "read"]].to_string(index=False))
+    print(df[(df.truth == "not_pay") & ~df.fires][["id"]].to_string(index=False))
 
 
 if __name__ == "__main__":

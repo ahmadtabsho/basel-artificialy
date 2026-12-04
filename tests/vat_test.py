@@ -62,3 +62,14 @@ def test_a_subtotal_that_is_not_the_sum_of_the_bases_fires():
     # prints a subtotal of 5'267.65 and a total of 5'549.74 (= the bases + VAT)
     v = block(5267.65, [(2.6, 4574.65, 118.94), (8.1, 792.0, 64.15)], 5549.74, vat_total=183.09)
     assert check(v) != []
+
+
+def test_grounding_drops_amounts_the_model_computed():
+    from apay.vat import ground
+
+    # doc-ba68a7aa1ea8: the read returned total 17'376 + 1'407.46, which is printed nowhere
+    v = block(17376.0, [(8.1, 17376.0, 1407.46)], 18783.46, vat_total=1407.46)
+    g = ground(v, printed={17376.0, 1407.46, 8.1})
+    assert g.total is None and g.vat_total == 1407.46 and g.vat_lines[0].rate == 8.1
+    assert check(g) == []  # no printed total left: fail open
+    assert check(g, total=17376.0) != []

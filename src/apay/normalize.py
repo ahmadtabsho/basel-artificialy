@@ -31,9 +31,21 @@ HOUSE_BEFORE = re.compile(r"^(?P<no>\d+\s?[a-zA-Z]?)[\s,]+(?P<street>\D.*)$")
 NUMBER_RE = re.compile(r"\d[\d'’ .,]*\d|\d")
 
 
+# OCR reads the Swiss thousands apostrophe as other quote marks (5′267.65 is U+2032), and
+# typesetting uses thin / no-break spaces as separators.
+APOSTROPHES = str.maketrans({c: "'" for c in "\u2019\u2032\u2018\u00b4`\u02bc"}
+                            | {c: " " for c in "\u2009\u202f\u00a0"})
+COLUMN_GAP = re.compile(r"[ \t]{2,}")  # two spaces or more separate table cells, not digits
+
+
 def numbers_in(text: str) -> set[float]:
     """Every amount printed in the text, read in each plausible notation
-    (1'234.50, 1.234,50, 1,234.50, 1 234,50, 235.-)."""
+    (1'234.50, 1.234,50, 1,234.50, 1 234,50, 235.-).
+
+    A number is never read across a column gap: on wide text-layer PDFs
+    "173.160,00           14.025,96" is two amounts, not one.
+    """
+    text = COLUMN_GAP.sub("\n", text.translate(APOSTROPHES))
     out: set[float] = set()
     for m in NUMBER_RE.finditer(text):
         s = m.group(0).replace("’", "'").replace(" ", "").replace("'", "")
