@@ -37,3 +37,6 @@ build/
 /*_submission.csv
 /submission.csv
 vllm.log
+
+# Local Claude Code settings
+/.claude/
