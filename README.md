@@ -11,7 +11,7 @@ The submission must comply with the [HackApertus T&C](https://hackapertus.ch/ter
 
 ## PrismAI: reproduce our best submission
 
-Public score **0.99538** (2nd place on 2026-12-04). Every answer comes from Apertus; everything
+Public score **0.99807** (1st place on 2026-12-04). Every answer comes from Apertus; everything
 after it is deterministic code. The file is rebuilt byte for byte from the LLM cache, with
 0 Apertus calls.
 
@@ -34,7 +34,10 @@ The polish rules only use values printed on the page or learned from train label
 - a missing house number is filled when exactly one number is printed right after the street;
 - the currency is replaced when the code read is printed nowhere and exactly one other is printed;
 - a delivery or service date read as the issue date is replaced by the labelled issue date, or by the vendor's
-  billing day learned from train labels (leave-one-out on train), with the due date at the vendor's usual term.
+  billing day learned from train labels (leave-one-out on train), with the due date at the vendor's usual term;
+- the invoice number is taken from the QR-bill message ("Tax Invoice 00001") and the vendor name from the QR creditor;
+- the due date becomes issue date + the printed term ("30 giorni netto") when the one read is printed nowhere or
+  equals the issue date.
 
 ### Results
 
@@ -42,12 +45,13 @@ The polish rules only use values printed on the page or learned from train label
 | --- | --- | --- |
 | Pipeline | 0.9846 (extraction 0.9939, balanced accuracy 0.9906) | 0.99507 |
 | + `--reread-ids` | 0.9850 | 0.99507 (its change is on the private half) |
-| + `--polish` | about 0.9876 (extraction loss 0.00558 to 0.00254: 16 fields fixed, 0 broken) | **0.99538** |
+| + `--polish` (v10) | about 0.9876 (extraction loss 0.00558 to 0.00254: 16 fields fixed, 0 broken) | 0.99538 |
+| + QR number, due terms (v11) | about 0.9890 (extraction loss 0.00158: 20 fields fixed, 0 broken) | **0.99807** |
 
 Rules we tested and refused because they broke more train fields than they fixed: taking the other
 team pipeline's value when it matches the register (0 fixed, 3 broken) or when only it is printed
 (2 fixed, 10 broken), and register spellings confirmed by a sharper re-read (all 55 train disputes
-were planted misspellings).
+were planted misspellings). The full error analysis is in `ANALYSIS_final.md`.
 
 ### Commands
 
