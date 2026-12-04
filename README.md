@@ -135,6 +135,20 @@ Kaggle account and so needs a token of yours.
 The token is a password to your account: keep it out of your repository. If the download
 answers `403 Forbidden`, your account has not joined the competition and accepted its rules.
 
+## Run on Kaggle
+
+`notebooks/kaggle_pipeline.ipynb` runs the whole pipeline on a Kaggle GPU, from the PDFs to
+`submission.csv`. Nothing is trained: the notebook runs the code of a fixed commit.
+
+1. Commit your work, then run `make kaggle-bundle`. It writes `dist/invoice-triage-code.zip`
+   (the committed code and a `COMMIT.txt` naming the commit).
+2. On Kaggle, create a private dataset named `invoice-triage-code` from that zip.
+3. Import the notebook. In its settings: **GPU T4 ×2**, **Internet on**, and the secret
+   `LLM_API_KEY` (your Keera gateway key) attached. Add the competition data and the dataset.
+4. **Run all.** It installs the dependencies (keeping Kaggle's CUDA torch), runs the tests,
+   evaluates the decision on train, OCRs every invoice, scores the train run and writes
+   `/kaggle/working/submission.csv` with its audit log.
+
 ## 🧰 Utilities
 
 `utils/` holds the code Kaggle scores a submission with, so that you start from the model

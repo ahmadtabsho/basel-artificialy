@@ -35,3 +35,6 @@ build/
 # Caches of a run: OCR, QR and model answers
 /cache/
 /runs/
+
+# Bundles of the code for Kaggle
+/dist/

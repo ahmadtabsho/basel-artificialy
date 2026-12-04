@@ -1,4 +1,4 @@
-.PHONY: help uv install download-data lint format test score
+.PHONY: help uv install download-data lint format test score kaggle-bundle
 export PATH := $(HOME)/.local/bin:$(PATH)
 COMPETITION ?= hackapertus-artificialy
 GROUND_TRUTHS ?= data/train.csv
@@ -30,3 +30,10 @@ test: # run the tests of utils/, and yours if you add them to tests/
 
 score: # score your train PREDICTIONS, against train's GROUND_TRUTHS; ONLY_SUBMITTED=true leaves out the invoices you did not predict
 	uv run python -m utils.score "$(PREDICTIONS)" "$(GROUND_TRUTHS)" $(if $(filter true,$(ONLY_SUBMITTED)),--only-submitted)
+
+kaggle-bundle: # zip the committed code into dist/ as a Kaggle dataset for notebooks/kaggle_pipeline.ipynb
+	@git diff --quiet HEAD || { echo "Commit your changes first: the bundle is a commit."; exit 1; }
+	mkdir -p dist
+	git rev-parse HEAD > dist/COMMIT.txt
+	git archive --format=zip --add-file=dist/COMMIT.txt -o dist/invoice-triage-code.zip HEAD
+	@echo "Upload dist/invoice-triage-code.zip as a private Kaggle dataset named invoice-triage-code."
