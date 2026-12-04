@@ -7,6 +7,7 @@ the hash of the whole request (model, messages, schema, parameters).
 import hashlib
 import json
 import logging
+import threading
 import time
 from typing import Any
 
@@ -66,10 +67,19 @@ class ApertusClient:
                 logger.warning("Gateway error (%s), retry %d: %s", self.model, attempt, error)
                 time.sleep(2**attempt)
 
-        path.write_text(
+        finish_reason = response["choices"][0].get("finish_reason")
+        if finish_reason != "stop":
+            logger.warning(
+                "Answer cut short (finish_reason=%s, max_tokens=%d).", finish_reason, max_tokens
+            )
+
+        # Written to a temporary file, then renamed: a reader in another thread never sees half.
+        temporary = path.with_suffix(f".{threading.get_ident()}.tmp")
+        temporary.write_text(
             json.dumps({"request": request, "response": response}, ensure_ascii=False),
             encoding="utf-8",
         )
+        temporary.replace(path)
         return response
 
     def text(self, messages: list[dict[str, Any]], **kwargs: Any) -> str:

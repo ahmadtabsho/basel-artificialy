@@ -17,14 +17,15 @@ from pathlib import Path
 
 import pandas as pd
 from pydantic import BaseModel
+from sklearn.model_selection import StratifiedKFold
 
-from utils.constants import SubmissionColumn
+from utils.constants import Disposition, SubmissionColumn
 from utils.logging_setup import setup_logger
 from utils.metric import SubmissionReader
 from utils.models import InvoiceExtraction
 
 from . import checks
-from .config import CACHE_DIR, DATA_DIR, LLM_NAME, TRAIN_LABELS_PATH
+from .config import CACHE_DIR, DATA_DIR, LLM_NAME, RANDOM_SEED, TRAIN_LABELS_PATH
 from .db import CompanyDatabase
 from .decide import Decision, DecisionModel
 from .features import ExtractionExtras, InvoiceFlags, batch_keys, compute_flags
@@ -88,33 +89,59 @@ def _is_printed_vendor_uid(uid: str, text: str) -> bool:
     )
 
 
+def _iban_is_printed(iban: str, text: str, qr: PaymentQr | None) -> bool:
+    """Whether the invoice shows this IBAN: in its QR code, or its digits in the text.
+
+    Digits only, because OCR splits IBANs into groups and misreads their letters.
+    """
+    if qr and qr.iban and checks.compact(qr.iban) == checks.compact(iban):
+        return True
+    digits = _digits(checks.compact(iban)[2:])
+    return len(digits) >= 10 and digits in _digits(text)
+
+
 def repair_copy_errors(extraction: InvoiceExtraction, text: str, qr: PaymentQr | None) -> list[str]:
-    """Mend an IBAN or a QR reference the model miscopied; say what was mended."""
+    """Mend values the model miscopied, and drop values the invoice does not show; say what."""
     repairs = []
+
+    # IBAN. Candidates: the valid IBANs the text prints, and the QR code's (once).
     ibans = checks.valid_ibans_in(text)
     if qr and qr.iban and checks.iban_is_valid(qr.iban):
-        ibans.append(checks.compact(qr.iban))
-    repaired = checks.repair_copied_value(extraction.payment.iban, ibans, checks.iban_is_valid)
-    # An IBAN this invoice does not print (e.g. copied from an example of the same vendor) is
-    # replaced by the one valid IBAN it does print.
-    printed = checks.compact(text) + (checks.compact(qr.iban) if qr and qr.iban else "")
-    if repaired and checks.compact(repaired) not in printed and len(ibans) == 1:
-        repaired = ibans[0]
-    if repaired != extraction.payment.iban:
-        repairs.append(f"iban {extraction.payment.iban!r} -> {repaired!r}")
+        ibans = list(dict.fromkeys([*ibans, checks.compact(qr.iban)]))
+    iban = extraction.payment.iban
+    repaired = checks.repair_copied_value(iban, ibans, checks.iban_is_valid)
+    # An IBAN the invoice does not show (copied from an example of the same vendor, or made
+    # up) hides a missing or changed bank account: replace it by the one IBAN the invoice
+    # shows, or drop it. An empty one takes the one IBAN the invoice shows.
+    if (repaired and not _iban_is_printed(repaired, text, qr)) or (not repaired and ibans):
+        repaired = ibans[0] if len(ibans) == 1 else None
+    if repaired != iban:
+        repairs.append(f"iban {iban!r} -> {repaired!r}")
         extraction.payment.iban = repaired
 
-    # An invoice number has a digit; a word such as 'Invoice' or 'Rechnung' is no number.
-    if extraction.number is not None and not any(c.isdigit() for c in extraction.number):
-        repairs.append(f"number {extraction.number!r} -> None")
+    # An invoice number has a digit and is printed (in the text or the QR code's message); a
+    # word such as 'Invoice', or a number copied from an example, is no number.
+    number = extraction.number
+    shown = _letters(text + " " + (qr.message or "" if qr else ""))
+    if number is not None and (
+        not any(c.isdigit() for c in number) or _letters(number) not in shown
+    ):
+        repairs.append(f"number {number!r} -> None")
         extraction.number = None
 
-    # OCR drops accents (Sàrl -> Sarl); the QR code carries the name exactly. Take it only when
-    # the two differ by accents, spaces or punctuation: a real spelling difference is kept.
-    name, qr_name = extraction.issuer.name, qr.creditor_name if qr else None
-    if name and qr_name and name != qr_name and _letters(name) == _letters(qr_name):
-        repairs.append(f"name {name!r} -> {qr_name!r}")
-        extraction.issuer.name = qr_name
+    # OCR drops accents (Sàrl -> Sarl); the QR code carries them exactly. Take its value only
+    # when the two differ by accents, spaces or punctuation: a real difference is kept.
+    if qr:
+        address = extraction.issuer.address
+        for owner, field, qr_value in (
+            (extraction.issuer, "name", qr.creditor_name),
+            (address, "street", qr.creditor_street),
+            (address, "city", qr.creditor_city),
+        ):
+            value = getattr(owner, field)
+            if value and qr_value and value != qr_value and _letters(value) == _letters(qr_value):
+                repairs.append(f"{field} {value!r} -> {qr_value!r}")
+                setattr(owner, field, qr_value)
 
     # The UID: keep one the text prints, even with a wrong check digit (some invoices print one).
     # Replace one that is not a printed UID: the recipient's own, a BIC or other code read as a
@@ -136,31 +163,32 @@ def repair_copy_errors(extraction: InvoiceExtraction, text: str, qr: PaymentQr |
             repairs.append(f"uid {extraction.issuer.uid!r} -> {canonical!r}")
             extraction.issuer.uid = canonical
 
-    # A reference is a QR reference or an RF creditor reference, or none.
+    # A miscopied QR reference (a dropped or misread digit) is mended first; then anything that
+    # is neither a QR reference nor an RF creditor reference is dropped.
+    reference = extraction.payment.reference
+    if reference and checks.compact(reference).isdigit():
+        references = checks.valid_qr_references_in(text)
+        if qr and qr.reference and checks.qr_reference_is_valid(qr.reference):
+            references = list(dict.fromkeys([*references, checks.compact(qr.reference)]))
+        repaired = checks.repair_copied_value(reference, references, checks.qr_reference_is_valid)
+        if repaired != reference:
+            repairs.append(f"reference {reference!r} -> {repaired!r}")
+            extraction.payment.reference = repaired
     if checks.reference_kind(extraction.payment.reference) == "other":
         repairs.append(f"reference {extraction.payment.reference!r} -> None")
         extraction.payment.reference = None
 
-    # An amount whose digits the text does not print was computed, not read.
+    # An amount whose digits the text does not print was computed, not read; a total equal to
+    # the QR code's amount is read (OCR may have garbled the printed one).
     text_digits = _digits(text)
-    for name in ("subtotal", "total"):
-        amount = getattr(extraction, name)
-        if amount is not None and not _amount_is_printed(amount, text_digits):
-            repairs.append(f"{name} {amount!r} -> None (not printed)")
-            setattr(extraction, name, None)
-
-    if checks.reference_kind(extraction.payment.reference) == "qrr" or (
-        extraction.payment.reference and extraction.payment.reference.replace(" ", "").isdigit()
-    ):
-        references = checks.valid_qr_references_in(text)
-        if qr and qr.reference and checks.qr_reference_is_valid(qr.reference):
-            references.append(checks.compact(qr.reference))
-        repaired = checks.repair_copied_value(
-            extraction.payment.reference, references, checks.qr_reference_is_valid
-        )
-        if repaired != extraction.payment.reference:
-            repairs.append(f"reference {extraction.payment.reference!r} -> {repaired!r}")
-            extraction.payment.reference = repaired
+    for field in ("subtotal", "total"):
+        amount = getattr(extraction, field)
+        if amount is None or _amount_is_printed(amount, text_digits):
+            continue
+        if field == "total" and qr and qr.amount is not None and abs(qr.amount - amount) < 0.005:
+            continue
+        repairs.append(f"{field} {amount!r} -> None (not printed)")
+        setattr(extraction, field, None)
     return repairs
 
 
@@ -181,14 +209,72 @@ def read_invoice(
     )
 
 
-def train_decision_model(database: CompanyDatabase) -> DecisionModel:
-    """The decision model, fitted on the ground-truth extractions of all of train."""
+def read_train_labels() -> dict[str, Disposition]:
     truths = SubmissionReader.read_ground_truths(
         pd.read_csv(TRAIN_LABELS_PATH, dtype=str, keep_default_na=False)
     )
-    counts = batch_keys([truth.extraction for truth in truths])
-    flags = [compute_flags(truth.extraction, database, counts) for truth in truths]
-    return DecisionModel("tabpfn").fit(flags, [truth.disposition for truth in truths])
+    return {truth.id: truth.disposition for truth in truths}
+
+
+def flags_from_train_audit(audit_path: Path, expected_ids: set[str]) -> dict[str, InvoiceFlags]:
+    """The flags a pipeline run computed from its own train extractions, one per train invoice."""
+    flags: dict[str, InvoiceFlags] = {}
+    with audit_path.open(encoding="utf-8") as audit:
+        for line_number, line in enumerate(audit, start=1):
+            if not line.strip():
+                continue
+            record = json.loads(line)
+            if record["id"] in flags:
+                raise ValueError(f"{audit_path}:{line_number}: {record['id']} appears twice.")
+            if record.get("flags") is None:
+                raise ValueError(f"{audit_path}:{line_number}: {record['id']} has no flags.")
+            flags[record["id"]] = InvoiceFlags.model_validate(record["flags"])
+    missing, extra = expected_ids - flags.keys(), flags.keys() - expected_ids
+    if missing or extra:
+        raise ValueError(
+            f"{audit_path} does not cover train exactly: {len(missing)} missing "
+            f"(e.g. {sorted(missing)[:3]}), {len(extra)} not in train (e.g. {sorted(extra)[:3]})."
+        )
+    return flags
+
+
+def decide_test(records: list[InvoiceRecord], train_audit: Path) -> list[Decision]:
+    """Test decisions from a model fitted on the flags of a train run: the same reading errors."""
+    labels = read_train_labels()
+    flags = flags_from_train_audit(train_audit, set(labels))
+    model = DecisionModel("tabpfn").fit(list(flags.values()), [labels[i] for i in flags])
+    return model.decide([record.flags for record in records])
+
+
+def decide_train(records: list[InvoiceRecord], folds: int = 5) -> list[Decision]:
+    """Train decisions, each from a model fitted on the other folds of this run: honest scores.
+
+    A run of too few invoices to split (a quick check) uses a model fitted on the flags of the
+    correct extractions instead.
+    """
+    labels = read_train_labels()
+    dispositions = [labels[record.id] for record in records]
+    flags = [record.flags for record in records]
+    not_pay = sum(d is Disposition.NOT_PAY for d in dispositions)
+    if min(not_pay, len(records) - not_pay) < folds * 2:
+        database = CompanyDatabase()
+        truths = SubmissionReader.read_ground_truths(
+            pd.read_csv(TRAIN_LABELS_PATH, dtype=str, keep_default_na=False)
+        )
+        counts = batch_keys([truth.extraction for truth in truths])
+        oracle = [compute_flags(truth.extraction, database, counts) for truth in truths]
+        model = DecisionModel("tabpfn").fit(oracle, [truth.disposition for truth in truths])
+        return model.decide(flags)
+
+    decisions: list[Decision | None] = [None] * len(records)
+    splitter = StratifiedKFold(folds, shuffle=True, random_state=RANDOM_SEED)
+    for fit_index, decide_index in splitter.split(flags, dispositions):
+        model = DecisionModel("tabpfn").fit(
+            [flags[i] for i in fit_index], [dispositions[i] for i in fit_index]
+        )
+        for i, decision in zip(decide_index, model.decide([flags[i] for i in decide_index])):
+            decisions[i] = decision
+    return decisions
 
 
 def main() -> None:
@@ -203,7 +289,15 @@ def main() -> None:
     parser.add_argument(
         "--shots", type=int, default=2, help="similar train invoices shown as examples (0: none)"
     )
+    parser.add_argument(
+        "--train-audit",
+        type=Path,
+        help="audit log of a train run: the decision model for test is fitted on its flags "
+        "(required with --split test)",
+    )
     arguments = parser.parse_args()
+    if arguments.split == "test" and not arguments.ocr_only and arguments.train_audit is None:
+        parser.error("--split test needs --train-audit (the audit log of a full train run).")
     setup_logger()
 
     pdf_paths = sorted((DATA_DIR / arguments.split).glob("*.pdf"))
@@ -235,8 +329,12 @@ def main() -> None:
     counts = batch_keys([record.extraction for record in records])
     for record in records:
         record.flags = compute_flags(record.extraction, database, counts, record.extras)
-    model = train_decision_model(database)
-    for record, decision in zip(records, model.decide([r.flags for r in records]), strict=True):
+    decisions = (
+        decide_test(records, arguments.train_audit)
+        if arguments.split == "test"
+        else decide_train(records)
+    )
+    for record, decision in zip(records, decisions, strict=True):
         record.decision = decision
 
     rows = [
