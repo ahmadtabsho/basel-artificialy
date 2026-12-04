@@ -55,3 +55,34 @@ def log_experiment(name: str, result: dict, notes: str = "") -> None:
         w.writerow([datetime.now().isoformat(timespec="seconds"), name, s.llm_name, s.ocr_backend,
                     result["n"], result["extraction"], result["classification"],
                     result["product"], json.dumps(result["fields"]), notes])
+
+
+def _flat(d: dict, prefix: str = "") -> dict:
+    out = {}
+    for k, v in d.items():
+        if isinstance(v, dict):
+            out.update(_flat(v, f"{prefix}{k}."))
+        else:
+            out[f"{prefix}{k}"] = v
+    return out
+
+
+def field_errors(df: pd.DataFrame) -> pd.DataFrame:
+    """One row per wrongly read value (as raw strings; the scorer is a bit more lenient)."""
+    gt = pd.read_csv(settings().data_dir / "train.csv").set_index("id")
+    rows = []
+    for _, r in df[df.id.isin(gt.index)].iterrows():
+        pred = _flat(json.loads(r.extraction))
+        true = _flat(json.loads(gt.loc[r.id, "extraction"]))
+        for k, v in true.items():
+            if str(pred.get(k)) != str(v):
+                rows.append({"id": r.id, "field": k, "predicted": pred.get(k), "truth": v})
+    return pd.DataFrame(rows, columns=["id", "field", "predicted", "truth"])
+
+
+def decision_errors(df: pd.DataFrame) -> pd.DataFrame:
+    """Invoices where pay/not_pay is wrong, with the reasons our rules gave."""
+    gt = pd.read_csv(settings().data_dir / "train.csv").set_index("id")
+    m = df[df.id.isin(gt.index)].copy()
+    m["truth"] = m.id.map(gt.disposition)
+    return m[m.disposition != m.truth][["id", "disposition", "truth", "reasons"]]

@@ -17,10 +17,14 @@ for _noisy in ("httpx", "httpx2", "openai"):
     logging.getLogger(_noisy).setLevel(logging.WARNING)
 
 
-@lru_cache(maxsize=1)
 def client() -> OpenAI:
     s = settings()
-    return OpenAI(base_url=s.llm_base_url, api_key=s.llm_api_key, timeout=180, max_retries=3)
+    return _client(s.llm_base_url, s.llm_api_key)
+
+
+@lru_cache(maxsize=4)
+def _client(base_url: str, api_key: str) -> OpenAI:
+    return OpenAI(base_url=base_url, api_key=api_key, timeout=180, max_retries=3)
 
 
 def chat_json(system: str, user: str, schema: dict | None = None, max_tokens: int = 1200) -> dict:

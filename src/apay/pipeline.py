@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -56,7 +57,8 @@ def run(split: str, stages=STAGES, limit: int | None = None, force=(), workers: 
     ids = (ids or documents.list_ids(s.split_dir(split)))[:limit]
     cache = Cache(s.artifacts_dir / split)
     ocr_stage = f"ocr_{backend}"
-    ext_stage = f"extract_{backend}"
+    model = re.sub(r"[^0-9A-Za-z.]+", "-", s.llm_name).strip("-")
+    ext_stage = f"extract_{backend}_{model}"  # one cache per OCR x model: experiments never mix
 
     def need(stage, doc_id):
         return stage.split("_")[0] in force or cache.get(stage, doc_id) is None

@@ -23,17 +23,23 @@ def detect_runtime() -> str:
     return "local"
 
 
+def _env(name: str, default: str):
+    """Read the environment when Settings() is created, not at import: a notebook can change it."""
+    return field(default_factory=lambda: os.environ.get(name, default))
+
+
 @dataclass(frozen=True)
 class Settings:
-    data_dir: Path = Path(os.environ.get("APAY_DATA_DIR", ROOT / "data"))
-    artifacts_dir: Path = Path(os.environ.get("APAY_ARTIFACTS_DIR", ROOT / "artifacts"))
-    render_dpi: int = int(os.environ.get("APAY_RENDER_DPI", "200"))
-    ocr_backend: str = os.environ.get("APAY_OCR_BACKEND", "textlayer")
+    data_dir: Path = field(default_factory=lambda: Path(os.environ.get("APAY_DATA_DIR", ROOT / "data")))
+    artifacts_dir: Path = field(
+        default_factory=lambda: Path(os.environ.get("APAY_ARTIFACTS_DIR", ROOT / "artifacts")))
+    render_dpi: int = field(default_factory=lambda: int(os.environ.get("APAY_RENDER_DPI", "200")))
+    ocr_backend: str = _env("APAY_OCR_BACKEND", "docling")
 
-    # Apertus, behind an OpenAI-compatible endpoint (CSCS gateway, or our own vLLM server).
-    llm_name: str = os.environ.get("LLM_NAME", "swiss-ai/Apertus-v1.5-8B")
-    llm_base_url: str = os.environ.get("LLM_BASE_URL", "http://localhost:8000/v1")
-    llm_api_key: str = field(default=os.environ.get("LLM_API_KEY", "EMPTY"), repr=False)
+    # Apertus, behind an OpenAI-compatible endpoint (Keera gateway, or our own vLLM server).
+    llm_name: str = _env("LLM_NAME", "apertus-v1-5-70b")
+    llm_base_url: str = _env("LLM_BASE_URL", "https://gateway.keera.ch/api/v1")
+    llm_api_key: str = field(default_factory=lambda: os.environ.get("LLM_API_KEY", ""), repr=False)
     llm_seed: int = 0
 
     @property
