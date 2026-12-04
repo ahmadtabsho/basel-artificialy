@@ -12,6 +12,7 @@ import pandas as pd
 from tqdm import tqdm
 
 from src import checks
+from src.id_reread import reread_ids
 from src.cache_ocr import cache_pdfs_parallel, get_or_read_doc
 from src.config import load_settings
 from src.document_reader import DocumentContent, read_header_footer_strips
@@ -61,6 +62,11 @@ def main() -> None:
     parser.add_argument("--ocr-workers", type=int, default=3)
     parser.add_argument("--llm-workers", type=int, default=8)
     parser.add_argument("--shots", type=int, default=2, help="Number of 2-shot TF-IDF examples.")
+    parser.add_argument(
+        "--reread-ids",
+        action="store_true",
+        help="Read a checksum-failing IBAN/UID again from a 350-dpi OCR (src/id_reread.py).",
+    )
     args = parser.parse_args()
 
     setup_logger()
@@ -109,6 +115,11 @@ def main() -> None:
                 extracted_by_id[doc_id] = (doc, analysis)
             except Exception as exc:
                 logger.error("Failed on %s: %s", doc_id, exc)
+
+    if args.reread_ids:
+        for doc_id, (_, analysis) in extracted_by_id.items():
+            for change in reread_ids(analysis.extraction, pdf_dir / f"{doc_id}.pdf", settings.cache_dir):
+                logger.info("%s: %s", doc_id, change)
 
     # Batch duplicate counts across the run
     batch_counts: Counter[tuple[str, str]] = Counter()

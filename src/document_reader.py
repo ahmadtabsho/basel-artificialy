@@ -20,19 +20,34 @@ _ASSETS_DIR = Path(__file__).resolve().parent / "assets" / "latin_ocr"
 _EPC_AMOUNT_RE = re.compile(r"^([A-Z]{3})\s*([0-9]+(?:\.[0-9]+)?)$")
 
 
+def _gpu_available() -> bool:
+    """Whether ONNX Runtime can run on CUDA (onnxruntime-gpu); loads the CUDA libraries if so."""
+    import onnxruntime
+
+    if "CUDAExecutionProvider" not in onnxruntime.get_available_providers():
+        return False
+    if hasattr(onnxruntime, "preload_dlls"):
+        onnxruntime.preload_dlls()
+    return True
+
+
 def _get_ocr() -> RapidOCR:
     """Return a lazily-initialized singleton RapidOCR engine using the European Latin model."""
     global _OCR_ENGINE
     if _OCR_ENGINE is None:
+        gpu = _gpu_available()
         rec_model = _ASSETS_DIR / "rec.onnx"
         rec_keys = _ASSETS_DIR / "dict.txt"
         if rec_model.exists() and rec_keys.exists():
             _OCR_ENGINE = RapidOCR(
                 rec_model_path=str(rec_model),
                 rec_keys_path=str(rec_keys),
+                det_use_cuda=gpu,
+                cls_use_cuda=gpu,
+                rec_use_cuda=gpu,
             )
         else:
-            _OCR_ENGINE = RapidOCR()
+            _OCR_ENGINE = RapidOCR(det_use_cuda=gpu, cls_use_cuda=gpu, rec_use_cuda=gpu)
     return _OCR_ENGINE
 
 
