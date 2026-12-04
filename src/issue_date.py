@@ -15,7 +15,7 @@ from datetime import date
 _D = r"(\d{1,2}[./]\d{1,2}[./]\d{2,4}|\d{4}-\d{2}-\d{2})"
 ISSUE_LABEL = re.compile(
     r"(date de (?:la )?factur(?:ation|e)|date d'[ée]mission|rechnungsdatum|datum der rechnung|"
-    r"fakturadatum|data (?:della )?fattura|data di emissione|invoice date|date of invoice|"
+    r"fakturadatum|data (?:della )?fattura|data (?:di )?emissione|invoice date|date of invoice|"
     r"date of issue|issue date)\s*[:.]?\s*" + _D, re.I)
 OTHER = r"(bon de livraison|bon d\b|lieferschein|bolla|bl n|delivery|livraison|ddt)"
 OTHER_AFTER = re.compile(_D + r"\s*[-·•|,]?\s*" + OTHER, re.I)
@@ -56,3 +56,33 @@ def fix_issue_date(issued: date | None, text: str) -> date | None:
         return None
     new = next(iter(labelled))
     return new if abs((new - issued).days) <= 62 else None
+
+
+def labelled_issue_dates(text: str) -> set[date]:
+    """Dates printed right after an issue-date label ("DATA EMISSIONE 16/08/2024")."""
+    flat = " ".join(text.split())
+    return {d for m in ISSUE_LABEL.finditer(flat) if (d := parse(m.group(2)))}
+
+
+_COL_ISSUE = re.compile(r"date d.?[ée]mission|date de (?:la )?factur|rechnungsdatum|invoice date|issue date|"
+                        r"date of issue|data (?:della )?fattura|data (?:di )?emissione|fakturadatum", re.I)
+
+
+def column_issue_date(text: str) -> date | None:
+    """The date under an issue-date label in a column table.
+
+    OCR prints a header table as a label row over a value row with the same number of columns
+    ("DATE DE PRESTATION  CONTACT  ...  DATE D'ÉMISSION  ÉCHÉANCE" over "08.05.2024  R. Pittet
+    ...  18.05.2024  01.06.2024"). Apertus sometimes takes the first date of the row.
+    """
+    lines = text.splitlines()
+    found = set()
+    for a, b in zip(lines, lines[1:]):
+        la, lb = re.split(r"\s{2,}", a.strip()), re.split(r"\s{2,}", b.strip())
+        if len(la) < 3 or len(la) != len(lb):
+            continue
+        for lab, val in zip(la, lb):
+            vals = ANY.findall(val)
+            if _COL_ISSUE.search(lab) and len(vals) == 1 and (d := parse(vals[0])):
+                found.add(d)
+    return found.pop() if len(found) == 1 else None

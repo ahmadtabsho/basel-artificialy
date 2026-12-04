@@ -137,6 +137,8 @@ def _billing_day(ex: InvoiceExtraction, text: str, history, doc_id: str) -> list
     day, read = days.pop(), ex.issued_on
     if read.day == day or read not in issue_date.delivery_dates(text):
         return []
+    if read in issue_date.labelled_issue_dates(text):  # printed as the issue date: the page wins
+        return []
     try:
         new = read.replace(day=day)
     except ValueError:
@@ -231,6 +233,9 @@ def polish(ex: InvoiceExtraction, text: str, qr: list[str], register: Register,
     if (labelled := issue_date.fix_issue_date(ex.issued_on, text)) is not None:
         changes.append(f"issued_on {ex.issued_on} -> {labelled} (labelled issue date)")
         ex.issued_on = labelled
+    if (column := issue_date.column_issue_date(text)) is not None and column != ex.issued_on:
+        changes.append(f"issued_on {ex.issued_on} -> {column} (under the issue-date label of a column table)")
+        ex.issued_on = column
     changes += _billing_day(ex, text, history or {}, doc_id)
     changes += _due_from_term(ex, text)
 
