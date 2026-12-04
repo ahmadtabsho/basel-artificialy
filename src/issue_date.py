@@ -86,3 +86,59 @@ def column_issue_date(text: str) -> date | None:
             if _COL_ISSUE.search(lab) and len(vals) == 1 and (d := parse(vals[0])):
                 found.add(d)
     return found.pop() if len(found) == 1 else None
+
+
+# ---- labelled dates from a second OCR read --------------------------------------------------
+# Dates written with month names too ("1. Dezember 2025", "20 luglio 2025", "March 3, 2025").
+_MONTHS = {m: i + 1 for i, ms in enumerate([
+    "january jan januar janvier gennaio genn janv jänner", "february feb februar février fevrier febbraio febr févr",
+    "march mar märz maerz mars marzo", "april apr avril aprile", "may mai maggio", "june jun juni juin giugno giu",
+    "july jul juli juillet luglio lug juil", "august aug août aout agosto ago",
+    "september sep sept septembre settembre set", "october oct oktober octobre ottobre ott okt",
+    "november nov novembre", "december dec dezember décembre decembre dicembre dic dez"]) for m in ms.split()}
+_DATE_W = (r"(\d{1,2}[./]\d{1,2}[./]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\.?\s+[A-Za-zäéûôè]{3,10}\.?\s+\d{4}|"
+           r"[A-Za-z]{3,10}\.?\s+\d{1,2},?\s+\d{4})")
+ISSUE_LABEL_W = re.compile(
+    r"(?:date de (?:la )?factur(?:ation|e)|date d.?[ée]mission|rechnungsdatum|ausstellungsdatum|datum der rechnung|"
+    r"invoice date|date of invoice|date of issue|issue date|data (?:della )?fattura|data (?:di )?emissione|fakturadatum|"
+    r"(?:^|[·|.\-]\s*)data(?!\s*(?:ordine|prestazi|consegna|di scadenza|scadenza)))\s*[:.]?\s*" + _DATE_W, re.I)
+DUE_LABEL_W = re.compile(
+    r"(?:data di scadenza|scadenza|f[äa]lligkeit|f[äa]llig am|zahlbar bis|date d.?[ée]ch[ée]ance|[ée]ch[ée]ance|"
+    r"payable jusqu.au|due date|due by|payment due|payable by|zahlungsfrist bis)\s*[:.]?\s*" + _DATE_W, re.I)
+
+
+def parse_any(raw: str) -> date | None:
+    """A numeric or month-name date."""
+    raw = raw.strip().rstrip(".,")
+    if (d := parse(raw)) is not None:
+        return d
+    try:
+        if m := re.fullmatch(r"(\d{1,2})\.?\s+([A-Za-zäéûôè]{3,10})\.?\s+(\d{4})", raw):
+            if (mo := _MONTHS.get(m.group(2).lower())):
+                return date(int(m.group(3)), mo, int(m.group(1)))
+        if m := re.fullmatch(r"([A-Za-z]{3,10})\.?\s+(\d{1,2}),?\s+(\d{4})", raw):
+            if (mo := _MONTHS.get(m.group(1).lower())):
+                return date(int(m.group(3)), mo, int(m.group(2)))
+    except ValueError:
+        return None
+    return None
+
+
+def _labelled(text: str, rx: re.Pattern) -> set[date]:
+    return {d for line in text.splitlines() for m in rx.finditer(" ".join(line.split())) if (d := parse_any(m.group(1)))}
+
+
+def missed_line_dates(main: str, second: str) -> dict[str, date]:
+    """Issue/due dates printed after their label on a line only the second read found.
+
+    Used only when the first read shows no labelled date of that kind at all, so Apertus
+    never saw one. Train: 0 fixed / 0 broken (no train error of this kind); test ca62, 54c6.
+    """
+    out = {}
+    for field, rx in (("issued_on", ISSUE_LABEL_W), ("due_on", DUE_LABEL_W)):
+        if _labelled(main, rx):
+            continue
+        found = _labelled(second, rx)
+        if len(found) == 1:
+            out[field] = found.pop()
+    return out

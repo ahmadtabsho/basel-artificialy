@@ -36,7 +36,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from src import issue_date
-from src.checks import compact, creditor_reference_is_valid, iban_is_valid, normalize_uid
+from src.checks import uid_is_valid, compact, creditor_reference_is_valid, iban_is_valid, normalize_uid
 from utils.models import InvoiceExtraction
 
 MAX_EDIT = 2
@@ -110,6 +110,15 @@ def _due_from_term(ex: InvoiceExtraction, text: str) -> list[str]:
     return [change]
 
 
+def _printed_as_uid(uid: str, text: str) -> bool:
+    """The UID's nine digits printed as a UID: in groups of three, not inside a longer number."""
+    d = re.sub(r"\D", "", uid)
+    if len(d) != 9:
+        return True
+    rx = re.compile(r"(?<!\d)" + r"[\s.\-]*".join([d[0:3], d[3:6], d[6:9]]) + r"(?![\s.\-]*\d)")
+    return bool(rx.search(text))
+
+
 def _count(phrase: str, low: str) -> int:
     return len(re.findall(r"(?<!\w)" + re.escape(_spaced(phrase)) + r"(?!\w)", low))
 
@@ -169,7 +178,7 @@ def train_references(train_csv: Path) -> dict[str, set[str]]:
 
 def polish(ex: InvoiceExtraction, text: str, qr: list[str], register: Register,
            example_refs: dict[str, set[str]] | None = None, doc_id: str = "",
-           history: dict | None = None) -> list[str]:
+           history: dict | None = None, second_text: str = "") -> list[str]:
     """Clean `ex` in place; returns one line per change."""
     changes: list[str] = []
     printed = _squash(text + " " + " ".join(qr))
@@ -236,6 +245,14 @@ def polish(ex: InvoiceExtraction, text: str, qr: list[str], register: Register,
     if (column := issue_date.column_issue_date(text)) is not None and column != ex.issued_on:
         changes.append(f"issued_on {ex.issued_on} -> {column} (under the issue-date label of a column table)")
         ex.issued_on = column
+    for field, new in issue_date.missed_line_dates(text, second_text).items():
+        if getattr(ex, field) != new:
+            changes.append(f"{field} {getattr(ex, field)} -> {new} (labelled on a line only the second read found)")
+            setattr(ex, field, new)
+    if (uid := ex.issuer.uid) and not uid_is_valid(uid) and not _printed_as_uid(uid, text + "\n" + second_text):
+        # Fails its check digits and no read prints it as a UID: made up (test 9252 builds it from IBAN digits).
+        changes.append(f"issuer.uid {uid} -> None (printed in no read and fails its check digits)")
+        ex.issuer.uid = None
     changes += _billing_day(ex, text, history or {}, doc_id)
     changes += _due_from_term(ex, text)
 

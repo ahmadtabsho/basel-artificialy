@@ -23,6 +23,7 @@ from src.polish import Register, polish, train_dates, train_references
 from src.validator import InvoiceValidator
 from src.vendor_dates import VendorBillingDayFixer
 from utils.logging_setup import setup_logger
+from src.second_read import second_read
 from utils.metric import Scorer, SubmissionReader
 
 logger = logging.getLogger(__name__)
@@ -150,8 +151,12 @@ def main() -> None:
         if reasons:
             logger.info("%s -> %s (%s)", doc_id, disposition.value, "; ".join(reasons))
         if args.polish:  # after the decision, so it never changes one
+            second = "" if doc.is_text_pdf else "\n".join(second_read(pdf_path, settings.cache_dir.parent, args.split))
+            footer = settings.cache_dir.parent / "ocr_latin_footer" / args.split / f"{doc_id}.json"
+            if footer.exists():
+                second += "\n" + footer.read_text()
             for change in polish(analysis.extraction, "\n".join(doc.pages_text), doc.qr_payloads,
-                                 register, example_refs, doc_id, history):
+                                 register, example_refs, doc_id, history, second):
                 logger.info("%s: %s (polish)", doc_id, change)
         rows.append(
             {
