@@ -1,0 +1,42 @@
+# Experiment log
+
+Scores on train (400 invoices: 232 not_pay, 168 pay). "Oracle" = rules run on the ground-truth
+extractions, i.e. the decision ceiling if reading were perfect. Machine-readable runs: `log.csv`.
+
+## Data findings (2026-12-04)
+| Finding | Evidence |
+|---|---|
+| ~90% of PDFs have no text layer (photos/scans) | train 358/400, test 182/200 image-only |
+| 59% carry a Swiss QR-bill; it is exact for IBAN, reference, issuer name/address, currency | 235/235 matches on train; total 232/235 |
+| Vendor master data is partial (NULL name/iban for many vendors) | `vendors` table |
+
+## Decision rules (oracle)
+| # | Change | not_pay recall | pay kept | Balanced acc. |
+|---|---|---|---|---|
+| D0 | blacklist, unknown vendor, IBAN/name mismatch, duplicate number (NULLs treated as mismatch) | 0.849 | 0.256 | 0.553 |
+| D1 | only compare fields the DB actually has | 0.595 | 0.821 | 0.708 |
+| D2 | + IBAN/UID checksums, missing UID/IBAN, UID≠IBAN owner, same-amount duplicate; drop name rule (30 false refusals) | 0.797 | 1.000 | 0.899 |
+| D3 | + missing number/total, total/subtotal outside [1, 1.0811] | 0.944 | 1.000 | **0.972** |
+| D4 | VAT-ratio upper bound 1.0811 → 1.10 (all planted errors ≥ 1.107; tolerates a misread subtotal) | 0.944 | 1.000 | 0.972 |
+
+Rejected: name mismatch (30 pay refused), zero VAT for CH vendors (3 pay refused), EUR billed by CH vendor (14 pay).
+Open: 13 not_pay with no field-level signal; likely line items not summing to the subtotal (needs OCR text).
+
+## Extraction
+| # | Setup | n | Extraction | Classification | Product |
+|---|---|---|---|---|---|
+| E0 | text layer only + QR + Apertus-70B (gateway) | 10 | 0.505 | 0.700 | 0.354 |
+
+Dev sample: 44 train invoices, stratified by capture × QR × label, seed 0 (`dev_ids.txt`).
+
+| # | Setup (all: QR merge + Apertus-v1.5-70B, temp 0) | n | Extraction | Classification | Product |
+|---|---|---|---|---|---|
+| E1 | OCR = PDF text layer only (baseline) | 44 | 0.572 | 0.605 | 0.346 |
+| E2 | OCR = Docling (RapidOCR), body only | 44 | 0.884 | 0.553 | 0.488 |
+| E3 | + keep page headers/footers; prompt: no example UID (model copied it), never Elsinore's | 44 | 0.950 | 0.895 | 0.850 |
+| E4 | + deterministic normalisation: CHE-UID from text, street/house split, ref format, IBAN spaces, HTML entities | 44 | 0.977 | 0.881 | 0.861 |
+| E5 | + 300-dpi header/footer OCR when no UID found; label-only number → null; D4 | 44 | 0.984 | 0.980 | **0.964** |
+
+Lessons: E2→E3 the UID sits in the footer, which Docling drops by default. E3: an example value in the
+prompt was copied verbatim by the model on 4/44 invoices. E4/E5 were tuned on the dev sample, so the
+held-out 356 are the honest estimate (below).

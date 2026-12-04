@@ -1,0 +1,68 @@
+"""Deterministic clean-up of the model's extraction, from formats observed on all 400 train answers.
+
+* issuer.uid is always a Swiss UID `CHE-ddd.ddd.ddd` (371/400) or null (29/400), even for
+  foreign vendors who also print a local VAT id -> we search the OCR text for it ourselves.
+* payment.reference is a 27-digit QR reference, an ISO 11649 `RF..` reference, or null.
+* street never contains the house number; house_number is always set.
+"""
+
+from __future__ import annotations
+
+import html
+import re
+
+from utils.models import InvoiceExtraction
+
+ELSINORE_UID = "CHE-030.006.295"  # the customer's own number, printed on every invoice
+UID_RE = re.compile(r"CHE[\s\-–.]*(\d{3})[\s.]*(\d{3})[\s.]*(\d{3})")
+QRR_RE = re.compile(r"\d{27}")
+RF_RE = re.compile(r"RF\d{2}[0-9A-Z]{1,21}")
+HOUSE_AFTER = re.compile(r"^(?P<street>.*?\D)[\s,]*(?P<no>\d+\s?[a-zA-Z]?)$")
+HOUSE_BEFORE = re.compile(r"^(?P<no>\d+\s?[a-zA-Z]?)[\s,]+(?P<street>\D.*)$")
+
+
+def find_uid(text: str) -> str | None:
+    """The vendor's CHE UID in the text: the first one that is not Elsinore's."""
+    for m in UID_RE.finditer(text):
+        uid = "CHE-{}.{}.{}".format(*m.groups())
+        if uid != ELSINORE_UID:
+            return uid
+    return None
+
+
+def split_street(street: str | None, number: str | None) -> tuple[str | None, str | None]:
+    if not street or number:
+        return street, number
+    street = street.strip()
+    for pattern in (HOUSE_AFTER, HOUSE_BEFORE):
+        if m := pattern.match(street):
+            return m["street"].strip(" ,"), m["no"].replace(" ", "")
+    return street, number
+
+
+def clean_text(value: str | None) -> str | None:
+    return html.unescape(value).strip() if isinstance(value, str) else value
+
+
+def normalize(ex: InvoiceExtraction, text: str) -> InvoiceExtraction:
+    ex = ex.model_copy(deep=True)
+    ex.issuer.name = clean_text(ex.issuer.name)
+    ex.number = clean_text(ex.number)
+    if ex.number and not re.search(r"\d", ex.number):  # "Facture", "Invoice": a label, not a number
+        ex.number = None
+
+    # UID: trust the text over the model; keep the model's value only if it has the right shape.
+    found = find_uid(text)
+    model_uid = find_uid(ex.issuer.uid or "")
+    ex.issuer.uid = found or model_uid
+
+    a = ex.issuer.address
+    a.street, a.house_number = split_street(clean_text(a.street), clean_text(a.house_number))
+    a.city = clean_text(a.city)
+
+    if ex.payment.iban:
+        ex.payment.iban = re.sub(r"\s", "", ex.payment.iban).upper()
+    if ex.payment.reference:
+        ref = re.sub(r"\s", "", ex.payment.reference).upper()
+        ex.payment.reference = ref if (QRR_RE.fullmatch(ref) or RF_RE.fullmatch(ref)) else None
+    return ex

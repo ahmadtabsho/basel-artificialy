@@ -31,3 +31,9 @@ build/
 
 # The log files of your runs
 /logs/
+
+# Pipeline outputs
+/artifacts/
+/*_submission.csv
+/submission.csv
+vllm.log
