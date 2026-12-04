@@ -6,7 +6,7 @@ affect the pipeline or the submissions.
 | Folder | What it is | How to work on it |
 | --- | --- | --- |
 | `comparison/` | One-page report comparing our rules pipeline, the team classifier and the merge: scores, experiments, remaining errors, next steps. Styled after a Swiss QR-bill payment slip. | Open `comparison/index.html` in a browser. Plain HTML/CSS/JS, no build. The data is in arrays at the bottom (`SUB`, `MG`, `SW`, `RR`, `ER`, `TM`): change a number there and the charts follow. |
-| `video/` | **v4 (92 s, `PrismAI_v4_final.mp4`)**: v3 with the final public score, 1.00000 (tied for first). v3 (`PrismAI_v3_desk.mp4`): v2 plus a 22-second scene of the live desk app (real GPU scan time, fields marked green/red on the page), sources `scene3.html` + `music3.py` + `record_desk.py`. v2 (70 s, `PrismAI_v2_prism.mp4`, sources `scene2.html` + `music2.py`): why invoices are hard to read, the manual workflow and its errors, the 3D prism. v1: 53-second paper-craft demo video (`PrismAI_to_pay_or_not_to_pay.mp4`, 1080p) and its sources. | `scene.html` draws every frame from a time `t` (`setT(t)`); `render.py` screenshots it with headless Chrome and pipes the frames to ffmpeg; `music.py` writes the original soundtrack. See below. |
+| `video/` | **v5 (92 s, `PrismAI_v5_voice.mp4`)**: v4 with a narrated voice-over (Lena's Friday, the prism, the live desk, the score), made with the open-source Kokoro TTS on the GPU by `voice.py`; the music ducks under the voice. v4 (`PrismAI_v4_final.mp4`): v3 with the final public score, 1.00000 (tied for first). v3 (`PrismAI_v3_desk.mp4`): v2 plus a 22-second scene of the live desk app (real GPU scan time, fields marked green/red on the page), sources `scene3.html` + `music3.py` + `record_desk.py`. v2 (70 s, `PrismAI_v2_prism.mp4`, sources `scene2.html` + `music2.py`): why invoices are hard to read, the manual workflow and its errors, the 3D prism. v1: 53-second paper-craft demo video (`PrismAI_to_pay_or_not_to_pay.mp4`, 1080p) and its sources. | `scene.html` draws every frame from a time `t` (`setT(t)`); `render.py` screenshots it with headless Chrome and pipes the frames to ffmpeg; `music.py` writes the original soundtrack. See below. |
 | `pitch-deck/` | The 10 slides of the pitch (HTML per slide + shared `deck.css`, speaker notes in each `<aside>`). | The editable deck lives as a Claude artifact (ask Ahmad for the link); these files are a copy for review and diffs. Fill the bracketed placeholders before presenting. |
 
 ## Rendering the video
@@ -38,3 +38,13 @@ v3: start the desk (`.venv/bin/python -m demo.app` on branch `exp/final-analysis
 `scene3.html` + `music3.py`, then overlay the recording into the frame at x 224, y 196, 1472x828,
 from 53.2 s to 74.8 s:
 `ffmpeg -i silent.mp4 -i desk_clip.mp4 -i music3.wav -filter_complex "[1:v]setpts=PTS+53.2/TB[d];[0:v][d]overlay=224:196:enable='between(t,53.2,74.8)':eof_action=pass[v]" -map "[v]" -map 2:a -c:a aac PrismAI_v4_final.mp4`
+
+### Voice-over (v5)
+
+```bash
+uv venv -p 3.12 .tts && uv pip install -p .tts/bin/python kokoro soundfile en_core_web_sm@https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+.tts/bin/python voice.py      # voice.wav: each line placed in its scene, sped up at most 1.18x to fit
+ffmpeg -i PrismAI_v4_final.mp4 -i voice.wav -filter_complex "[1:a]aresample=48000,pan=stereo|c0=c0|c1=c0,highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=120,volume=1.6,asplit=2[vo][sc];[0:a]volume=0.55[mu];[mu][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=350[duck];[duck][vo]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=11[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k PrismAI_v5_voice.mp4
+```
+
+The voice is synthetic (Kokoro-82M, Apache-2.0, voice `af_heart`). The mix was checked by transcribing it with Whisper.
