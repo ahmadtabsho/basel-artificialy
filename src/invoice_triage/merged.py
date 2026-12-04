@@ -338,3 +338,77 @@ def fix_vendor_spelling(extraction: InvoiceExtraction, database: CompanyDatabase
             changes.append(f"{field} {read!r} -> {registered!r} (register spelling)")
             setattr(holder, field, registered)
     return changes
+
+
+# --- M8: IBAN and UID read again from a sharper full-page OCR, accepted only if valid ----------
+#
+# Train: 3 good invoices refused for an IBAN misread by one character, 2 for a UID misread. A
+# planted error is a printed IBAN/UID that fails its check digits (10 IBANs, 11 UIDs on train,
+# all not_pay): a sharper read of it fails them too. So a value read again is taken only if it
+# passes its check digits, is the only such candidate, and is within two characters of the
+# first read; a value nobody could read is filled only if the page has exactly one candidate.
+
+HIRES_DPI = 350
+MAX_EDIT = 2
+
+
+def hires_text(pdf_path, cache_dir) -> str:
+    """All pages at 350 dpi, cleaned, OCR'd on the GPU; cached per invoice."""
+    import json
+
+    import pypdfium2 as pdfium
+    from PIL import ImageFilter, ImageOps
+
+    path = cache_dir / "hires_full" / f"{pdf_path.stem}.json"
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))["text"]
+    parts = []
+    for page in pdfium.PdfDocument(pdf_path):
+        image = ImageOps.autocontrast(
+            ImageOps.grayscale(page.render(scale=HIRES_DPI / 72).to_pil()), cutoff=1
+        )
+        image = image.filter(ImageFilter.UnsharpMask(radius=2, percent=150, threshold=3))
+        parts.append("\n".join(_ocr_engine()(image).txts or []))
+    text = "\n\f\n".join(parts)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"text": text}, ensure_ascii=False), encoding="utf-8")
+    return text
+
+
+def _edit_distance(a: str, b: str) -> int:
+    previous = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        current = [i]
+        for j, cb in enumerate(b, 1):
+            current.append(min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (ca != cb)))
+        previous = current
+    return previous[-1]
+
+
+def _pick(read: str | None, candidates: list[str], key) -> str | None:
+    if read:
+        candidates = [c for c in candidates if _edit_distance(key(read), key(c)) <= MAX_EDIT]
+    return candidates[0] if len(candidates) == 1 else None
+
+
+def reread_ids(extraction: InvoiceExtraction, pdf_path, cache_dir) -> list[str]:
+    from . import checks
+
+    payment, issuer = extraction.payment, extraction.issuer
+    iban = payment.iban if payment else None
+    need_iban = payment is not None and not checks.iban_is_valid(iban)
+    need_uid = not checks.uid_is_valid(issuer.uid)
+    if not (need_iban or need_uid):
+        return []
+    text, changes = hires_text(pdf_path, cache_dir), []
+    # An RF creditor reference passes the same mod-97 check as an IBAN: never an IBAN.
+    ibans = [c for c in checks.valid_ibans_in(text) if not c.startswith("RF")]
+    if need_iban and (new := _pick(iban, ibans, checks.compact)):
+        changes.append(f"iban {iban!r} -> {new!r} (sharper read, valid check digits)")
+        payment.iban = new
+    if need_uid and (
+        new := _pick(issuer.uid, checks.valid_vendor_uids_in(text), checks.normalize_uid)
+    ):
+        changes.append(f"uid {issuer.uid!r} -> {new!r} (sharper read, valid check digit)")
+        issuer.uid = new
+    return changes

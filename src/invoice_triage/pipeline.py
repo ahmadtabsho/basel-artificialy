@@ -345,6 +345,8 @@ def read_invoice(
     result = extract_fields(client, text, qr, nearest)
     repairs = repair_copy_errors(result.extraction, text, qr)
     repairs += merged_repairs(result.extraction, text)
+    if merged.enabled("M8"):
+        repairs += merged.reread_ids(result.extraction, pdf_path, CACHE_DIR)
     repairs += reread_amounts(client, result.extraction, result.extras, text)
     if merged.enabled("M5") or merged.enabled("M6"):
         repairs += vote_amounts(client, pdf_path, result.extraction, result.extras, text)
