@@ -1,0 +1,11 @@
+<section id="accuracy">
+<h2>How correct is it? Every public decision right</h2>
+<div class="row">
+<div class="card"><p class="big accent">100%</p><h3>of decisions right on the public half</h3><p class="txt">About 100 test invoices, pay or not pay, none wrong. Score 0.99807, first place.</p></div>
+<div class="card"><p class="big accent">229 / 232</p><h3>bad train invoices stopped</h3><p class="txt">And 167 of 168 honest ones paid. Balanced accuracy 0.991 on all 400 train invoices.</p></div>
+<div class="card"><p class="big accent">99.8%</p><h3>of the field score read right</h3><p class="txt">On the public half about 2 of some 1,100 fields are still misread. QR-bill fields match on every invoice.</p></div>
+</div>
+<p class="body" style="font-size:36px;width:1500px">Every refusal names the rule that fired, so a person can check any decision in seconds.</p>
+<p class="source">Kaggle public leaderboard; train scored with the official metric (utils/metric.py) on all 400 labelled invoices.</p>
+<aside>How correct is it? On the public half of the test set every single pay or not-pay decision is right. On the 400 training invoices it stops 229 of the 232 bad invoices and pays 167 of the 168 honest ones. The three it missed had a misread amount or a cut-off IBAN, the one it refused had a misread field. For the fields, about two of some 1,100 values on the public half are still wrong, and the Swiss QR-bill fields match on every invoice. And it is explainable: each refusal says which rule fired.</aside>
+</section>

@@ -1,0 +1,11 @@
+<section id="speed" class="dark">
+<h2>How fast? 200 invoices in under 10 minutes</h2>
+<div class="row">
+<div class="card"><p class="big accent">0.5 s</p><h3>to read a scanned invoice</h3><p class="txt">Latin OCR on one RTX 4060 GPU with 8 GB: 394 invoices in 3 minutes, QR-bills included.</p></div>
+<div class="card"><p class="big accent">2.1 s</p><h3>for Apertus to read every field</h3><p class="txt">Eight invoices read side by side: all 200 test invoices in 6 minutes 59 seconds, live.</p></div>
+<div class="card"><p class="big accent">1 s</p><h3>to check and decide all 200</h3><p class="txt">Eleven checks against the books per invoice, with the reason written down.</p></div>
+</div>
+<p class="soft" style="font-size:36px;width:1500px">No queue, no Friday backlog: invoices are decided the hour they arrive, every day of the month.</p>
+<p class="source">Measured in our run logs: OCR of 394 train invoices, Apertus extraction of 200 test invoices with 203 live calls, decision pass from cache.</p>
+<aside>How fast is it? Reading a scanned invoice takes about half a second on a single gaming-class GPU. Apertus then reads every field in about two seconds per invoice, eight at a time; the whole test set of 200 invoices took just under seven minutes, with live calls. Checking and deciding all 200 against the company's books takes about a second. So a whole month of supplier invoices is done before a coffee gets cold. [If you have a sourced figure for how long a clerk takes per invoice, say it here for comparison.]</aside>
+</section>

@@ -31,3 +31,13 @@ p { font-size:30px; line-height:1.4; margin:0; }
 .tag { font-size:24px; font-weight:600; background:#15171C; color:#F7F6F2; padding:6px 16px; border-radius:8px; }
 .fill.grow { animation:grow .9s ease-out both; transform-origin:left center; }
 @keyframes grow { from { transform:scaleX(0); } }
+.cmp { border-collapse:collapse; width:1664px; }
+.cmp th { text-align:left; font-family:'Space Grotesk', Arial, sans-serif; font-size:32px; font-weight:700; padding:0 24px 16px 0; border-bottom:3px solid #15171C; }
+.cmp td { font-size:27px; line-height:1.35; padding:18px 24px 18px 0; border-bottom:1px solid #D9D5CA; color:#3D4350; vertical-align:top; }
+.cmp .stage { font-weight:600; color:#15171C; width:200px; }
+.cmp .ai { color:#15171C; }
+.cmp th.ai { color:#D52B1E; }
+.shot { width:1080px; height:675px; object-fit:contain; background:#23262D; border-radius:14px; }
+.list { display:flex; flex-direction:column; gap:22px; width:540px; }
+.list .txt { font-size:27px; line-height:1.4; color:#C3C7CF; }
+.list h3 { color:#F7F6F2; }
