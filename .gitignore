@@ -40,3 +40,6 @@ vllm.log
 
 # Local Claude Code settings
 /.claude/
+
+# Notebook copies with secrets inside
+*WITH_KEYS*

@@ -429,7 +429,30 @@ def build() -> dict:
         "language_info": {"name": "python"}}}
 
 
+def with_keys(nb: dict, env_file: Path) -> dict:
+    """A private copy whose settings cell carries the keys from the local .env (gitignored)."""
+    keys = {}
+    for line in env_file.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            keys[k.strip()] = v.strip().strip("'\"")
+    block = ("\n# 🔒 PRIVATE COPY: your keys are written here. Never commit or share this file.\n"
+             "import os\n"
+             + "".join(f"os.environ.setdefault({k!r}, {v!r})\n" for k, v in keys.items()))
+    for cell in nb["cells"]:
+        if cell["cell_type"] == "code" and "REPO_URL" in "".join(cell["source"]):
+            cell["source"] = ["".join(cell["source"]) + "\n" + block]
+            break
+    return nb
+
+
 if __name__ == "__main__":
-    out = Path(__file__).resolve().parents[1] / "notebooks" / "hf_pipeline.ipynb"
+    root = Path(__file__).resolve().parents[1]
+    out = root / "notebooks" / "hf_pipeline.ipynb"
     out.write_text(json.dumps(build(), indent=1, ensure_ascii=False))
     print("wrote", out)
+    if (root / ".env").exists():
+        private = root / "notebooks" / "hf_pipeline_WITH_KEYS.ipynb"
+        private.write_text(json.dumps(with_keys(build(), root / ".env"), indent=1, ensure_ascii=False))
+        print("wrote", private, "(gitignored)")
