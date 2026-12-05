@@ -1,0 +1,42 @@
+# Competition inputs and generated data in this analysis directory
+data/
+datasets/
+invoices/
+*.csv
+*.tsv
+*.json
+*.jsonl
+*.parquet
+*.arrow
+*.xlsx
+*.xls
+*.zip
+*.tar
+*.gz
+*.sqlite*
+*.db
+*.db-*
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+
+# Credentials and local configuration
+.env
+.env.*
+*.env
+*.pem
+*.key
+*api_key*
+*api-key*
+credentials*
+secrets*
+kaggle.json
+access_token
+
+# Local Python output
+__pycache__/
+*.py[cod]
+*.log

@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title description" font-family="Segoe UI, Arial, sans-serif">
+  <title id="title">The remaining errors, resolved</title>
+  <desc id="description">Original ground-truth benchmark to extension using saved VAT residuals</desc>
+  <rect x="0" y="0" width="1200" height="720" rx="0" fill="#FFFFFF" />
+  <rect x="0" y="0" width="12" height="720" rx="0" fill="#008577" />
+  <text x="60" y="45" fill="#008577" font-size="15" font-weight="700" text-anchor="start">PRISMAI / INDEPENDENT ANALYSIS</text>
+  <text x="60" y="96" fill="#102B46" font-size="34" font-weight="700" text-anchor="start">The remaining errors, resolved</text>
+  <text x="60" y="132" fill="#53677A" font-size="18" font-weight="400" text-anchor="start">Original ground-truth benchmark to extension using saved VAT residuals</text>
+  <line x1="60" x2="1140" y1="650" y2="650" stroke="#DCE5ED" />
+  <text x="60" y="681" fill="#53677A" font-size="16" font-weight="400" text-anchor="start">400 training invoices · Ground-truth fields + saved VAT residuals where stated</text>
+  <text x="60" y="704" fill="#53677A" font-size="15" font-weight="400" text-anchor="start">Independent benchmark; not fresh end-to-end extraction or the public Kaggle score.</text>
+  <rect x="60" y="193" width="330" height="232" rx="10" fill="#EEF3F8" />
+  <text x="84" y="234" fill="#537A9C" font-size="14" font-weight="700" text-anchor="start">BASELINE FALSE APPROVALS</text>
+  <text x="225" y="352" fill="#537A9C" font-size="92" font-weight="700" text-anchor="middle">13</text>
+  <rect x="435" y="193" width="330" height="232" rx="10" fill="#EAF6F3" />
+  <text x="459" y="234" fill="#008577" font-size="14" font-weight="700" text-anchor="start">NEW DETECTIONS FROM VAT</text>
+  <text x="600" y="352" fill="#008577" font-size="92" font-weight="700" text-anchor="middle">13</text>
+  <rect x="810" y="193" width="330" height="232" rx="10" fill="#EAF6F3" />
+  <text x="834" y="234" fill="#008577" font-size="14" font-weight="700" text-anchor="start">EXTENDED FALSE APPROVALS</text>
+  <text x="975" y="352" fill="#008577" font-size="92" font-weight="700" text-anchor="middle">0</text>
+  <text x="410" y="320" fill="#53677A" font-size="32" font-weight="400" text-anchor="middle">→</text>
+  <text x="785" y="320" fill="#53677A" font-size="32" font-weight="400" text-anchor="middle">→</text>
+  <text x="60" y="482" fill="#102B46" font-size="27" font-weight="600" text-anchor="start">6 equal subtotal / total cases  +  7 other VAT discrepancies</text>
+  <text x="60" y="529" fill="#53677A" font-size="21" font-weight="400" text-anchor="start">VAT flags 26 invoices: 13 new catches and 13 overlaps with baseline rules.</text>
+  <text x="60" y="579" fill="#A35C08" font-size="18" font-weight="400" text-anchor="start">No invoice-ID rules. Labels and final team predictions are excluded from prediction inputs.</text>
+</svg>
