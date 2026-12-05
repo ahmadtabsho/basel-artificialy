@@ -8,7 +8,7 @@ Case: *To Pay, or Not to Pay, that is the question* (Artificialy).
 | Folder | What it is | Start here |
 | --- | --- | --- |
 | `src/`, `demo/` | **PrismAI**, our main pipeline: OCR, then Apertus extracts the fields, then deterministic checks against the company's books decide *pay* / *not pay*. Public score 1.00000. `demo/` is the accounts-payable desk app. | [below](#prismai-reproduce-our-best-submission), [FINAL_RUN.md](FINAL_RUN.md), [READING_GUIDE.md](READING_GUIDE.md) |
-| `new_architecture/` | A second, independent pipeline by Vinayak Kashyap: Apertus × PaddleOCR × TabPFN, with an audit trail. Also public score 1.00. | [new_architecture/README.md](new_architecture/README.md) |
+| `new_architecture/` | A second, independent pipeline by Vinayak Kashyap: Apertus × PaddleOCR × TabPFN, with an audit trail. Also public score 1.00. It adds a second read of key values (Tesseract on a zoomed band) that confirms or flags a possible misread, a drift check that marks invoices unlike the training data as unsure, handling of real-world amount lines (discounts, shipping, rounding, deposits, Skonto, credit notes), stress and real-world test invoices with unit tests, and a review desk (`ui/`) where a person confirms flagged invoices. | [new_architecture/README.md](new_architecture/README.md) |
 | `src/invoice_analysis/` | Data analysis and an independent VAT benchmark of both pipelines' decisions, by Roya Salehi. | [src/invoice_analysis/README.md](src/invoice_analysis/README.md) |
 | `showcase/` | Pitch deck, comparison page and the pitch video (`showcase/video/PrismAI_v9_laughs.mp4`) with everything needed to rebuild it. | [showcase/README.md](showcase/README.md) |
 
