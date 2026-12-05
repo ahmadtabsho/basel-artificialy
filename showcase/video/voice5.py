@@ -17,12 +17,26 @@ import numpy as np
 import soundfile as sf
 import torch
 from chatterbox.tts import ChatterboxTTS
+from chatterbox.tts_turbo import ChatterboxTurboTTS
+from huggingface_hub import snapshot_download
+import zlib
+from pathlib import Path
+# Turbo is loaded from its local snapshot: only the files it uses were downloaded (not s3gen.safetensors).
+TURBO_DIR = next((Path.home() / ".cache/huggingface/hub/models--ResembleAI--chatterbox-turbo/snapshots").iterdir())
 from faster_whisper import WhisperModel
 
 SR_OUT, DUR, TRIES = 24000, 97.0, 4
 CAST = {"L": dict(ref="lena_ref.wav", exaggeration=0.6, cfg_weight=0.45),
         "P": dict(ref="prism_ref.wav", exaggeration=0.9, cfg_weight=0.35)}
 SPOKEN = [("PrismAI", "Prism A.I."), ("IBAN", "eye-ban"), ("VAT", "V.A.T."), ("PDFs", "P.D.F.s")]
+
+
+TAG = re.compile(r"\s*\[[a-z ]+\]\s*")
+
+
+def plain(text):
+    """The words without [laugh]-style tags: for the subtitles and the Whisper check."""
+    return TAG.sub(" ", text).strip()
 
 
 def spoken(text):
@@ -82,28 +96,56 @@ def pop(at):
 
 def main():
     lines = json.load(open(sys.argv[1] if len(sys.argv) > 1 else "dialogue5.json"))
-    tts = ChatterboxTTS.from_pretrained(device="cuda")
-    sr = tts.sr
+    models = {}
+
+    def model(tagged):
+        """One model on the GPU at a time: the base model for normal lines, Turbo for [laugh]-tagged ones."""
+        key = "turbo" if tagged else "base"
+        if key not in models:
+            models.clear(); torch.cuda.empty_cache()
+            models[key] = ChatterboxTurboTTS.from_local(TURBO_DIR, "cuda") if tagged else ChatterboxTTS.from_pretrained(device="cuda")
+        return models[key]
+
+    sr = 24000  # both models
     asr = WhisperModel("small.en", device="cpu", compute_type="int8")
     track = np.zeros(int(DUR * SR_OUT), dtype=np.float32)
-    timed = []
-    for n, ln in enumerate(lines):
+    kept = {}
+    order = sorted(range(len(lines)), key=lambda n: bool(TAG.search(lines[n]["text"])))  # normal lines first, then tagged
+    for n in order:
+        ln = lines[n]
         nxt = lines[n + 1]["at"] if n + 1 < len(lines) else DUR
         room = max(ln["by"], min(nxt - 0.12, ln["by"] + 1.0)) - ln["at"]  # may run into the pause before the next line
-        best = None
-        for k in range(TRIES):
-            torch.manual_seed(1000 * len(timed) + k)
+        key = Path("voice_cache") / f"{ln['who']}_{zlib.crc32(ln['text'].encode()):08x}_{room:.2f}.npz"
+        if key.exists():  # same speaker, words and slot as an earlier run: reuse the kept take
+            z = np.load(key); best = (float(z["score"]), z["wav"], float(z["fac"]))
+            print(f"   cached {key.name}")
+        else:
+            best = None
+        for k in (range(TRIES) if best is None else []):
+            torch.manual_seed(zlib.crc32(ln["text"].encode()) % 100000 + k)
             c = CAST[ln["who"]]
-            wav = tts.generate(spoken(ln["text"]), audio_prompt_path=c["ref"], exaggeration=c["exaggeration"],
-                               cfg_weight=c["cfg_weight"], temperature=0.8).squeeze(0).cpu().numpy()
+            if TAG.search(ln["text"]):
+                wav = model(True).generate(spoken(ln["text"]), audio_prompt_path=c["ref"], temperature=0.8).squeeze(0).cpu().numpy()
+            else:
+                wav = model(False).generate(spoken(ln["text"]), audio_prompt_path=c["ref"], exaggeration=c["exaggeration"],
+                                   cfg_weight=c["cfg_weight"], temperature=0.8).squeeze(0).cpu().numpy()
             wav = trim(wav, sr)
             fac = max(1.0, len(wav) / sr / room)
             if fac > 1.25:
                 print(f"   take {k}: {len(wav) / sr:.2f}s, too long for {room:.2f}s")
                 continue
             wav = stretch(wav, sr, fac)
-            said = " ".join(s.text for s in asr.transcribe(to16k(wav, sr), beam_size=5)[0])
-            score = match(said, ln["text"]) - 0.2 * (fac - 1)
+            segs = [s for s in asr.transcribe(to16k(wav, sr), beam_size=5, word_timestamps=True)[0]]
+            said = " ".join(s.text for s in segs)
+            score = match(said, plain(ln["text"])) - 0.2 * (fac - 1)
+            ws = [w for s in segs for w in s.words]
+            if ws and TAG.search(ln["text"]):  # a [laugh]/[chuckle] must be heard: sound with no words, where the tag is
+                t = ln["text"].strip()
+                part = wav[int(ws[-1].end * sr):] if t.endswith("]") else wav[:int(ws[0].start * sr)] if t.startswith("[") else \
+                    max((wav[int(a.end * sr):int(b.start * sr)] for a, b in zip(ws, ws[1:])), key=len)
+                heard = len(part) / sr >= 0.3 and float(np.sqrt(np.mean(part ** 2))) > 0.012
+                if not heard:
+                    score -= 0.3
             print(f"   take {k}: {len(wav) / sr:.2f}s x{fac:.2f} score {score:.2f}  '{said.strip()[:70]}'")
             if best is None or score > best[0]:
                 best = (score, wav, fac)
@@ -112,15 +154,21 @@ def main():
         if best is None:
             sys.exit(f"no take fits for line at {ln['at']}s: shorten it")
         score, wav, fac = best
+        key.parent.mkdir(exist_ok=True)
+        np.savez(key, wav=wav, score=score, fac=fac)
         if sr != SR_OUT:
             wav = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-",
                                                 "-ar", str(SR_OUT), "-f", "f32le", "-"], input=wav.astype(np.float32).tobytes(),
                                                capture_output=True, check=True).stdout, dtype=np.float32)
         secs = len(wav) / SR_OUT
         print(f"{ln['at']:5.1f} {ln['who']} kept {secs:.2f}s of {room:.2f} (x{fac:.2f}, score {score:.2f})  {ln['text'][:50]}")
-        i = int(ln["at"] * SR_OUT)
+        kept[n] = (wav, {**ln, "text": plain(ln["text"]), "said": ln["text"], "end": round(ln["at"] + secs, 2), "score": round(score, 2)})
+    timed = []
+    for n in range(len(lines)):
+        wav, info = kept[n]
+        i = int(info["at"] * SR_OUT)
         track[i:i + len(wav)] += wav[: len(track) - i]
-        timed.append({**ln, "end": round(ln["at"] + secs, 2), "score": round(score, 2)})
+        timed.append(info)
     i, s = pop(30.3)
     track[i:i + len(s)] += s
     sf.write("voice5.wav", track / np.abs(track).max() * 0.89, SR_OUT)

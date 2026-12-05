@@ -1,9 +1,10 @@
 [
-  {"at": 0.4, "by": 6.3, "who": "L", "text": "Elsinore Research. Friday, five p.m. And my boss just sent me... six hundred invoices."},
-  {"at": 6.6, "by": 15.9, "who": "L", "text": "Ugh. Who even invented invoices? This one's a photo. This one's in Italian. And this one... was printed by a potato."},
+  {"at": 0.2, "by": 7.3, "who": "L", "text": "Elsinore Research. Friday, five p.m. And my boss just sent me... six hundred invoices. [laugh]"},
+  {"at": 7.7, "by": 9.9, "who": "L", "text": "Ugh. Who even invented invoices?"},
+  {"at": 10.1, "by": 15.9, "who": "L", "text": "This one's a photo. This one's in Italian. And this one... was printed by a potato. [laugh]"},
   {"at": 16.4, "by": 23.6, "who": "L", "text": "Open. Read. Type. Check the IBAN. Check the VAT. Again. And again. And... again."},
   {"at": 24.0, "by": 29.9, "who": "L", "text": "Wait. Did I just pay the wrong account? Okay. I need a robot."},
-  {"at": 30.7, "by": 34.9, "who": "P", "text": "Did somebody say robot? Hi Lena! I'm Prism. Hand me the pile!"},
+  {"at": 30.7, "by": 34.9, "who": "P", "text": "Did somebody say robot? [chuckle] Hi Lena! I'm Prism. Hand me the pile!"},
   {"at": 35.3, "by": 37.0, "who": "L", "text": "You're... a triangle."},
   {"at": 37.15, "by": 39.95, "who": "P", "text": "A prism! Six hundred? Easy peasy."},
   {"at": 40.3, "by": 46.0, "who": "P", "text": "Watch this. I read each page in half a second. Apertus, my Swiss brain, copies every field."},
@@ -17,8 +18,8 @@
   {"at": 71.4, "by": 75.4, "who": "L", "text": "A few seconds per invoice? Okay... I could get used to this."},
   {"at": 75.7, "by": 79.9, "who": "P", "text": "All six hundred, done before your coffee gets cold."},
   {"at": 80.4, "by": 83.7, "who": "P", "text": "Oh, and the score? A perfect one point zero!"},
-  {"at": 84.0, "by": 85.9, "who": "L", "text": "Show-off."},
-  {"at": 86.4, "by": 89.4, "who": "L", "text": "I'm going home on time!"},
+  {"at": 84.0, "by": 85.9, "who": "L", "text": "Show-off! [chuckle]"},
+  {"at": 86.4, "by": 89.4, "who": "L", "text": "I'm going home on time! [laugh]"},
   {"at": 89.6, "by": 91.95, "who": "P", "text": "And the fraudsters? Not today."},
   {"at": 92.5, "by": 96.6, "who": "P", "text": "PrismAI. Pay the honest ones. Stop the rest."}
 ]

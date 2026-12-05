@@ -1,6 +1,6 @@
 # PrismAI pitch video: storyboard, dialogue and prompt
 
-**Current version:** `PrismAI_v8_elsinore.mp4`: expressive Chatterbox voices, lines in `dialogue5.json`, bubbles over the desk, and an opening that shows Lena works in accounts payable at Elsinore Research AG and gets the 600 invoices from her boss. Same story as `PrismAI_v6_prism_agent.mp4`, 97 s, 1920×1080, 30 fps.
+**Current version:** `PrismAI_v9_laughs.mp4` (v8 plus five laughs and chuckles, lines in `dialogue5.json`). Before it, `PrismAI_v8_elsinore.mp4`: expressive Chatterbox voices, lines in `dialogue5.json`, bubbles over the desk, and an opening that shows Lena works in accounts payable at Elsinore Research AG and gets the 600 invoices from her boss. Same story as `PrismAI_v6_prism_agent.mp4`, 97 s, 1920×1080, 30 fps.
 **Sources:** `scene4.html` (frames), `dialogue.json` (the lines), `voice4.py` (the voices), `music4.py` (the music), `record_desk.py` (the desk clip), `render.py`.
 The earlier narrated version is `PrismAI_v5_voice.mp4` (92 s, one narrator; sources `scene3.html`, `voice.py`, `music3.py`).
 
