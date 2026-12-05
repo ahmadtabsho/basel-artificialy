@@ -1,0 +1,401 @@
+id,disposition,hard,findings,p_not_pay
+doc-00aa7906af32,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-012a8d7faaf8,pay,,,0.0001306354121576684
+doc-01923a4d70d5,pay,,,0.00010218305154315506
+doc-02bdf92cfe32,pay,,,8.06698032344381e-05
+doc-04916c5389a0,pay,,,6.050593340963436e-05
+doc-04c218d5703f,pay,,,0.00010603599851795782
+doc-05b4934e1fbb,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-05c851bba2c0,not_pay,"bl_name,unknown_vendor",blacklisted (name): fake_invoice_campaign | issuer UID not in vendor master data (unknown vendor),1.0
+doc-0643b116c8d9,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-076b3eb93f25,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-08a956150d36,pay,,,6.324498341806854e-05
+doc-08d20f0cdab8,pay,,,0.032780119276139885
+doc-09345f5587e4,not_pay,"iban_of_other_vendor,missing_field",missing mandatory field(s): uid | IBAN belongs to a different vendor in master data,1.0
+doc-0cabb32f4cf3,pay,,,7.784598225650068e-05
+doc-0ce75806c1ff,not_pay,missing_field,missing mandatory field(s): number,1.0
+doc-0cf919e83d23,not_pay,"decimal_shift,vat_arith_bad,vat_rate_bad",total/subtotal ratio 10.81 (decimal shift) | subtotal + VAT != total (off by 24298.20) | implied VAT rate 981.001% is not a Swiss VAT rate (or mix),1.0
+doc-0d6260379d43,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-0ed2ad643a72,not_pay,"dup_exact,dup_norm",invoice 0078/2025 already paid to this vendor,1.0
+doc-0f2e7a785e68,pay,,,0.0002637517948945363
+doc-0fd88d860806,not_pay,missing_field,missing mandatory field(s): total,1.0
+doc-0fef51df8f16,not_pay,"vat_arith_bad,missing_field",missing mandatory field(s): number | subtotal + VAT != total (off by 5.80),1.0
+doc-10507d245fe4,not_pay,"dup_exact,dup_norm",invoice 0073/2025 already paid to this vendor,1.0
+doc-10d557927779,not_pay,missing_field,missing mandatory field(s): total,1.0
+doc-10d955147b7e,pay,,,0.00011284332382880773
+doc-12a8ace01467,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-15407651d6ed,not_pay,vat_arith_bad,subtotal + VAT != total (off by 99.00),1.0
+doc-15adba8d81f9,not_pay,"decimal_shift,vat_arith_bad,vat_rate_bad",total/subtotal ratio 10.81 (decimal shift) | subtotal + VAT != total (off by 296301.60) | implied VAT rate 981.000% is not a Swiss VAT rate (or mix),1.0
+doc-16cbe14e820f,not_pay,iban_mismatch,IBAN differs from vendor master (CH8316952459290649757),1.0
+doc-16d52538f5be,pay,,,9.883680225660403e-05
+doc-16f9f196acca,pay,,,0.00020066426562455794
+doc-172aa281a9bd,not_pay,missing_field,missing mandatory field(s): total,1.0
+doc-176a98f51df8,not_pay,iban_invalid,IBAN checksum invalid,1.0
+doc-17fc406d00c7,pay,,,6.192392902448773e-05
+doc-195cfb0286a6,pay,,,5.5804732255637646e-05
+doc-1a672882f85f,not_pay,"bl_uid,unknown_vendor",blacklisted (uid): fraud_investigation | issuer UID not in vendor master data (unknown vendor),1.0
+doc-1c26715f52eb,pay,,,4.857767028928114e-05
+doc-1c26fb61d065,not_pay,"dup_exact,dup_norm",invoice 2024-0001 already paid to this vendor,1.0
+doc-1df108a71553,pay,,,7.759399401644866e-05
+doc-1e2bf7521404,pay,,,4.9527512601343915e-05
+doc-1e949390a5bc,not_pay,"bl_uid,unknown_vendor",blacklisted (uid): contract_terminated | issuer UID not in vendor master data (unknown vendor),1.0
+doc-1ee319c8c55d,not_pay,"iban_mismatch,missing_field",missing mandatory field(s): iban | IBAN differs from vendor master (CH9329500363451255252),1.0
+doc-1ee79fb08685,not_pay,"iban_of_other_vendor,unknown_vendor",IBAN belongs to a different vendor in master data | issuer UID not in vendor master data (unknown vendor),1.0
+doc-1f2efff6a02d,pay,,,6.55132025713101e-05
+doc-201f3fef4e0e,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-20e7bc33e139,pay,,,8.57354777205425e-05
+doc-2118d0756302,not_pay,missing_field,missing mandatory field(s): iban,1.0
+doc-216520a09f37,not_pay,"decimal_shift,vat_arith_bad,vat_rate_bad",total/subtotal ratio 10.00 (decimal shift) | subtotal + VAT != total (off by 8910.00) | implied VAT rate 900.000% is not a Swiss VAT rate (or mix),1.0
+doc-2176af276782,pay,,,7.817308748296152e-05
+doc-22af40debe04,pay,,,0.009299583611815857
+doc-22eb105c183c,not_pay,"bl_iban,unknown_vendor",blacklisted (iban): sanctions_list_eu | issuer UID not in vendor master data (unknown vendor),1.0
+doc-24ca3bc3a322,not_pay,"bl_iban,unknown_vendor",blacklisted (iban): sanctions_list_seco | issuer UID not in vendor master data (unknown vendor),1.0
+doc-254aebe754e8,not_pay,"dup_exact,dup_norm",invoice 00001 already paid to this vendor,1.0
+doc-259d4df3be03,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-26929a84e62e,pay,,,0.00013410325482254848
+doc-26a020f115d1,not_pay,"iban_of_other_vendor,missing_field",missing mandatory field(s): uid | IBAN belongs to a different vendor in master data,1.0
+doc-278ac37a0855,not_pay,"dup_exact,dup_norm",invoice 2026-0020 already paid to this vendor,1.0
+doc-28140d050c81,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-288c62b2ae5d,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-28ef883d93dc,not_pay,"bl_name,unknown_vendor",blacklisted (name): fraud_investigation | issuer UID not in vendor master data (unknown vendor),1.0
+doc-2904ccd51d2b,pay,,,4.8346179634487875e-05
+doc-294a170b2462,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-2969315f3da7,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-299ae3458ee7,pay,,,0.00012639762523273626
+doc-29a041d16b9a,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor) | same vendor+invoice number appears in another submitted document,1.0
+doc-29af90050dd3,not_pay,"iban_of_other_vendor,unknown_vendor",IBAN belongs to a different vendor in master data | issuer UID not in vendor master data (unknown vendor),1.0
+doc-29cc9b7acf52,pay,,,0.00010679160186555237
+doc-29dc88abd2ec,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-2a3aba7eff2f,pay,,,5.673685397293108e-05
+doc-2b0360670f61,pay,,,7.873045736535762e-05
+doc-2b38d3594adf,not_pay,"unknown_vendor,uid_invalid",issuer UID not in vendor master data (unknown vendor) | UID checksum invalid,1.0
+doc-2bd7ab62053d,pay,,,4.820104489529816e-05
+doc-2c252d327040,pay,,,6.297600702964701e-05
+doc-2dd0c8d16ed9,not_pay,"vat_arith_bad,vat_rate_bad",subtotal + VAT != total (off by 1008.00) | implied VAT rate 24.115% is not a Swiss VAT rate (or mix),1.0
+doc-2fdfc4a8cd64,not_pay,"dup_exact,dup_norm",invoice 00001 already paid to this vendor,1.0
+doc-3059f8ef7935,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-30e13e28b815,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-31a9e4663d56,pay,,,8.217836390637483e-05
+doc-31decfa617ca,not_pay,"dup_exact,dup_norm",invoice 00003 already paid to this vendor,1.0
+doc-322e8266ba70,not_pay,"bl_name,unknown_vendor",blacklisted (name): duplicate_entity | issuer UID not in vendor master data (unknown vendor),1.0
+doc-3236aeac51df,not_pay,"bl_uid,unknown_vendor",blacklisted (uid): duplicate_entity | issuer UID not in vendor master data (unknown vendor),1.0
+doc-32adda4e9648,pay,,,5.5826021707616746e-05
+doc-32f8cf749cab,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-345f3e66dd8e,not_pay,missing_field,missing mandatory field(s): total,1.0
+doc-350f0f6ed463,pay,,,4.7005720261950046e-05
+doc-36cf221fc9e5,pay,,,6.571844035837178e-05
+doc-36ebc6c52d7c,pay,,,5.1282841013744473e-05
+doc-36f6b18e4665,pay,,,0.00015723536004467556
+doc-386f84998cb9,not_pay,missing_field,missing mandatory field(s): iban,1.0
+doc-387fadd09cf4,not_pay,vat_arith_bad,subtotal + VAT != total (off by 6.38),1.0
+doc-3930c9d3cd8b,pay,,,0.00042807904052703333
+doc-3932ad008ce0,pay,,,8.131852276468028e-05
+doc-3afc7f5cf864,not_pay,iban_invalid,IBAN checksum invalid,1.0
+doc-3b530d2bd87c,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-3bac1117c5c3,not_pay,"bl_iban,unknown_vendor",blacklisted (iban): deleted_from_commercial_register | issuer UID not in vendor master data (unknown vendor),1.0
+doc-3bdc3568e0fe,not_pay,"bl_iban,unknown_vendor",blacklisted (iban): payment_redirection_attempt | issuer UID not in vendor master data (unknown vendor),1.0
+doc-3c7920f2fa82,not_pay,iban_mismatch,IBAN differs from vendor master (CH8228469938636794421),1.0
+doc-3d2321ec1e80,pay,,,5.2699129203877724e-05
+doc-3d8cff7065e5,pay,,,0.0001273901628640791
+doc-3f708be55da7,not_pay,"iban_of_other_vendor,missing_field",missing mandatory field(s): uid | IBAN belongs to a different vendor in master data | VAT amount inconsistent with printed rate,1.0
+doc-4006150c76ed,pay,,,0.005989968388651808
+doc-40491f6885b0,pay,,,7.237473255372606e-05
+doc-406f3db67164,pay,,,5.397853844139414e-05
+doc-40d476def9e4,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-4279dcd054e1,pay,,,0.00037335835804697126
+doc-43752c6d1582,pay,,,0.0030606063082814217
+doc-44da93c5c67a,pay,,,6.412924509883548e-05
+doc-463d725f31d5,pay,,,6.875909214916949e-05
+doc-46574c60d6aa,not_pay,vat_arith_bad,subtotal + VAT != total (off by 11031.40),1.0
+doc-46ec8a948399,pay,,,0.0004919719067402184
+doc-48a40faeba6f,pay,,,6.119149838923477e-05
+doc-48c7ee45f0e9,not_pay,missing_field,missing mandatory field(s): number,1.0
+doc-4b7ece7e66ab,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-4b8996126476,pay,,,5.841493475600146e-05
+doc-4c150855c97b,pay,,,5.486498533476455e-05
+doc-4ccb18ff19c4,not_pay,missing_field,missing mandatory field(s): iban,1.0
+doc-4d198efa267d,pay,,,8.928990428103134e-05
+doc-4deebe7952a2,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-4e09a4cc582a,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-4e3544e5795e,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-4f1c284b18e1,pay,,,5.310183284260953e-05
+doc-4f7ce14fa5f2,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-50cf520a84da,not_pay,"iban_mismatch,missing_field",missing mandatory field(s): iban | IBAN differs from vendor master (CH7717920044039374420),1.0
+doc-5181cf258074,not_pay,missing_field,missing mandatory field(s): iban,1.0
+doc-5192e591de32,not_pay,"iban_of_other_vendor,unknown_vendor",IBAN belongs to a different vendor in master data | issuer UID not in vendor master data (unknown vendor),1.0
+doc-51d5d0b6d0d0,pay,,,3.869088080440027e-05
+doc-5214b5ed5dac,pay,,,0.00010479990063079943
+doc-525ce0b6444c,not_pay,"bl_uid,unknown_vendor",blacklisted (uid): payment_redirection_attempt | issuer UID not in vendor master data (unknown vendor),1.0
+doc-5296d84c09d2,not_pay,"iban_of_other_vendor,unknown_vendor,uid_invalid",IBAN belongs to a different vendor in master data | issuer UID not in vendor master data (unknown vendor) | UID checksum invalid,1.0
+doc-530e3178056d,not_pay,"bl_name,unknown_vendor",blacklisted (name): litigation_hold | issuer UID not in vendor master data (unknown vendor),1.0
+doc-53124142dca4,not_pay,"bl_name,unknown_vendor",blacklisted (name): sanctions_list_eu | issuer UID not in vendor master data (unknown vendor),1.0
+doc-5341d805b5e4,not_pay,missing_field,missing mandatory field(s): iban,1.0
+doc-540b07d555b7,not_pay,"dup_exact,dup_norm",invoice 2025-0015 already paid to this vendor,1.0
+doc-54686c9e7645,pay,,,8.12111114404009e-05
+doc-54a7ff6c4f44,not_pay,"bl_iban,unknown_vendor",blacklisted (iban): duplicate_entity | issuer UID not in vendor master data (unknown vendor) | same vendor+invoice number appears in another submitted document,1.0
+doc-54b6d3e98621,pay,,,5.9110639995196834e-05
+doc-54e04dc643be,pay,,,5.2254780409081526e-05
+doc-556c87eec7cd,pay,,,0.00011273339744851303
+doc-55d202c5de3e,not_pay,"dup_exact,dup_norm",invoice 2026-0022 already paid to this vendor,1.0
+doc-56f36e915a11,pay,,,9.894094061261664e-05
+doc-578130af5947,pay,,,5.451244093516531e-05
+doc-57c0560c6e22,not_pay,"dup_exact,dup_norm",invoice 00035 already paid to this vendor,1.0
+doc-5801c0dd1d09,not_pay,"iban_of_other_vendor,missing_field",missing mandatory field(s): uid | IBAN belongs to a different vendor in master data,1.0
+doc-5aa970ee5d6d,pay,,,0.00010029225813923404
+doc-5b8f64eac54d,pay,,,6.566568238971134e-05
+doc-5bee1c903cf9,not_pay,"unknown_vendor,uid_invalid",issuer UID not in vendor master data (unknown vendor) | UID checksum invalid,1.0
+doc-5bf00296fc39,not_pay,iban_mismatch,IBAN differs from vendor master (CH1621386626082127434),1.0
+doc-5caeaaaa0553,pay,,,0.00028963194927200675
+doc-5d410850c24f,pay,,,0.00013675358544181412
+doc-5d523e67f03d,pay,,,0.19075216352939606
+doc-5d6f3ab76611,not_pay,missing_field,missing mandatory field(s): iban,1.0
+doc-5e43e2fd7b9b,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-5f954f2aff29,pay,,,0.00010399617167422548
+doc-6282988213f5,pay,,,6.788446626160294e-05
+doc-629e63b95a2b,pay,,,0.00011435219251628344
+doc-6339288d01ac,not_pay,"bl_iban,unknown_vendor",blacklisted (iban): duplicate_entity | issuer UID not in vendor master data (unknown vendor),1.0
+doc-63948432662b,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-63a7989f12e7,pay,,,0.00014040815828290457
+doc-664f788e02d4,pay,,,0.000120701348350849
+doc-67864aea62b2,not_pay,missing_field,missing mandatory field(s): iban,1.0
+doc-6909a8a81182,pay,,,6.521376053569838e-05
+doc-698fba95c66e,not_pay,"iban_of_other_vendor,missing_field",missing mandatory field(s): uid | IBAN belongs to a different vendor in master data,1.0
+doc-6afd133ddc83,not_pay,"bl_name,unknown_vendor",blacklisted (name): sanctions_list_eu | issuer UID not in vendor master data (unknown vendor),1.0
+doc-6b049222b645,not_pay,missing_field,missing mandatory field(s): iban,1.0
+doc-6d17023dde94,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-6e81cb738012,pay,,,5.0409941953451685e-05
+doc-6f23aacb1000,not_pay,"decimal_shift,vat_arith_bad,vat_rate_bad",total/subtotal ratio 10.81 (decimal shift) | subtotal + VAT != total (off by 87561.00) | implied VAT rate 981.000% is not a Swiss VAT rate (or mix),1.0
+doc-6fb08e5e2d27,pay,,,6.730078894179314e-05
+doc-6ffc955c4745,pay,,,5.595389908800522e-05
+doc-702acac1c1f8,pay,,,5.796038506863018e-05
+doc-70363110dc1c,pay,,,0.00015413135891625038
+doc-71048c47f18b,pay,,,4.305078497660967e-05
+doc-71165f113ff0,pay,,,0.00012210015847813338
+doc-7243d5e53434,pay,,,0.0001573028372755895
+doc-72a82794c83d,not_pay,"dup_exact,dup_norm",invoice 2025-0001 already paid to this vendor,1.0
+doc-735044ca17ab,pay,,,0.00016503572987858206
+doc-73999b1c583b,pay,,,8.851373665189992e-05
+doc-759e22b6e863,not_pay,"iban_of_other_vendor,unknown_vendor,uid_invalid",IBAN belongs to a different vendor in master data | issuer UID not in vendor master data (unknown vendor) | UID checksum invalid,1.0
+doc-77308ab76207,not_pay,vat_arith_bad,subtotal + VAT != total (off by 107.28),1.0
+doc-77aa6dee1c0c,not_pay,vat_arith_bad,subtotal + VAT != total (off by 271.16),1.0
+doc-7818716523f3,not_pay,iban_invalid,IBAN checksum invalid,1.0
+doc-7898e48e2d24,not_pay,"iban_mismatch,missing_field",missing mandatory field(s): iban | IBAN differs from vendor master (CH4121988122875075537),1.0
+doc-78c1088ab234,pay,,,4.13189979250698e-05
+doc-7912ce39053d,not_pay,"iban_of_other_vendor,unknown_vendor",IBAN belongs to a different vendor in master data | issuer UID not in vendor master data (unknown vendor),1.0
+doc-79c133d8b00e,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-7a41a38655cd,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-7abadb98b0d4,pay,,,6.482969911303371e-05
+doc-7b470b39f6e5,pay,,,7.09818777977489e-05
+doc-7c3e5ec39e85,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-7d02f6fcefbe,pay,,,0.005260886837883542
+doc-7d0885299410,not_pay,iban_invalid,IBAN checksum invalid,1.0
+doc-7d91a217b433,not_pay,"bl_uid,unknown_vendor",blacklisted (uid): fake_invoice_campaign | issuer UID not in vendor master data (unknown vendor),1.0
+doc-7dff84d5bb53,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-7e7582afa34b,pay,,,0.00010463674213193978
+doc-7f159803a968,not_pay,"dup_exact,dup_norm",invoice 00041 already paid to this vendor,1.0
+doc-7fdbb71938c5,not_pay,missing_field,missing mandatory field(s): iban,1.0
+doc-801f9b1ceef8,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-81cc1b556cfc,not_pay,"bl_iban,unknown_vendor",blacklisted (iban): fake_invoice_campaign | issuer UID not in vendor master data (unknown vendor),1.0
+doc-822f6c3c22d0,not_pay,"bl_uid,unknown_vendor",blacklisted (uid): sanctions_list_seco | issuer UID not in vendor master data (unknown vendor),1.0
+doc-82dcbc0a79b5,pay,,,0.007477776613086462
+doc-856544516993,pay,,,5.6885961384978145e-05
+doc-8681129b8db2,pay,,,0.00044295591457436484
+doc-86d90358e24b,pay,,,0.00010441064902503665
+doc-87660e7ef0e4,not_pay,"bl_uid,unknown_vendor",blacklisted (uid): duplicate_entity | issuer UID not in vendor master data (unknown vendor),1.0
+doc-87b1c0c7d443,not_pay,"dup_exact,dup_norm",invoice 2024-0005 already paid to this vendor,1.0
+doc-8836e341487d,pay,,,0.00011289075579649459
+doc-887c9a8f0711,not_pay,"dup_exact,dup_norm",invoice 0007/2025 already paid to this vendor,1.0
+doc-88ad7a589161,not_pay,"vat_arith_bad,vat_rate_bad",subtotal + VAT != total (off by 12320.00) | implied VAT rate 68.704% is not a Swiss VAT rate (or mix),1.0
+doc-89a17e34b80a,pay,,,4.7347787282584854e-05
+doc-8a0a5d01221d,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-8ad44e86b2cc,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-8b01ac45002e,not_pay,"iban_of_other_vendor,unknown_vendor",IBAN belongs to a different vendor in master data | issuer UID not in vendor master data (unknown vendor),1.0
+doc-8b189ea84700,not_pay,"decimal_shift,vat_arith_bad,vat_rate_bad",total/subtotal ratio 10.81 (decimal shift) | subtotal + VAT != total (off by 18080.37) | implied VAT rate 981.000% is not a Swiss VAT rate (or mix),1.0
+doc-8b1be06c74dc,pay,,,4.8061232519103214e-05
+doc-8c7aea53ac76,not_pay,iban_mismatch,IBAN differs from vendor master (CH2031582498340338956),1.0
+doc-8d9d333985d5,not_pay,"iban_of_other_vendor,unknown_vendor",IBAN belongs to a different vendor in master data | issuer UID not in vendor master data (unknown vendor),1.0
+doc-8db118f6353b,pay,,,8.365596052802478e-05
+doc-8e1447a84e30,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-8e3fb5cfc29e,not_pay,"bl_uid,unknown_vendor",blacklisted (uid): duplicate_entity | issuer UID not in vendor master data (unknown vendor),1.0
+doc-8f294677724d,pay,,,0.00013686245559559515
+doc-8f7545acf74d,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-91827a8ed9d9,pay,,,9.639866038924083e-05
+doc-926c2a05435b,pay,,,0.00011940168527265389
+doc-931c0287875e,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-936d27303981,pay,,,5.313626388669945e-05
+doc-940c17acffec,not_pay,"iban_of_other_vendor,unknown_vendor,uid_invalid",IBAN belongs to a different vendor in master data | issuer UID not in vendor master data (unknown vendor) | UID checksum invalid,1.0
+doc-94e15e82cb77,not_pay,missing_field,missing mandatory field(s): number,1.0
+doc-94e82f88e939,not_pay,"dup_exact,dup_norm",invoice 0001/2026 already paid to this vendor,1.0
+doc-952f35151e8b,not_pay,"bl_uid,unknown_vendor",blacklisted (uid): litigation_hold | issuer UID not in vendor master data (unknown vendor),1.0
+doc-9547e414140c,not_pay,"bl_iban,unknown_vendor",blacklisted (iban): litigation_hold | issuer UID not in vendor master data (unknown vendor),1.0
+doc-97292bd6e4d1,not_pay,vat_arith_bad,VAT amount inconsistent with printed rate | subtotal + VAT != total (off by 268.35),1.0
+doc-98aa66a6263e,pay,,,0.0005072883989972373
+doc-99aec92d8328,pay,,,3.986073352280073e-05
+doc-99cad4d113a9,pay,,,6.789657224241334e-05
+doc-99f56a3470e1,not_pay,missing_field,missing mandatory field(s): total,1.0
+doc-9bbec40cc391,not_pay,"bl_name,unknown_vendor",blacklisted (name): fake_invoice_campaign | issuer UID not in vendor master data (unknown vendor),1.0
+doc-9cc43a26ad7e,pay,,,3.5844845721536935e-05
+doc-9d7575dc6304,not_pay,iban_mismatch,IBAN differs from vendor master (CH7231255012090123989),1.0
+doc-9d7bcab20053,pay,,,6.652223722388347e-05
+doc-9dda9d507640,not_pay,"bl_name,unknown_vendor",blacklisted (name): duplicate_entity | issuer UID not in vendor master data (unknown vendor),1.0
+doc-9f99b582c663,not_pay,"bl_uid,unknown_vendor",blacklisted (uid): duplicate_entity | issuer UID not in vendor master data (unknown vendor),1.0
+doc-a03ee8d1c37b,not_pay,vat_arith_bad,subtotal + VAT != total (off by 14025.96),1.0
+doc-a1fc9a4365cb,not_pay,"bl_iban,unknown_vendor",blacklisted (iban): sanctions_list_eu | issuer UID not in vendor master data (unknown vendor),1.0
+doc-a220a40fad13,pay,,,4.5474610184707366e-05
+doc-a25efa0038ea,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-a382a97e636d,pay,,,0.0003261668898630887
+doc-a3bbb6545a76,pay,,,4.929298059626793e-05
+doc-a44a035e1ca0,not_pay,iban_mismatch,IBAN differs from vendor master (LU357477597615643726),1.0
+doc-a47760d5b8be,not_pay,iban_mismatch,IBAN differs from vendor master (CH6031768691892862795),1.0
+doc-a47de49add68,pay,,,5.930739159036117e-05
+doc-a4b3d7c41174,not_pay,iban_invalid,IBAN checksum invalid,1.0
+doc-a50f632154d7,not_pay,"iban_mismatch,missing_field",missing mandatory field(s): iban | IBAN differs from vendor master (CH6417241806353869791),1.0
+doc-a6221e43be6a,pay,,,8.701665259043996e-05
+doc-a63759a47d22,pay,,,6.724088477009597e-05
+doc-a68f10ba059e,not_pay,missing_field,missing mandatory field(s): iban,1.0
+doc-a801ba8ccd2d,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-a83fdb3f1d26,not_pay,"iban_of_other_vendor,unknown_vendor",IBAN belongs to a different vendor in master data | issuer UID not in vendor master data (unknown vendor),1.0
+doc-a8b27f499c60,pay,,,4.823828688434636e-05
+doc-a8f2608bf762,not_pay,"bl_uid,unknown_vendor",blacklisted (uid): fraud_investigation | issuer UID not in vendor master data (unknown vendor),1.0
+doc-a920d76dfb41,not_pay,"unknown_vendor,uid_invalid",issuer UID not in vendor master data (unknown vendor) | UID checksum invalid,1.0
+doc-a941e7904be1,not_pay,"bl_name,unknown_vendor",blacklisted (name): fake_invoice_campaign | issuer UID not in vendor master data (unknown vendor),1.0
+doc-a997ac99299a,pay,,,8.288228127639741e-05
+doc-a9f080af9118,pay,,,0.00015312967783150574
+doc-aa17a1933033,pay,,,5.538231683506941e-05
+doc-aa759550140b,pay,,,0.00011993481408959876
+doc-aab2c3be6f32,pay,,,5.4103863173319645e-05
+doc-ac51a0295a4c,pay,,,5.949869106795328e-05
+doc-ad745132b660,not_pay,"bl_name,unknown_vendor",blacklisted (name): payment_redirection_attempt | issuer UID not in vendor master data (unknown vendor),1.0
+doc-ad922024f819,not_pay,missing_field,missing mandatory field(s): iban,1.0
+doc-aec6fe7e1c57,not_pay,missing_field,missing mandatory field(s): total,1.0
+doc-af81a535f5b2,not_pay,"dup_exact,dup_norm",invoice 00013 already paid to this vendor,1.0
+doc-b0adf25422b9,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-b0c06da93841,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-b170e05c5ae5,not_pay,"dup_exact,dup_norm",invoice 0030/2025 already paid to this vendor,1.0
+doc-b1951c28974d,not_pay,"dup_exact,dup_norm",invoice 0042/2025 already paid to this vendor,1.0
+doc-b24e731ed8c1,pay,,,5.923277664502772e-05
+doc-b27ce875afc2,pay,,,7.825629533423732e-05
+doc-b2f9ae886f16,pay,,,5.012991459807381e-05
+doc-b31beb1793a5,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-b3d9525a864d,pay,,,9.903962927637622e-05
+doc-b42e03c88665,pay,,,5.2917792345397174e-05
+doc-b4e219e16075,not_pay,missing_field,missing mandatory field(s): total,1.0
+doc-b5baf591c5d2,not_pay,missing_field,missing mandatory field(s): total,1.0
+doc-b5dfda7822e5,pay,,,6.293580493850943e-05
+doc-b71cea0e66e0,not_pay,"bl_uid,unknown_vendor",blacklisted (uid): fake_invoice_campaign | issuer UID not in vendor master data (unknown vendor),1.0
+doc-b7352cda5c7f,not_pay,"dup_exact,dup_norm",invoice 00022 already paid to this vendor,1.0
+doc-b8b3cf069c1c,pay,,,6.530320873328795e-05
+doc-ba4648a0a168,pay,,,3.372086454570914e-05
+doc-ba68a7aa1ea8,not_pay,vat_arith_bad,subtotal + VAT != total (off by 1407.46),1.0
+doc-baabee54ec40,not_pay,missing_field,missing mandatory field(s): iban,1.0
+doc-bae810562eb7,pay,,,0.00010056960794220988
+doc-bb4a1d3738e3,pay,,,0.0001730556347562621
+doc-bb810243fd2e,not_pay,missing_field,missing mandatory field(s): iban,1.0
+doc-bba2a36d6295,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-bd25d3224b15,not_pay,missing_field,missing mandatory field(s): number,1.0
+doc-bfe019538c9d,pay,,,0.006436802602062623
+doc-bfe324cb0799,pay,,,7.175143158140902e-05
+doc-c155b257ec18,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-c1a73974fb2c,not_pay,"iban_of_other_vendor,unknown_vendor",IBAN belongs to a different vendor in master data | issuer UID not in vendor master data (unknown vendor),1.0
+doc-c1d05d7f6aac,not_pay,"dup_exact,dup_norm",invoice 2026-0009 already paid to this vendor,1.0
+doc-c1db0ee3cfed,not_pay,missing_field,missing mandatory field(s): total,1.0
+doc-c1f065c1cd18,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-c1ff091eeba5,pay,,,0.000136509758400886
+doc-c2ed931db399,not_pay,"vat_arith_bad,vat_rate_bad",subtotal + VAT != total (off by 950.00) | implied VAT rate 10.721% is not a Swiss VAT rate (or mix),1.0
+doc-c3d2164b7b81,not_pay,"dup_exact,dup_norm",invoice 00077 already paid to this vendor,1.0
+doc-c41ab7863dcf,not_pay,"bl_iban,unknown_vendor",blacklisted (iban): payment_redirection_attempt | issuer UID not in vendor master data (unknown vendor),1.0
+doc-c4355fa09866,pay,,,0.00010041507872908066
+doc-c43f94fb6da0,pay,,,0.00017382708999017873
+doc-c4f93ce7887b,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-c65c175c0cfc,not_pay,missing_field,missing mandatory field(s): total,1.0
+doc-c661893637a1,not_pay,vat_arith_bad,subtotal + VAT != total (off by 240.00),1.0
+doc-c7232d9f0bba,not_pay,"iban_of_other_vendor,unknown_vendor,uid_invalid",IBAN belongs to a different vendor in master data | issuer UID not in vendor master data (unknown vendor) | UID checksum invalid,1.0
+doc-c73c9b743a13,pay,,,0.0005371833952570645
+doc-c812d07eb6b8,not_pay,vat_arith_bad,subtotal + VAT != total (off by 319.62),1.0
+doc-c864a393c80a,not_pay,"iban_of_other_vendor,missing_field",missing mandatory field(s): uid | IBAN belongs to a different vendor in master data,1.0
+doc-c8cd54fc5095,not_pay,iban_invalid,IBAN checksum invalid,1.0
+doc-ca8ea2af4923,pay,,,6.506032029089208e-05
+doc-ca9473260491,not_pay,"dup_exact,dup_norm",invoice 00001 already paid to this vendor,1.0
+doc-caaddce46f40,not_pay,"dup_exact,dup_norm",invoice 00015 already paid to this vendor,1.0
+doc-cb309a77891f,not_pay,"unknown_vendor,uid_invalid",issuer UID not in vendor master data (unknown vendor) | UID checksum invalid,1.0
+doc-cbc2b69c6550,pay,,,6.877720928362881e-05
+doc-cbc8c00116a1,not_pay,missing_field,missing mandatory field(s): total,1.0
+doc-cc548f2da82c,pay,,,0.00038530919603848207
+doc-cc843f58f1d4,not_pay,missing_field,missing mandatory field(s): number,1.0
+doc-cce238b7f0ee,not_pay,missing_field,missing mandatory field(s): iban,1.0
+doc-ce2a20df510c,not_pay,"decimal_shift,vat_arith_bad,vat_rate_bad",total/subtotal ratio 10.81 (decimal shift) | subtotal + VAT != total (off by 53752.77) | implied VAT rate 981.001% is not a Swiss VAT rate (or mix),1.0
+doc-d0667ac8144f,pay,,,6.69640940031968e-05
+doc-d1c92f127511,pay,,,6.10013509382649e-05
+doc-d25b2215f5dc,pay,,,5.2495294463975974e-05
+doc-d438220ebb10,not_pay,"iban_of_other_vendor,missing_field",missing mandatory field(s): uid | IBAN belongs to a different vendor in master data,1.0
+doc-d4839f11d7ea,not_pay,missing_field,missing mandatory field(s): total,1.0
+doc-d5c0af6a6540,pay,,,0.0001182192985046034
+doc-d7ab90382ed3,pay,,,5.794746296790739e-05
+doc-d85af6080de4,not_pay,vat_arith_bad,subtotal + VAT != total (off by 2824.78),1.0
+doc-d96d343ea3a3,not_pay,"bl_name,unknown_vendor",blacklisted (name): duplicate_entity | issuer UID not in vendor master data (unknown vendor),1.0
+doc-d97bbc9a3c42,pay,,,7.62842464610003e-05
+doc-db6d2f73d2b0,not_pay,"iban_mismatch,iban_invalid",IBAN differs from vendor master (CH6531763740921597733) | IBAN checksum invalid,1.0
+doc-db8125dba33d,not_pay,missing_field,missing mandatory field(s): iban,1.0
+doc-dbf11c9a2639,not_pay,"decimal_shift,vat_arith_bad,vat_rate_bad",total/subtotal ratio 18.54 (decimal shift) | subtotal + VAT != total (off by 10500.00) | implied VAT rate 1754.331% is not a Swiss VAT rate (or mix),1.0
+doc-dc7c553ba46d,not_pay,"dup_exact,dup_norm",invoice 00041 already paid to this vendor,1.0
+doc-dcee9a60d616,pay,,,0.00012589893109786013
+doc-dd408853cb28,pay,,,0.00012534613051684573
+doc-ddcc6b724100,pay,,,0.000191981950289725
+doc-dea80f1ef516,pay,,,0.0001581874409263643
+doc-ded6df6ed9b3,not_pay,"dup_exact,dup_norm",invoice 2024-0004 already paid to this vendor,1.0
+doc-dee1ed480e3c,not_pay,"bl_uid,unknown_vendor",blacklisted (uid): litigation_hold | issuer UID not in vendor master data (unknown vendor),1.0
+doc-df1a01cd3ffd,not_pay,missing_field,missing mandatory field(s): total,1.0
+doc-dfc42b871eeb,pay,,,5.1238755986560136e-05
+doc-e04555a8cb1b,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-e0491ce09f6e,not_pay,missing_field,missing mandatory field(s): number,1.0
+doc-e07e291f0fba,pay,,,7.458397885784507e-05
+doc-e1033bf402bd,not_pay,"bl_name,unknown_vendor",blacklisted (name): sanctions_list_eu | issuer UID not in vendor master data (unknown vendor),1.0
+doc-e12247a0defc,not_pay,"dup_exact,dup_norm",invoice 0018/2024 already paid to this vendor,1.0
+doc-e2871854c068,pay,,,0.00010006218265819673
+doc-e2dcf2a19f72,not_pay,"iban_mismatch,iban_invalid",IBAN differs from vendor master (LU357477597615643726) | IBAN checksum invalid,1.0
+doc-e40ab4ecb462,not_pay,vat_arith_bad,subtotal + VAT != total (off by 1841.21),1.0
+doc-e45d1f098dd3,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-e45f67ebdaba,not_pay,"dup_exact,dup_norm",invoice 0009/2025 already paid to this vendor,1.0
+doc-e4b7f5e14e2b,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-e4ed6e4f489c,not_pay,"decimal_shift,vat_arith_bad,vat_rate_bad",total/subtotal ratio 10.81 (decimal shift) | subtotal + VAT != total (off by 619413.48) | implied VAT rate 980.940% is not a Swiss VAT rate (or mix),1.0
+doc-e5d4dcf7f3c9,not_pay,"unknown_vendor,uid_invalid",issuer UID not in vendor master data (unknown vendor) | UID checksum invalid,1.0
+doc-e7efd43bd13d,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-e9092046c96b,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-e96d0496acc1,pay,,,8.29967248137109e-05
+doc-ea09f87329a1,not_pay,vat_arith_bad,subtotal + VAT != total (off by 0.36),1.0
+doc-ea892590f1f8,pay,,,6.929122658524041e-05
+doc-eb141b00e301,pay,,,0.00010826997701466705
+doc-ec5caf27d80e,pay,,,7.171885954448953e-05
+doc-ee1c80308bb5,pay,,,0.01700998446904123
+doc-ee1fcee74e7e,pay,,,7.170479754374053e-05
+doc-ee3b563e97f6,pay,,,8.235699351644143e-05
+doc-ee62e57ead9d,pay,,,6.80742062589464e-05
+doc-ee98fd82c467,pay,,,4.71208635038541e-05
+doc-ee9e126cc252,pay,,,5.138446552640138e-05
+doc-ef32f7a2c15a,not_pay,"dup_exact,dup_norm",invoice 00018 already paid to this vendor,1.0
+doc-efc6d632b300,not_pay,missing_field,missing mandatory field(s): number,1.0
+doc-f03298232f9f,not_pay,"dup_exact,dup_norm",invoice 0017/2024 already paid to this vendor,1.0
+doc-f18015122a62,not_pay,missing_field,missing mandatory field(s): uid,1.0
+doc-f1d6a6eeff9c,not_pay,"iban_mismatch,missing_field",missing mandatory field(s): iban | IBAN differs from vendor master (CH1621386626082127434),1.0
+doc-f1f01319cb78,not_pay,"unknown_vendor,uid_invalid",issuer UID not in vendor master data (unknown vendor) | UID checksum invalid,1.0
+doc-f4aa71cc3795,pay,,,0.0001274604073842056
+doc-f4fdd71817d3,not_pay,missing_field,missing mandatory field(s): total,1.0
+doc-f5daf6f38ba2,not_pay,"vat_arith_bad,vat_rate_bad",subtotal + VAT != total (off by 2299.50) | implied VAT rate 40.377% is not a Swiss VAT rate (or mix),1.0
+doc-f641852631ab,not_pay,iban_invalid,IBAN checksum invalid,1.0
+doc-f6b76e202555,not_pay,iban_invalid,IBAN checksum invalid,1.0
+doc-f6ba3958e24d,not_pay,"bl_iban,unknown_vendor",blacklisted (iban): litigation_hold | issuer UID not in vendor master data (unknown vendor),1.0
+doc-f6d6c07ae533,pay,,,9.367609891341999e-05
+doc-f74cee5b1a37,pay,,,0.00014761031828432655
+doc-f7ec87b15553,pay,,,0.0003633173764683306
+doc-f83eb40f42b0,pay,,,0.00010529952366293098
+doc-f91a5f8c29b6,pay,,,4.560894133949963e-05
+doc-f92b3cc17660,not_pay,"dup_exact,dup_norm",invoice 2026-0041 already paid to this vendor,1.0
+doc-f959d9bc4dcd,not_pay,"unknown_vendor,uid_invalid",issuer UID not in vendor master data (unknown vendor) | UID checksum invalid,1.0
+doc-fa2a88ff092d,not_pay,iban_mismatch,IBAN differs from vendor master (CH8316952459290649757),1.0
+doc-fa7cd3de6081,pay,,,0.00011056005799522002
+doc-fd19fbcd092d,not_pay,"bl_name,unknown_vendor",blacklisted (name): fraud_investigation | issuer UID not in vendor master data (unknown vendor),1.0
+doc-fd9739a7f3b0,not_pay,unknown_vendor,issuer UID not in vendor master data (unknown vendor),1.0
+doc-fddfbea46014,not_pay,"dup_exact,dup_norm",invoice 2025-0001 already paid to this vendor,1.0
+doc-fdf0390bae2b,pay,,,6.638833777590965e-05
+doc-fdfd8b5ae48a,pay,,,8.851989211204152e-05
+doc-feede40a8de4,pay,,,8.752232921930651e-05
