@@ -1,199 +1,120 @@
-import sqlite3
-import pandas as pd
-from pathlib import Path
+"""Eleven-rule benchmark: frozen ten-rule baseline plus printed-VAT evidence.
 
-def normalize_text(value):
+``disposition`` remains a binary benchmark classification, not payment authority.
+Missing/conflicting/invalid VAT evidence sets ``requires_review`` and prevents
+``auto_pay_eligible`` even when the binary classification is pay.
+"""
 
-    if pd.isna(value):
-        return None
+from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
-    return " ".join(
-        str(value).upper().split()
-    ) or None
-
-
-def normalize_iban(value):
-
-    if pd.isna(value):
-        return None
-
-    return "".join(
-        str(value).upper().split()
-    ) or None
+from baseline_decision_engine import (
+    DecisionEngine as BaselineDecisionEngine,
+    is_valid_iban,
+    normalize_iban,
+    normalize_text,
+    normalize_uid,
+)
 
 
-def normalize_uid(value):
+CENT = Decimal("0.01")
 
-    if pd.isna(value):
-        return None
 
-    return "".join(
-        str(value).upper().split()
-    ) or None
+@dataclass(frozen=True)
+class VatEvidence:
+    """Financial evidence only; no document ID, label, hard flag or prediction.
 
-def is_valid_iban(value):
+    Provide either alternative readings of the *overall printed VAT total*, or
+    a saved absolute reconciliation residual from the upstream extraction.
+    Candidates are alternatives, NOT VAT line items to add together.
+    A saved residual cannot establish which printed values produced it.
+    """
 
-    iban = normalize_iban(value)
+    printed_vat_candidates: tuple | None = None
+    saved_residual: object | None = None
 
-    if iban is None:
-        return False
+    def __post_init__(self):
+        if self.printed_vat_candidates is not None and self.saved_residual is not None:
+            raise ValueError("Supply printed VAT candidates OR a saved residual, not both")
+        if self.printed_vat_candidates is not None:
+            object.__setattr__(self, "printed_vat_candidates", tuple(self.printed_vat_candidates))
 
-    if len(iban) < 5:
-        return False
 
-    if not iban.isascii() or not iban.isalnum():
-        return False
+def _decimal(value):
+    if value is None or isinstance(value, bool):
+        raise ValueError("A finite monetary value is required")
+    try:
+        result = Decimal(str(value))
+    except (InvalidOperation, ValueError) as exc:
+        raise ValueError("A finite monetary value is required") from exc
+    if not result.is_finite():
+        raise ValueError("A finite monetary value is required")
+    return result
 
-    if not iban[:2].isalpha():
-        return False
 
-    if not iban[2:4].isdigit():
-        return False
+def reconcile_vat(extraction, evidence=None, tolerance=CENT):
+    """Inspect VAT independently of labels; unknown evidence is never a pass.
 
-    rearranged = iban[4:] + iban[:4]
-
-    numeric = ""
-
-    for char in rearranged:
-
-        if char.isalpha():
-            numeric += str(ord(char) - 55)
+    Round the absolute residual to cents (ROUND_HALF_UP), then compare with a
+    configurable nonnegative tolerance, default 0.01. Do not infer VAT from a
+    rate, replace a printed value, or choose a candidate because it balances.
+    """
+    tolerance = _decimal(tolerance)
+    if tolerance < 0:
+        raise ValueError("VAT tolerance must be nonnegative")
+    if evidence is not None and not isinstance(evidence, VatEvidence):
+        raise TypeError("VAT input must be VatEvidence, not an unrestricted record")
+    result = {
+        "status": "missing", "source": None, "residual": None,
+        "tolerance": str(tolerance), "requires_review": True,
+    }
+    if evidence is None:
+        return result
+    try:
+        if evidence.saved_residual is not None:
+            result["source"] = "saved_residual"
+            residual = _decimal(evidence.saved_residual)
+            if residual < 0:
+                raise ValueError("Saved absolute residual cannot be negative")
+        elif evidence.printed_vat_candidates:
+            result["source"] = "printed_candidates"
+            candidates = [_decimal(value).quantize(CENT, rounding=ROUND_HALF_UP)
+                          for value in evidence.printed_vat_candidates]
+            # Contradictory readings remain contradictory even if one balances.
+            if len(set(candidates)) != 1:
+                result["status"] = "conflicting"
+                return result
+            if extraction.get("subtotal") is None or extraction.get("total") is None:
+                return result
+            residual = abs(_decimal(extraction["total"])
+                           - _decimal(extraction["subtotal"]) - candidates[0])
         else:
-            numeric += char
+            return result
+        residual = residual.quantize(CENT, rounding=ROUND_HALF_UP)
+    except (ValueError, InvalidOperation):
+        result["status"] = "invalid"
+        return result
+    result.update(
+        status="inconsistent" if residual > tolerance else "consistent",
+        residual=str(residual), requires_review=False,
+    )
+    return result
 
-    return int(numeric) % 97 == 1
 
-class DecisionEngine:
+class DecisionEngine(BaselineDecisionEngine):
+    """Add rule 11 without changing the baseline's ten rules or database logic."""
 
-    def __init__(self, db_path=None):
-
-        if db_path is None:
-            db_path = Path(__file__).parent / "elsinore.sqlite"
-
-        with sqlite3.connect(db_path) as conn:
-
-            self.vendors = pd.read_sql_query(
-                "SELECT * FROM vendors", conn
-            )
-
-            self.blacklist = pd.read_sql_query(
-                "SELECT * FROM blacklist", conn
-            )
-
-            self.paid_invoices = pd.read_sql_query(
-                "SELECT * FROM paid_invoices", conn
-            )
-            self.vendor_lookup = {
-            normalize_uid(row["uid"]): row
-            for _, row in self.vendors.iterrows()
-        }
-
-        self.blacklist_uids = {
-            normalize_uid(value)
-            for value in self.blacklist["uid"]
-        } - {None}
-
-        self.blacklist_ibans = {
-            normalize_iban(value)
-            for value in self.blacklist["iban"]
-        } - {None}
-
-        self.blacklist_names = {
-            normalize_text(value)
-            for value in self.blacklist["name"]
-        } - {None}
-
-        self.paid_keys = {
-            (row["vendor_key"], normalize_text(row["invoice_number"]))
-            for _, row in self.paid_invoices.iterrows()
-        }
-    def classify_invoice(self, extraction):
-
-        reasons = []
-
-        issuer = extraction.get("issuer") or {}
-        payment = extraction.get("payment") or {}
-
-        number = normalize_text(extraction.get("number"))
-        uid = normalize_uid(issuer.get("uid"))
-        name = normalize_text(issuer.get("name"))
-        iban = normalize_iban(payment.get("iban"))
-
-        total = pd.to_numeric(
-            extraction.get("total"), errors="coerce"
-        )
-
-        subtotal = pd.to_numeric(
-            extraction.get("subtotal"), errors="coerce"
-        )
-
-        # Rule 1: Missing invoice number
-        if number is None:
-            reasons.append("missing_number")
-
-        # Rule 2: Missing total
-        if pd.isna(total):
-            reasons.append("missing_total")
-
-        # Rule 3: Missing UID
-        if uid is None:
-            reasons.append("missing_uid")
-
-        # Rule 4: Missing IBAN
-        if iban is None:
-            reasons.append("missing_iban")
-
-        # Rule 5: Unknown vendor
-        vendor = self.vendor_lookup.get(uid)
-
-        if vendor is None:
-            reasons.append("unknown_vendor")
-
-        # Rule 6: Blacklisted vendor
-        if (
-            uid in self.blacklist_uids
-            or iban in self.blacklist_ibans
-            or name in self.blacklist_names
-        ):
-            reasons.append("blacklisted_vendor")
-
-        # Rule 7: Already paid
-        if vendor is not None:
-
-            vendor_key = vendor["vendor_key"]
-
-            if (vendor_key, number) in self.paid_keys:
-                reasons.append("already_paid")
-
-        # Rule 8: IBAN mismatch
-        if vendor is not None:
-
-            registered_iban = normalize_iban(vendor["iban"])
-
-            if (
-                registered_iban is not None
-                and iban is not None
-                and registered_iban != iban
-            ):
-                reasons.append("iban_mismatch")
-
-        # Rule 9: Invalid IBAN checksum
-        if iban is not None and not is_valid_iban(iban):
-            reasons.append("invalid_iban")
-
-        # Rule 10: Amount anomaly
-        if (
-            pd.notna(total)
-            and pd.notna(subtotal)
-            and subtotal > 0
-        ):
-
-            tax_rate = ((total - subtotal) / subtotal) * 100
-
-            if tax_rate > 10:
-                reasons.append("amount_anomaly")
-
+    def classify_invoice(self, extraction, *, vat_evidence=None):
+        result = super().classify_invoice(extraction)
+        vat = reconcile_vat(extraction, vat_evidence)
+        reasons = list(result["reasons"])
+        if vat["status"] == "inconsistent":
+            reasons.append("vat_reconciliation")
+        disposition = "not_pay" if reasons else "pay"
         return {
-            "disposition": "not_pay" if reasons else "pay",
-            "reasons": reasons
+            "disposition": disposition,
+            "reasons": reasons,
+            "vat_reconciliation": vat,
+            "requires_review": vat["requires_review"],
+            "auto_pay_eligible": disposition == "pay" and not vat["requires_review"],
         }

@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" role="img" aria-labelledby="title description" font-family="Segoe UI, Arial, sans-serif">
+  <title id="title">Original vs extended engine</title>
+  <desc id="description">Same 400 training invoices and frozen baseline rules; one added VAT feature</desc>
+  <rect x="0" y="0" width="1200" height="790" rx="0" fill="#FFFFFF" />
+  <rect x="0" y="0" width="12" height="790" rx="0" fill="#008577" />
+  <text x="60" y="45" fill="#008577" font-size="15" font-weight="700" text-anchor="start">PRISMAI / INDEPENDENT ANALYSIS</text>
+  <text x="60" y="96" fill="#102B46" font-size="34" font-weight="700" text-anchor="start">Original vs extended engine</text>
+  <text x="60" y="132" fill="#53677A" font-size="18" font-weight="400" text-anchor="start">Same 400 training invoices and frozen baseline rules; one added VAT feature</text>
+  <line x1="60" x2="1140" y1="720" y2="720" stroke="#DCE5ED" />
+  <text x="60" y="751" fill="#53677A" font-size="16" font-weight="400" text-anchor="start">400 training invoices · Ground-truth fields + saved VAT residuals where stated</text>
+  <text x="60" y="774" fill="#53677A" font-size="15" font-weight="400" text-anchor="start">Independent benchmark; not fresh end-to-end extraction or the public Kaggle score.</text>
+  <rect x="60" y="182" width="520" height="379" rx="10" fill="#EEF3F8" />
+  <text x="88" y="226" fill="#537A9C" font-size="19" font-weight="700" text-anchor="start">TEN-RULE BASELINE</text>
+  <text x="88" y="294" fill="#537A9C" font-size="55" font-weight="700" text-anchor="start">387 / 400</text>
+  <text x="88" y="353" fill="#53677A" font-size="22" font-weight="400" text-anchor="start">Balanced accuracy</text>
+  <text x="550" y="353" fill="#537A9C" font-size="25" font-weight="700" text-anchor="end">97.20%</text>
+  <text x="88" y="404" fill="#53677A" font-size="22" font-weight="400" text-anchor="start">Overall accuracy</text>
+  <text x="550" y="404" fill="#537A9C" font-size="25" font-weight="700" text-anchor="end">96.75%</text>
+  <text x="88" y="455" fill="#53677A" font-size="22" font-weight="400" text-anchor="start">False approvals</text>
+  <text x="550" y="455" fill="#537A9C" font-size="25" font-weight="700" text-anchor="end">13</text>
+  <text x="88" y="506" fill="#53677A" font-size="22" font-weight="400" text-anchor="start">False rejections</text>
+  <text x="550" y="506" fill="#537A9C" font-size="25" font-weight="700" text-anchor="end">0</text>
+  <rect x="620" y="182" width="520" height="379" rx="10" fill="#EAF6F3" />
+  <text x="648" y="226" fill="#008577" font-size="19" font-weight="700" text-anchor="start">ELEVEN-RULE EXTENSION</text>
+  <text x="648" y="294" fill="#008577" font-size="55" font-weight="700" text-anchor="start">400 / 400</text>
+  <text x="648" y="353" fill="#53677A" font-size="22" font-weight="400" text-anchor="start">Balanced accuracy</text>
+  <text x="1110" y="353" fill="#008577" font-size="25" font-weight="700" text-anchor="end">100.00%</text>
+  <text x="648" y="404" fill="#53677A" font-size="22" font-weight="400" text-anchor="start">Overall accuracy</text>
+  <text x="1110" y="404" fill="#008577" font-size="25" font-weight="700" text-anchor="end">100.00%</text>
+  <text x="648" y="455" fill="#53677A" font-size="22" font-weight="400" text-anchor="start">False approvals</text>
+  <text x="1110" y="455" fill="#008577" font-size="25" font-weight="700" text-anchor="end">0</text>
+  <text x="648" y="506" fill="#53677A" font-size="22" font-weight="400" text-anchor="start">False rejections</text>
+  <text x="1110" y="506" fill="#008577" font-size="25" font-weight="700" text-anchor="end">0</text>
+  <text x="60" y="602" fill="#53677A" font-size="21" font-weight="400" text-anchor="start">Baseline: ground-truth fields only. Extension: the same fields + saved VAT residuals.</text>
+  <text x="60" y="650" fill="#A35C08" font-size="21" font-weight="400" text-anchor="start">Binary accuracy is not automatic clearance: 167 pay-eligible, 1 pay case held for VAT review.</text>
+</svg>

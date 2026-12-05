@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title description" font-family="Segoe UI, Arial, sans-serif">
+  <title id="title">Complete benchmark evolution</title>
+  <desc id="description">Balanced accuracy · Four baseline stages, then one additional financial input</desc>
+  <rect x="0" y="0" width="1200" height="720" rx="0" fill="#FFFFFF" />
+  <rect x="0" y="0" width="12" height="720" rx="0" fill="#008577" />
+  <text x="60" y="45" fill="#008577" font-size="15" font-weight="700" text-anchor="start">PRISMAI / INDEPENDENT ANALYSIS</text>
+  <text x="60" y="96" fill="#102B46" font-size="34" font-weight="700" text-anchor="start">Complete benchmark evolution</text>
+  <text x="60" y="132" fill="#53677A" font-size="18" font-weight="400" text-anchor="start">Balanced accuracy · Four baseline stages, then one additional financial input</text>
+  <line x1="60" x2="1140" y1="650" y2="650" stroke="#DCE5ED" />
+  <text x="60" y="681" fill="#53677A" font-size="16" font-weight="400" text-anchor="start">400 training invoices · Ground-truth fields + saved VAT residuals where stated</text>
+  <text x="60" y="704" fill="#53677A" font-size="15" font-weight="400" text-anchor="start">Independent benchmark; not fresh end-to-end extraction or the public Kaggle score.</text>
+  <text x="60" y="225" fill="#102B46" font-size="19" font-weight="400" text-anchor="start">Required fields + vendor lookup</text>
+  <rect x="420" y="200" width="620" height="38" rx="10" fill="#F0F4F8" />
+  <rect x="420" y="200" width="521.1206896551724" height="38" rx="10" fill="#537A9C" />
+  <text x="1138" y="228" fill="#102B46" font-size="24" font-weight="700" text-anchor="end">84.05%</text>
+  <text x="60" y="296" fill="#102B46" font-size="19" font-weight="400" text-anchor="start">+ Blacklist and paid duplicates</text>
+  <rect x="420" y="271" width="620" height="38" rx="10" fill="#F0F4F8" />
+  <rect x="420" y="271" width="562.5431034482758" height="38" rx="10" fill="#537A9C" />
+  <text x="1138" y="299" fill="#102B46" font-size="24" font-weight="700" text-anchor="end">90.73%</text>
+  <text x="60" y="367" fill="#102B46" font-size="19" font-weight="400" text-anchor="start">+ Registered IBAN mismatch</text>
+  <rect x="420" y="342" width="620" height="38" rx="10" fill="#F0F4F8" />
+  <rect x="420" y="342" width="575.9051724137931" height="38" rx="10" fill="#537A9C" />
+  <text x="1138" y="370" fill="#102B46" font-size="24" font-weight="700" text-anchor="end">92.89%</text>
+  <text x="60" y="438" fill="#102B46" font-size="19" font-weight="400" text-anchor="start">+ Checksum and amount anomaly</text>
+  <rect x="420" y="413" width="620" height="38" rx="10" fill="#F0F4F8" />
+  <rect x="420" y="413" width="602.6293103448276" height="38" rx="10" fill="#537A9C" />
+  <text x="1138" y="441" fill="#102B46" font-size="24" font-weight="700" text-anchor="end">97.20%</text>
+  <text x="60" y="509" fill="#102B46" font-size="19" font-weight="600" text-anchor="start">+ Saved printed-VAT residual</text>
+  <rect x="420" y="484" width="620" height="38" rx="10" fill="#F0F4F8" />
+  <rect x="420" y="484" width="620.0" height="38" rx="10" fill="#008577" />
+  <text x="1138" y="512" fill="#008577" font-size="24" font-weight="700" text-anchor="end">100.00%</text>
+  <text x="420.0" y="571" fill="#53677A" font-size="15" font-weight="400" text-anchor="middle">0</text>
+  <text x="575.0" y="571" fill="#53677A" font-size="15" font-weight="400" text-anchor="middle">25</text>
+  <text x="730.0" y="571" fill="#53677A" font-size="15" font-weight="400" text-anchor="middle">50</text>
+  <text x="885.0" y="571" fill="#53677A" font-size="15" font-weight="400" text-anchor="middle">75</text>
+  <text x="1040.0" y="571" fill="#53677A" font-size="15" font-weight="400" text-anchor="middle">100</text>
+  <text x="60" y="615" fill="#A35C08" font-size="18" font-weight="400" text-anchor="start">The final step changes the evidence: saved VAT residuals supplement ground-truth fields.</text>
+</svg>

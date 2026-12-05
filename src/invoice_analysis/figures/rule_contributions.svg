@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="850" viewBox="0 0 1200 850" role="img" aria-labelledby="title description" font-family="Segoe UI, Arial, sans-serif">
+  <title id="title">Contributions of all eleven rules</title>
+  <desc id="description">Rules 1-10: ground-truth fields | Rule 11: saved VAT residuals</desc>
+  <rect x="0" y="0" width="1200" height="850" rx="0" fill="#FFFFFF" />
+  <rect x="0" y="0" width="12" height="850" rx="0" fill="#008577" />
+  <text x="60" y="45" fill="#008577" font-size="15" font-weight="700" text-anchor="start">PRISMAI / INDEPENDENT ANALYSIS</text>
+  <text x="60" y="96" fill="#102B46" font-size="34" font-weight="700" text-anchor="start">Contributions of all eleven rules</text>
+  <text x="60" y="132" fill="#53677A" font-size="18" font-weight="400" text-anchor="start">Rules 1-10: ground-truth fields | Rule 11: saved VAT residuals</text>
+  <line x1="60" x2="1140" y1="780" y2="780" stroke="#DCE5ED" />
+  <text x="60" y="811" fill="#53677A" font-size="16" font-weight="400" text-anchor="start">400 training invoices · Ground-truth fields + saved VAT residuals where stated</text>
+  <text x="60" y="834" fill="#53677A" font-size="15" font-weight="400" text-anchor="start">Independent benchmark; not fresh end-to-end extraction or the public Kaggle score.</text>
+  <text x="365" y="180" fill="#53677A" font-size="15" font-weight="700" text-anchor="start">ADDITIONAL DETECTIONS</text>
+  <text x="997" y="180" fill="#53677A" font-size="15" font-weight="700" text-anchor="end">FIRES</text>
+  <text x="1138" y="180" fill="#53677A" font-size="15" font-weight="700" text-anchor="end">UNIQUE</text>
+  <text x="60" y="226" fill="#102B46" font-size="21" font-weight="400" text-anchor="start">R01  Missing number</text>
+  <rect x="365" y="204" width="490" height="29" rx="10" fill="#F0F4F8" />
+  <rect x="365" y="204" width="39.2" height="29" rx="10" fill="#537A9C" />
+  <text x="887" y="226" fill="#102B46" font-size="21" font-weight="700" text-anchor="end">8</text>
+  <text x="997" y="226" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">8</text>
+  <text x="1138" y="226" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">7</text>
+  <text x="60" y="272" fill="#102B46" font-size="21" font-weight="400" text-anchor="start">R02  Missing total</text>
+  <rect x="365" y="250" width="490" height="29" rx="10" fill="#F0F4F8" />
+  <rect x="365" y="250" width="68.6" height="29" rx="10" fill="#537A9C" />
+  <text x="887" y="272" fill="#102B46" font-size="21" font-weight="700" text-anchor="end">14</text>
+  <text x="997" y="272" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">14</text>
+  <text x="1138" y="272" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">14</text>
+  <text x="60" y="318" fill="#102B46" font-size="21" font-weight="400" text-anchor="start">R03  Missing UID</text>
+  <rect x="365" y="296" width="490" height="29" rx="10" fill="#F0F4F8" />
+  <rect x="365" y="296" width="142.1" height="29" rx="10" fill="#537A9C" />
+  <text x="887" y="318" fill="#102B46" font-size="21" font-weight="700" text-anchor="end">29</text>
+  <text x="997" y="318" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">29</text>
+  <text x="1138" y="318" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">0</text>
+  <text x="60" y="364" fill="#102B46" font-size="21" font-weight="400" text-anchor="start">R04  Missing IBAN</text>
+  <rect x="365" y="342" width="490" height="29" rx="10" fill="#F0F4F8" />
+  <rect x="365" y="342" width="98.0" height="29" rx="10" fill="#537A9C" />
+  <text x="887" y="364" fill="#102B46" font-size="21" font-weight="700" text-anchor="end">20</text>
+  <text x="997" y="364" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">20</text>
+  <text x="1138" y="364" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">20</text>
+  <text x="60" y="410" fill="#102B46" font-size="21" font-weight="400" text-anchor="start">R05  Unknown vendor</text>
+  <rect x="365" y="388" width="490" height="29" rx="10" fill="#F0F4F8" />
+  <rect x="365" y="388" width="426.3" height="29" rx="10" fill="#537A9C" />
+  <text x="887" y="410" fill="#102B46" font-size="21" font-weight="700" text-anchor="end">87</text>
+  <text x="997" y="410" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">116</text>
+  <text x="1138" y="410" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">50</text>
+  <text x="60" y="456" fill="#102B46" font-size="21" font-weight="400" text-anchor="start">R06  Blacklist</text>
+  <rect x="365" y="434" width="490" height="29" rx="10" fill="#F0F4F8" />
+  <text x="887" y="456" fill="#102B46" font-size="21" font-weight="700" text-anchor="end">0</text>
+  <text x="997" y="456" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">37</text>
+  <text x="1138" y="456" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">0</text>
+  <text x="60" y="502" fill="#102B46" font-size="21" font-weight="400" text-anchor="start">R07  Already paid</text>
+  <rect x="365" y="480" width="490" height="29" rx="10" fill="#F0F4F8" />
+  <rect x="365" y="480" width="151.9" height="29" rx="10" fill="#537A9C" />
+  <text x="887" y="502" fill="#102B46" font-size="21" font-weight="700" text-anchor="end">31</text>
+  <text x="997" y="502" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">31</text>
+  <text x="1138" y="502" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">31</text>
+  <text x="60" y="548" fill="#102B46" font-size="21" font-weight="400" text-anchor="start">R08  IBAN mismatch</text>
+  <rect x="365" y="526" width="490" height="29" rx="10" fill="#F0F4F8" />
+  <rect x="365" y="526" width="49.0" height="29" rx="10" fill="#537A9C" />
+  <text x="887" y="548" fill="#102B46" font-size="21" font-weight="700" text-anchor="end">10</text>
+  <text x="997" y="548" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">10</text>
+  <text x="1138" y="548" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">8</text>
+  <text x="60" y="594" fill="#102B46" font-size="21" font-weight="400" text-anchor="start">R09  IBAN checksum</text>
+  <rect x="365" y="572" width="490" height="29" rx="10" fill="#F0F4F8" />
+  <rect x="365" y="572" width="39.2" height="29" rx="10" fill="#537A9C" />
+  <text x="887" y="594" fill="#102B46" font-size="21" font-weight="700" text-anchor="end">8</text>
+  <text x="997" y="594" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">10</text>
+  <text x="1138" y="594" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">8</text>
+  <text x="60" y="640" fill="#102B46" font-size="21" font-weight="400" text-anchor="start">R10  Amount anomaly</text>
+  <rect x="365" y="618" width="490" height="29" rx="10" fill="#F0F4F8" />
+  <rect x="365" y="618" width="58.8" height="29" rx="10" fill="#537A9C" />
+  <text x="887" y="640" fill="#102B46" font-size="21" font-weight="700" text-anchor="end">12</text>
+  <text x="997" y="640" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">12</text>
+  <text x="1138" y="640" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">0</text>
+  <rect x="48" y="657" width="1100" height="44" rx="10" fill="#EAF6F3" />
+  <text x="60" y="686" fill="#102B46" font-size="21" font-weight="600" text-anchor="start">R11  VAT reconciliation</text>
+  <rect x="365" y="664" width="490" height="29" rx="10" fill="#F0F4F8" />
+  <rect x="365" y="664" width="63.7" height="29" rx="10" fill="#008577" />
+  <text x="887" y="686" fill="#102B46" font-size="21" font-weight="700" text-anchor="end">13</text>
+  <text x="997" y="686" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">26</text>
+  <text x="1138" y="686" fill="#102B46" font-size="21" font-weight="600" text-anchor="end">13</text>
+  <text x="60" y="746" fill="#53677A" font-size="18" font-weight="400" text-anchor="start">Sequential contributions sum to 232 detections. All eleven rules fire on 0 valid pay invoices.</text>
+</svg>

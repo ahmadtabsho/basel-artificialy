@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title description" font-family="Segoe UI, Arial, sans-serif">
+  <title id="title">Final confusion matrix</title>
+  <desc id="description">Extended: ground-truth fields + saved VAT residuals | True rows / predicted columns</desc>
+  <rect x="0" y="0" width="1200" height="760" rx="0" fill="#FFFFFF" />
+  <rect x="0" y="0" width="12" height="760" rx="0" fill="#008577" />
+  <text x="60" y="45" fill="#008577" font-size="15" font-weight="700" text-anchor="start">PRISMAI / INDEPENDENT ANALYSIS</text>
+  <text x="60" y="96" fill="#102B46" font-size="34" font-weight="700" text-anchor="start">Final confusion matrix</text>
+  <text x="60" y="132" fill="#53677A" font-size="18" font-weight="400" text-anchor="start">Extended: ground-truth fields + saved VAT residuals | True rows / predicted columns</text>
+  <line x1="60" x2="1140" y1="690" y2="690" stroke="#DCE5ED" />
+  <text x="60" y="721" fill="#53677A" font-size="16" font-weight="400" text-anchor="start">400 training invoices · Ground-truth fields + saved VAT residuals where stated</text>
+  <text x="60" y="744" fill="#53677A" font-size="15" font-weight="400" text-anchor="start">Independent benchmark; not fresh end-to-end extraction or the public Kaggle score.</text>
+  <text x="550" y="190" fill="#53677A" font-size="18" font-weight="700" text-anchor="middle">PREDICTED PAY</text>
+  <text x="900" y="190" fill="#53677A" font-size="18" font-weight="700" text-anchor="middle">PREDICTED NOT PAY</text>
+  <text x="315" y="289" fill="#102B46" font-size="20" font-weight="700" text-anchor="end">TRUE PAY</text>
+  <rect x="390" y="215" width="320" height="140" rx="10" fill="#008577" />
+  <text x="550" y="309" fill="#FFFFFF" font-size="70" font-weight="700" text-anchor="middle">168</text>
+  <rect x="740" y="215" width="320" height="140" rx="10" fill="#EEF3F8" />
+  <text x="900" y="309" fill="#53677A" font-size="70" font-weight="700" text-anchor="middle">0</text>
+  <text x="315" y="449" fill="#102B46" font-size="20" font-weight="700" text-anchor="end">TRUE NOT PAY</text>
+  <rect x="390" y="375" width="320" height="140" rx="10" fill="#EEF3F8" />
+  <text x="550" y="469" fill="#53677A" font-size="70" font-weight="700" text-anchor="middle">0</text>
+  <rect x="740" y="375" width="320" height="140" rx="10" fill="#008577" />
+  <text x="900" y="469" fill="#FFFFFF" font-size="70" font-weight="700" text-anchor="middle">232</text>
+  <text x="60" y="587" fill="#008577" font-size="25" font-weight="700" text-anchor="start">400/400 correct  ·  Balanced accuracy 100%  ·  Both class recalls 100%</text>
+  <text x="60" y="635" fill="#A35C08" font-size="21" font-weight="400" text-anchor="start">VAT evidence missing for 16 rows; 1 pay classification requires review.</text>
+</svg>

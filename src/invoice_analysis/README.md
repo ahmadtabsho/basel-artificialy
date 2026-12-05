@@ -1,211 +1,211 @@
-# Independent invoice analysis benchmark and validation tool
+# PrismAI: independent invoice analysis and validation
 
-Contributor: `roya-salehi-data`.
+**Contributor:** Roya Salehi (`roya-salehi-data`) · **Review date:** 2026-12-05
 
-This implementation is an **independent analytical benchmark and validation
-tool that complements the team's existing v4 pipeline**. It provides a separate
-way to check business-rule decisions against labeled extractions, inspect
-rejection reasons, and investigate remaining classification errors. The team's
-v4 pipeline remains the existing pipeline; this contribution is confined to
-`src/invoice_analysis/` and does not change its processing or integration.
+This independent analytical benchmark complements the team's end-to-end invoice
+pipelines. It established which business rules detect invalid invoices, measured
+their contributions, and isolated a blind spot: a plausible subtotal-to-total
+ratio can conceal a contradictory **printed VAT amount**.
 
-The `Baseline V4` label printed by `data_analysis.py` refers to the fourth
-iteration of this independent analysis. It does not identify the team's v4
-pipeline, and the results below are not a measured comparison with that pipeline.
+The preserved ten-rule baseline classifies **387/400** training invoices correctly,
+with **97.20% balanced accuracy**, 13 false approvals and zero false rejections.
+The extended eleven-rule `DecisionEngine` now reproduces **400/400**, **100%
+balanced accuracy**, **zero false approvals**, and **zero false rejections** using
+the same ground-truth training fields plus the team's saved numerical VAT residuals.
+No labels, document IDs, hard flags or final predictions enter the decision function.
 
-The three Python files are unchanged copies of the current local implementation:
+This is a mixed-evidence training benchmark, not a new OCR run or unseen test
+evaluation. VAT residuals are missing for 16 rows: 15 already rejected and one
+correctly classified `pay` invoice. That pay case requires review and is **not
+automatically payment-eligible**. Binary accuracy is not proof of complete VAT
+coverage. Our separate 70B experiment confirms two discrepancies and one consistent
+control from three original training PDFs.
 
-- `data_analysis.py`: exploratory analysis and successive rule-based baselines.
-- `decision_engine.py`: reusable `DecisionEngine` with rejection reasons.
-- `test_decision_engine.py`: normalization/IBAN examples and training evaluation.
-
-## Current results
-
-| Metric | Result |
-| --- | ---: |
-| Balanced Accuracy | 97.20% |
-| Overall Accuracy | 96.75% |
-| Pay Recall | 100% |
-| Not Pay Recall | 94.40% |
-| Correct classifications | 387/400 |
-| False rejections | 0 |
-| Remaining errors | 13 |
-
-**These results use ground-truth training extractions from the 400 labeled
-training invoices, not OCR-generated extractions or the unseen test dataset.**
-In particular, the **97.20% balanced accuracy was achieved using ground-truth
-training extractions**, not unseen test data.
-They measure training-set classification performance, not extraction quality,
-held-out generalization, or the combined competition score. Balanced accuracy
-is the mean of the two class recalls; overall accuracy is 387 / 400. The 13
-remaining errors are `not_pay` invoices classified as `pay`.
-
-## The 10 implemented business rules
-
-Any triggered rule produces `not_pay`; otherwise the engine returns `pay`.
-Multiple reasons can be returned for one invoice.
-
-| # | Reason | Rejection condition |
+| Evidence | Result | What it measures |
 | --- | --- | --- |
-| 1 | `missing_number` | Invoice number is missing or blank after normalization. |
-| 2 | `missing_total` | Total is missing or cannot be converted to a number. |
-| 3 | `missing_uid` | Issuer UID is missing or blank after normalization. |
-| 4 | `missing_iban` | Payment IBAN is missing or blank after normalization. |
-| 5 | `unknown_vendor` | Normalized UID has no match in the vendor lookup. |
-| 6 | `blacklisted_vendor` | Normalized UID, IBAN, or issuer name matches the blacklist. |
-| 7 | `already_paid` | Vendor key and normalized invoice number match payment history. |
-| 8 | `iban_mismatch` | Both invoice and registered vendor IBAN exist and differ after normalization. |
-| 9 | `invalid_iban` | A present IBAN fails the implemented format/checksum validation. |
-| 10 | `amount_anomaly` | Total and subtotal are numeric, subtotal is positive, and `(total - subtotal) / subtotal * 100 > 10`. |
+| Preserved ten-rule baseline, reproduced locally | 387/400; BA 97.20%; accuracy 96.75% | Decisions on ground-truth training fields |
+| Extended independent engine, reproduced locally | **400/400; BA 100%; accuracy 100%** | Ground-truth fields + saved `vat_sum_err`; one pay case held for VAT review |
+| Independent PDF → OCR → Apertus 70B experiment | 3/3 VAT decisions; 12/12 checked fields | Three selected training PDFs only |
+| `new_architecture` saved training feature/OOF artifacts, cross-checked locally | 400/400 decisions; all 13 benchmark misses rejected | Recorded pipeline results, not a fresh OCR/model run |
+| Team public Kaggle result | **1.00000**, reported by team and repository | Public test scoring: extraction score × balanced accuracy |
 
-Date, currency, payment-reference, address, and other exploratory checks in
-`data_analysis.py` are not additional rules in `DecisionEngine`.
+The public result belongs to the team. It is not the independent engine's score
+or evidence of private-test or production performance. Two team branches report
+perfect submissions; revisions, artifacts, and missing receipt/cache evidence
+are distinguished in the report.
 
-## Rejected hypotheses and exploratory checks
+- [Final analysis report](FINAL_REPORT.md): dataset, rule attribution, all 13
+  errors, VAT case study, final implementation comparison, and limitations.
+- [Jury-ready summary](JURY_SUMMARY.md): six concise answers and individual contribution.
+- [Reproduction script](reproduce_analysis.py): local aggregate calculations and
+  optional read-only comparison with committed team artifacts.
 
-The following checks were investigated in `data_analysis.py` and were not
-adopted as additional engine rules. Counts below were measured on the same
-400 ground-truth training extractions. "Remaining errors" refers to the 13
-`not_pay` invoices still classified as `pay` by the final benchmark.
+## Files and scope
 
-| Hypothesis | Training observation and decision |
+| File | Purpose |
 | --- | --- |
-| Reject vendor name/address mismatches | Exact name, street, and city comparisons flagged 31, 6, and 18 valid `pay` invoices respectively (counts can overlap). No checked name/address mismatch caught a remaining error. Not adopted. |
-| Reject invalid date ordering, nonpositive total/subtotal, total below subtotal, or unsupported currency | None of these checks caught a remaining error. No demonstrated incremental benefit on this sample. |
-| Reject invalid RF/Swiss QR payment references | Reference validation caught none of the remaining errors. Retained for exploration only. |
-| Detect duplicates using vendor, issue date, rounded total, and currency | This alternative signature caught none of the remaining errors. The implemented duplicate rule continues to use vendor key and invoice number. |
-| Reject currencies absent from a vendor's payment history | Caught none of the remaining errors. Not adopted. |
-| Assume a universal 8.1% tax rate | Expected-total differences were explored, but no rejection rule or decision threshold was adopted from this hypothesis. |
-| Reject invoices above an absolute amount threshold | Thresholds from 10,000 to 200,000 introduced false rejections. At 10,000, 96 valid invoices would be rejected to catch 5 remaining errors; at 200,000, 5 valid invoices would be rejected and no remaining errors caught. Not adopted. |
+| `data_analysis.py` | Original exploration and successive rule baselines |
+| `baseline_decision_engine.py` | Byte-identical preserved original ten-rule engine |
+| `decision_engine.py` | Baseline subclass plus rule 11 and explicit VAT review status |
+| `test_decision_engine.py` | Original executable training evaluation and normalization examples |
+| `test_vat_reconciliation.py` | 19 offline synthetic tests, including metadata independence |
+| `reproduce_analysis.py` | Reproduce baseline, extension and separate team-artifact comparison |
+| `render_benchmark_figures.py` | Generate five SVG figures from reproduced aggregate results |
 
-These observations concern this training sample; they do not establish that
-the checks would be unhelpful on other data. The implemented relative amount
-anomaly rule (more than 10% above a positive subtotal) is separate from the
-rejected absolute amount thresholds and the exploratory 8.1% assumption.
+The original engine is preserved exactly in `baseline_decision_engine.py`;
+`data_analysis.py` and the legacy test script are unchanged. The `Baseline V4` label in
+`data_analysis.py` is the fourth independent analysis iteration, not the team's
+v4 pipeline. This directory does not replace or modify the team's implementation.
 
-## Normalization and IBAN validation
+## The eleven implemented rules
 
-- Text (including invoice numbers and issuer names): uppercase, trim, and
-  collapse whitespace; missing or empty values become `None`.
-- UIDs and IBANs: uppercase and remove all whitespace; missing or empty values
-  become `None`. UID punctuation is preserved.
-- Total and subtotal: convert using `pandas.to_numeric(errors="coerce")`.
-- IBAN checks: at least five characters, ASCII alphanumeric characters, two
-  initial letters followed by two digits. Move the first four characters to
-  the end, convert letters to numbers (A=10 through Z=35), and require MOD-97
-  remainder 1. Country-specific IBAN lengths and bank-account existence are
-  not checked.
+Any triggered rule returns `not_pay`; otherwise the engine returns `pay`.
+An invoice can trigger several reasons. Missing/conflicting VAT preserves the
+binary baseline result but sets `requires_review=True` and `auto_pay_eligible=False`.
+Measured contributions and overlaps are
+in [the report](FINAL_REPORT.md#validation-rules-and-contributions).
 
-## Database requirements
+| # | Reason | Condition |
+| --- | --- | --- |
+| 1 | `missing_number` | Number missing or blank after normalization |
+| 2 | `missing_total` | Total missing or not numeric |
+| 3 | `missing_uid` | Issuer UID missing or blank |
+| 4 | `missing_iban` | IBAN missing or blank |
+| 5 | `unknown_vendor` | UID absent from vendor register |
+| 6 | `blacklisted_vendor` | UID, IBAN, or normalized name matches blacklist |
+| 7 | `already_paid` | Vendor key and normalized invoice number match payment history |
+| 8 | `iban_mismatch` | Present invoice and registered IBAN differ |
+| 9 | `invalid_iban` | Present IBAN fails implemented format/MOD-97 check |
+| 10 | `amount_anomaly` | Positive subtotal and numeric total give markup greater than 10% |
+| 11 | `vat_reconciliation` | Absolute printed-VAT residual, rounded to cents HALF_UP, exceeds 0.01 |
 
-Use Python 3.12+ with pandas (already declared in the root `pyproject.toml`);
-SQLite support is in Python's standard library. No API key is required.
-Provide an existing SQLite database containing these tables and columns:
+## Usage and database requirements
 
-| Table | Columns required by `DecisionEngine` |
+Use Python 3.12+ and pandas; the repository declares `pandas>=2.3,<3`.
+No model or API key is needed for this benchmark. Provide an **existing** private
+SQLite database with these columns:
+
+| Table | Engine requires |
 | --- | --- |
 | `vendors` | `uid`, `vendor_key`, `iban` |
 | `blacklist` | `uid`, `iban`, `name` |
 | `paid_invoices` | `vendor_key`, `invoice_number` |
 
-Keep vendor UIDs unique after normalization: the lookup retains the last row
-for duplicate normalized UIDs. The engine loads records at construction time;
-create a new instance to pick up database changes.
+The original exploratory script also uses vendor names/addresses and payment
+dates, totals, and currencies. Evaluation needs `train.csv` with `id`,
+`extraction` (JSON), and `disposition`. The full dataset and database are not
+distributed with this contribution.
 
-The exploratory analysis additionally uses vendor name/address columns and
-`paid_invoices.issued_on`, `paid_invoices.total`, and `paid_invoices.currency`.
-Use the original competition schema for that script. Training evaluation also
-requires `train.csv` with `id`, `extraction` (JSON), and `disposition` columns.
-
-## DecisionEngine integration
-
-Make `src/invoice_analysis/` importable (for example, add it to `PYTHONPATH`).
-The required integration is:
+Make this directory importable, then use:
 
 ```python
-from decision_engine import DecisionEngine
+from decision_engine import DecisionEngine, VatEvidence
 
 engine = DecisionEngine(db_path="elsinore.sqlite")
-result = engine.classify_invoice(extraction)
+result = engine.classify_invoice(
+    extraction,
+    vat_evidence=VatEvidence(printed_vat_candidates=("128.19",)),
+)
+# Alternatively, use an already-computed saved residual:
+result = engine.classify_invoice(extraction, vat_evidence=VatEvidence(saved_residual=271.16))
+# Inspect result["requires_review"] and result["auto_pay_eligible"], not just disposition.
 ```
 
-`extraction` is a dictionary with top-level `number`, `total`, and `subtotal`,
-plus nested `issuer` (`uid`, `name`) and `payment` (`iban`) dictionaries.
-`result` contains `disposition` (`pay` or `not_pay`) and `reasons` (a list of
-triggered rule identifiers). Pass an explicit path to the existing database:
-relative paths resolve from the current working directory. Without `db_path`,
-the engine expects `elsinore.sqlite` beside `decision_engine.py`.
+The amounts above illustrate the documented case; supply the actual evidence for
+the invoice being evaluated. Candidates are alternative readings of the **overall
+printed VAT total**, not VAT line items to sum. Distinct cent-normalized candidates
+require review, even if one balances. Missing, nonfinite, negative saved residuals
+or invalid inputs never count as successful reconciliation. The original engine
+is available as `from baseline_decision_engine import DecisionEngine`.
 
-For example, with private inputs under the repository's ignored `data/`
-directory, run from the repository root in the configured Python environment:
+`extraction` contains `number`, `subtotal`, `total`, nested `issuer` (`uid`,
+`name`), and nested `payment` (`iban`). The result contains `disposition` and
+`reasons`, plus `vat_reconciliation`, `requires_review`, and `auto_pay_eligible`.
+Binary `disposition` is a benchmark classification, not authorization to pay.
+An explicit database path is recommended. Relative paths resolve from
+the working directory; the default is beside `decision_engine.py`. The original
+constructor can create an empty database if its path does not exist, then fail
+on missing tables. The new reproduction script checks paths and reads SQLite
+in read-only mode.
+
+Normalization uppercases and collapses text whitespace. UID/IBAN normalization
+removes whitespace but retains UID punctuation. Amounts use
+`pandas.to_numeric(errors="coerce")`. IBAN validation checks ASCII alphanumeric
+format, two letters and two check digits, then MOD-97 after moving the first
+four characters to the end (A=10 … Z=35). It does not validate country-specific
+lengths or account ownership. Vendor records are loaded once per instance;
+duplicate normalized UIDs retain the last row.
+
+## Reproduce the report
+
+From the repository root, with the private inputs in its parent directory:
 
 ```powershell
-$env:PYTHONPATH = (Resolve-Path src/invoice_analysis).Path
-cd data
-python
+New-Item -ItemType Directory -Force ../final_analysis_local | Out-Null
+python -B src/invoice_analysis/reproduce_analysis.py `
+  --train ../train.csv --db ../elsinore.sqlite `
+  --team-ref ae7140ae2193530187496f58d89e6bbd0d7bf434 `
+  --output ../final_analysis_local/extended_reproduction.json
+python -B -m unittest discover -s src/invoice_analysis -p test_vat_reconciliation.py -v
+python -B src/invoice_analysis/render_benchmark_figures.py `
+  --report ../final_analysis_local/extended_reproduction.json `
+  --output-dir src/invoice_analysis/figures
 ```
 
-Then use the integration example above with your extraction dictionary.
+Omit `--team-ref` for the original baseline alone. That option reads the
+already-fetched Git objects in memory; it does not switch branches, download
+data, run OCR, or call APIs. The JSON includes hashes, missingness, class counts,
+rule contributions, benchmark stages, and the remaining error IDs. Optional
+extension loads only `id`, `split`, `vat_sum_err` from the team artifact. IDs and
+split align records; only the numerical residual enters prediction. Labels are
+used afterward for scoring. The separate team-artifact audit also reads saved
+features/OOF results for comparison; those predictions are never extension inputs.
+Output files must stay outside the repository. See [calculation definitions and
+evidence limits](FINAL_REPORT.md#reproduction-and-evidence-register).
 
-## Run the analysis and evaluation locally
+The original `data_analysis.py` reads inputs from the working directory and
+writes `remaining_errors.csv`; its CSV reflects an earlier **33-error** stage,
+so do not use that file as the ten-rule baseline's 13-error list. The original
+`test_decision_engine.py` expects inputs beside itself and prints examples and
+metrics; it is not an isolated pytest suite. Prefer the new reproduction command
+for this report.
 
-`data_analysis.py` reads `train.csv` and `elsinore.sqlite` from the current
-working directory and writes `remaining_errors.csv` there. From the repository
-root, with private inputs already in `data/`:
+## Data handling and limitations
 
-```powershell
-cd data
-uv run --project .. python ../src/invoice_analysis/data_analysis.py
-```
+Keep datasets, databases, PDFs, raw extraction/OCR caches, CSV/JSON outputs,
+credentials, tokens, and environment files private. Only source, analytical
+documentation and aggregate SVG figures belong here. Existing ignore rules remain.
 
-`test_decision_engine.py` is an executable evaluation script, not an isolated
-pytest test suite. It reads `train.csv` beside itself and constructs the engine
-with its default database path. To run it unchanged, create a private ignored
-working folder and copy the code and your separately obtained inputs into it:
+Rules were developed on the same training sample used for evaluation. Ground-truth
+fields bypass OCR failures; the extension adds a derived saved VAT feature whose
+underlying operands/cache are unavailable. It cannot independently establish that
+those VAT values were faithfully extracted. Missing/conflicting evidence requires
+review. Neither the 10% heuristic nor arithmetic consistency is a general guarantee
+of invoice validity. Full recommendations are in [FINAL_REPORT.md](FINAL_REPORT.md).
 
-```powershell
-# Run from the repository root, after setting up the Python environment.
-New-Item -ItemType Directory -Force data/decision_engine_check | Out-Null
-Copy-Item src/invoice_analysis/*.py data/decision_engine_check/
-Copy-Item data/train.csv,data/elsinore.sqlite data/decision_engine_check/
-uv run python data/decision_engine_check/test_decision_engine.py
-```
+## Benchmark figures
 
-It prints normalization examples, IBAN validation examples, recalls, balanced
-accuracy, overall accuracy, and a confusion matrix. Its examples print values
-rather than assert expectations. The analysis also prints invoice and company
-records: keep console output and generated error CSVs private.
+### Benchmark Evolution
 
-## Limitations
+The first four stages use ground-truth training extraction fields. The final stage
+adds saved VAT residuals and is the extended benchmark, not an end-to-end OCR score.
 
-- Rules were explored and evaluated on the same 400 training invoices. There
-  is no held-out evaluation here; the reported score can reflect training-set
-  tuning. The 13 remaining errors are still unresolved.
-- Ground-truth fields bypass OCR/extraction failures. Performance with the
-  team's actual extracted fields, unseen invoices, or the complete v4 pipeline
-  has not been established by this benchmark.
-- The engine expects an extraction dictionary with scalar field values and
-  dictionary-shaped `issuer`/`payment` entries. It does not perform full input
-  schema validation or recover from arbitrary malformed structures.
-- Matching uses normalized exact values, without fuzzy vendor resolution.
-  UID punctuation remains significant, and duplicate normalized vendor UIDs
-  overwrite earlier lookup entries.
-- IBAN validation checks format and checksum only, without country-specific
-  lengths or account verification. A checksum-valid value can still be wrong.
-- The greater-than-10% amount rule is a heuristic. It is not a general tax
-  validator; missing/nonpositive subtotals bypass that rule. The engine does
-  not independently reject every nonpositive amount, date, or currency issue.
-- Database records are loaded once per engine instance. Supply the correct
-  existing database and schema; the constructor does not validate a database
-  path before SQLite opens it. A missing path can create an empty database
-  and then fail while reading tables.
-- The evaluation script depends on local private inputs and prints examples
-  rather than providing an assertion-based automated test suite.
+![Benchmark Evolution: original benchmark and extended saved-VAT benchmark](figures/benchmark_evolution.svg)
 
-## Data and credentials
+### Validation Rule Contributions
 
-Only Python source, documentation, and ignore rules belong in this contribution.
-Do not commit competition datasets, SQLite databases, CSV files, PDF invoices,
-credentials, or environment files. Keep inputs and generated outputs under the
-root `data/` directory, which is already ignored. The analysis directory's
-`.gitignore` also excludes common data formats and credential filenames.
+Rules 1-10 are the original benchmark controls. Rule 11 uses saved VAT residuals.
+Bars count new detections in rule order; fires and unique catches show overlap.
+
+![Validation Rule Contributions: ten original rules and saved-VAT rule eleven](figures/rule_contributions.svg)
+
+### Remaining Error Analysis
+
+The original benchmark's 13 false approvals are rejected by the added VAT rule.
+The extended binary result is 400/400; missing VAT still holds one pay case for review.
+
+![Remaining Error Analysis: original errors resolved using saved VAT residuals](figures/vat_errors_resolved.svg)
+
+See also the [final confusion matrix](figures/final_confusion_matrix.svg) and
+[original versus extended engine comparison](figures/engine_comparison.svg), both
+embedded in [the full report](FINAL_REPORT.md).
