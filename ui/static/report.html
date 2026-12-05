@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrismAI pipeline: method and figures</title>
+<link rel="icon" type="image/svg+xml" href="/static/prismai-icon.svg">
+<link rel="stylesheet" href="/static/base.css">
+<style>
+/* A results report styled as a Swiss QR-bill payment slip: receipt part (the finding) | perforation |
+   payment part (the figures). Swiss red for the result and refusals, teal for the machine, green for pay. */
+:root{--paper:var(--bg);--slate:#7A7A7A;--teal:var(--brand);--tint:var(--sunken)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3,.fig-n{font-family:var(--sans);letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(28px,3.4vw,40px);line-height:1.1;font-weight:600;text-wrap:balance}
+h2{font-size:clamp(21px,2vw,26px);line-height:1.15;font-weight:600;text-wrap:balance;margin-bottom:8px}
+h3{font-size:17px;font-weight:600;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding-block:clamp(28px,4vw,56px)}
+.nav{display:flex;gap:4px;overflow-x:auto;padding:0 24px;min-height:64px;border-bottom:1px solid var(--line);background:var(--paper);align-items:center}
+.nav a{flex:none;color:var(--soft);text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:500;font-size:14px}
+.nav a:hover,.nav a:focus-visible{background:var(--tint);color:var(--ink);outline:2px solid transparent}
+.nav a:focus-visible{outline:2px solid var(--teal)}
+.nav .brand{color:var(--ink);font:600 18px var(--sans);margin-right:12px;padding-left:0}
+.nav .cta{margin-left:auto;background:#4f46e5;color:#fff;font-weight:600}
+.nav .cta:hover{background:#4338ca;color:#fff}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.frame{scroll-padding-top:72px;scroll-behavior:smooth}
+.slip{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-top:8px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.part{padding:clamp(22px,3vw,40px)}
+.part+.part{border-left:2px dashed var(--line)}
+.lab{font-size:13px;font-weight:600;color:var(--soft);margin:0 0 2px}
+.lede{font-size:18px;color:var(--soft);margin-top:14px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px}
+.fig-n{font-size:clamp(30px,3.4vw,40px);font-weight:600;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig-n small{font-size:.5em;color:var(--soft)}
+.delta{font-size:14px;color:var(--soft);margin-top:4px}
+.up{color:var(--teal);font-weight:600}
+.red{color:var(--red)}.grn{color:var(--green)}
+.stamp{display:inline-block;border:3px solid var(--red);color:var(--red);font:700 14px var(--sans);letter-spacing:.06em;padding:4px 10px;border-radius:6px;transform:rotate(-4deg);margin-top:16px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 2px rgba(16,24,40,.05);padding:clamp(16px,2.4vw,28px)}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px var(--sans);fill:var(--soft);paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin:8px 0 0}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:18px}
+.card{background:var(--tint);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.card .tag{align-self:flex-start;font-size:13px;font-weight:600;background:var(--ink);color:var(--paper);padding:3px 10px;border-radius:6px}
+.card h3{font-size:18px;margin:0}
+.card p{font-size:14.5px;color:var(--soft);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.row .bar{height:22px;background:var(--tint);border-radius:4px;overflow:hidden}
+.row .bar b{display:block;height:100%;background:var(--red);border-radius:4px;width:0}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.row small{display:block;color:var(--soft);font-size:13px}
+.tag2{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--soft);white-space:nowrap}
+.tag2.k{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.tag2.x{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.tag2.t{background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal)}
+ul{margin:0;padding-left:20px}li{margin-bottom:8px}
+a{color:#4f46e5}
+.btn{display:inline-flex;align-items:center;height:38px;background:#4f46e5;color:#fff;text-decoration:none;font-weight:600;padding:0 16px;border-radius:8px;margin-top:8px}
+.note{font-size:14px;color:var(--soft)}
+code{font:14px ui-monospace,Consolas,monospace;background:var(--tint);padding:1px 5px;border-radius:4px}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+@media(max-width:1000px){.five{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.slip,.two{grid-template-columns:minmax(0,1fr)}.part+.part{border-left:0;border-top:2px dashed var(--line)}.five{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:600;color:var(--soft);flex:none;width:7.5em}.row{grid-template-columns:minmax(0,1fr) 4.5em}.row .bar{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:no-preference){.grow{transition:width .9s cubic-bezier(.2,.7,.2,1)}}
+
+/* PrismAI theme: ink buttons, teal links, Archivo headings */
+h1,h2,h3,.fig-n{font-family:var(--head)}
+h1{font-weight:800;letter-spacing:-.025em}
+h2{font-weight:800;letter-spacing:-.02em}
+.nav{position:sticky;top:0;z-index:5;background:var(--paper);min-height:56px;padding:0 22px}
+.nav .brand{font:700 15px var(--head)}
+.nav .cta{background:var(--ink);color:#fff}
+.nav .cta:hover{background:#2B2F38;color:#fff}
+a{color:var(--brand)}
+.btn{background:var(--ink);color:#fff}
+.btn:hover{background:#2B2F38;text-decoration:none}
+.stamp{font:800 15px var(--head);letter-spacing:.02em;border-radius:8px}
+.up{color:var(--brand)}
+code{font-family:var(--code)}
+</style>
+<link rel="stylesheet" href="/static/theme.css">
+</head><body>
+<nav class="nav" aria-label="Sections"><a class="brand" href="/">Method &amp; figures</a><a href="#result">Result</a><a href="#pipeline">Pipeline</a><a href="#desk">The desk</a><a href="#rules">Rules</a><a href="#figures">Figures</a><a href="#stack">Stack</a><a class="cta" href="/">Open invoices</a></nav>
+
+<header class="wrap band" id="result">
+<div class="slip">
+<div class="part">
+<p class="lab">Receipt</p>
+<h1>PrismAI reached <span data-s="public_score">1.00000</span> on the public board: every field and every decision right on the public half</h1>
+<p class="lede">Apertus copies each field exactly as printed, the books and the arithmetic catch the planted frauds, and TabPFN weighs everything the rules do not settle. Each fix was a general rule, re-checked on all <span data-s="train_docs">400</span> labelled invoices before it shipped.</p>
+<span class="stamp">Fully automated, every decision with its evidence</span>
+</div>
+<div class="part">
+<p class="lab">Payment part</p>
+<div class="figs">
+<div><p class="lab">Public score</p><div class="fig-n red" data-s="public_score">1.00000</div><p class="delta"><span class="up" id="gain">+0.01574</span> on the first run's <span id="first">0.98426</span></p></div>
+<div><p class="lab">Train extraction</p><div class="fig-n"><span data-s="train_docs_correct">400</span><small> / <span data-s="train_docs">400</span></small></div><p class="delta">invoices with all 15 fields right</p></div>
+<div><p class="lab">Decisions, 5-fold CV</p><div class="fig-n" data-s="cv_acc">100 %</div><p class="delta">rules + TabPFN v2, log-loss <span data-s="cv_logloss">—</span></p></div>
+<div><p class="lab">Test decisions</p><div class="fig-n"><span class="grn" data-s="test_pay">—</span><small> / </small><span class="red" data-s="test_not_pay">—</span></div><p class="delta">pay / not pay of <span data-s="test_docs">200</span></p></div>
+</div>
+<p class="note" style="margin-top:18px">The public board scores about half of the test set. The final ranking uses the other half.</p>
+</div>
+</div>
+</header>
+
+<section class="wrap" style="padding-bottom:clamp(28px,4vw,56px)">
+<div class="panel">
+<h2>Every submission, in order: an orientation fix and a dual-OCR cross-check, then one IBAN prefix</h2>
+<div class="fig"><svg id="s1" role="img" aria-label="Public score of each submission"></svg></div>
+<p class="key"><span><i style="background:var(--slate)"></i>Earlier submission</span><span><i style="background:var(--red)"></i>Current submission</span></p>
+</div>
+</section>
+
+<section class="band" id="pipeline" style="background:var(--paper);border-block:1px solid var(--line)">
+<div class="wrap">
+<h2>Read, check, weigh, decide: one automated pass per invoice</h2>
+<p class="note">Apertus does the reading and the explaining. It never does arithmetic and never decides alone.</p>
+<div class="five">
+<div class="card"><span class="tag">1 · Read</span><h3>Pages to text</h3><p>The PDF text layer where there is one; PP-OCRv6 on scans and photos, with orientation search and deskewed lines. The Swiss QR-bill is decoded on its own.</p></div>
+<div class="card"><span class="tag">2 · Extract</span><h3>Apertus reads</h3><p>Apertus 70B returns verbatim spans under a strict JSON schema. Python normalises dates and amounts; QR-bill fields win over OCR.</p></div>
+<div class="card"><span class="tag">3 · Check</span><h3>Against the books</h3><p>Vendor master data, blacklist and paid history in SQLite, VAT arithmetic, IBAN and UID check digits. A hard rule means not pay.</p></div>
+<div class="card"><span class="tag">4 · Weigh</span><h3>TabPFN v2</h3><p>The <span data-s="n_features">61</span> audit features join the labelled invoices in context on the GPU and give P(not pay). No training run.</p></div>
+<div class="card"><span class="tag">5 · Decide</span><h3>Pay or not pay</h3><p>Hard rule, or P above <span data-s="p_high">0.85</span>: not pay. P below <span data-s="p_low">0.15</span>: pay. In between, Apertus-70B-thinking judges with all the evidence.</p></div>
+</div>
+</div>
+</section>
+
+<section class="wrap band" id="desk">
+<div class="two" style="align-items:start">
+<div>
+<h2>See it work: the PrismAI desk</h2>
+<p>The desk runs the same pipeline on one invoice at a time, live. Replays of the labelled invoices come straight from the batch run's cache; an uploaded PDF is read from scratch.</p>
+<a class="btn" href="/">Open the desk</a>
+</div>
+<div class="panel">
+<h3>Invoices arrive</h3><p class="note">Samples wait in the inbox: honest invoices and planted frauds. Upload or drop any PDF to add your own.</p>
+<h3>Scanned, page by page</h3><p class="note">The beam sweeps each page and the words appear where the OCR found them; the QR-bill is outlined.</p>
+<h3>Marked on the page</h3><p class="note">Fields that pass are boxed green. A failing one is boxed red and magnified, with its reason; Apertus explains it in plain words.</p>
+<h3>Weighed and stamped</h3><p class="note" style="margin:0">TabPFN's P(not pay) and the invoice's row in the context table, then PAY or NOT PAY and an entry in the ledger.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="rules" style="background:var(--paper);border-block:1px solid var(--line)">
+<div class="wrap">
+<h2>The hard rules: where they fired on the labelled invoices, and how each case is routed</h2>
+<div class="two" style="margin-top:18px">
+<div class="panel"><h3>Hard rules fired, train set</h3><div id="rr"><p class="note">Loading…</p></div><p class="note" style="margin-top:10px"><span data-s="hard_hits_train">—</span> train invoices hit at least one rule; <span data-s="hard_precision_train">—</span> of them are labelled not pay. The rules were written while studying these invoices, so this is an optimistic figure.</p></div>
+<div class="panel"><h3>Routing</h3><div class="scroll"><table class="stack"><thead><tr><th>Route</th><th>When</th><th>Decides</th></tr></thead><tbody>
+<tr><td><b>Hard rule</b></td><td>Any rule on the left fires</td><td><span class="tag2 x">not pay</span></td></tr>
+<tr><td><b>Low risk</b></td><td>P(not pay) &lt; <span data-s="p_low">0.15</span></td><td><span class="tag2 k">pay</span></td></tr>
+<tr><td><b>High risk</b></td><td>P(not pay) &gt; <span data-s="p_high">0.85</span></td><td><span class="tag2 x">not pay</span></td></tr>
+<tr><td><b>Adjudication</b></td><td>Anything in between</td><td><span class="tag2 t">Apertus judges</span></td></tr>
+</tbody></table></div><p class="note" style="margin-top:10px">Every decision is written to <code>outputs/audit_trail.jsonl</code> with its route, P and findings.</p></div>
+</div>
+</div>
+</section>
+
+<section class="wrap band" id="figures">
+<h2>Figures, and where they come from</h2>
+<div class="panel scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Measure</th><th>What it is</th><th class="n">Value</th><th>Source</th></tr></thead><tbody id="ft"></tbody></table></div>
+</section>
+
+<section class="band" id="stack" style="background:var(--paper);border-top:1px solid var(--line)">
+<div class="wrap">
+<h2>Sovereign where it reads, local where it counts</h2>
+<div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Part</th><th>Role</th><th>Runs</th></tr></thead><tbody>
+<tr><td><b>Apertus v1.5 70B</b></td><td>Verbatim span extraction (JSON schema), explanations on the desk</td><td>CSCS, via the Keera gateway; cached by request hash</td></tr>
+<tr><td><b>Apertus v1.5 70B-thinking</b></td><td>Adjudicates invoices TabPFN is unsure about</td><td>CSCS, via the Keera gateway</td></tr>
+<tr><td><b>PP-OCRv6 (RapidOCR)</b></td><td>Detection and recognition on scans and photos, 2.5× render</td><td>Local, ONNX Runtime</td></tr>
+<tr><td><b>Tesseract LSTM</b></td><td>Second engine for the rescue pass and the dual-OCR cross-check</td><td>Local</td></tr>
+<tr><td><b>zxing-cpp + OpenCV</b></td><td>Swiss QR-bill (SPC 0200): IBAN, creditor, amount, reference</td><td>Local</td></tr>
+<tr><td><b>SQLite ERP</b></td><td>Vendors, blacklist, paid invoices</td><td>Local</td></tr>
+<tr><td><b>TabPFN v2</b></td><td>In-context P(not pay) over the audit features; LightGBM as baseline</td><td>Local GPU</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<footer class="wrap band"><p>PrismAI pipeline, Hack Apertus. Figures are read live from the repository: README results, <code>outputs/submission.csv</code>, <code>outputs/cv_results.csv</code> and the audit feature table. Run the desk with <code>python -m ui.server</code>.</p></footer>
+
+<script src="/static/common.js"></script>
+<script>shell('Method & figures');</script>
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+(async()=>{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const RULES={unknown_vendor:'UID not in vendor master',missing_field:'Mandatory field missing',dup_exact:'Already paid (same number)',dup_norm:'Already paid (number reformatted)',vat_arith_bad:'Subtotal + VAT ≠ total',iban_of_other_vendor:"Another vendor's IBAN",iban_mismatch:'IBAN ≠ vendor master',bl_iban:'Blacklisted IBAN',bl_name:'Blacklisted name',bl_uid:'Blacklisted UID',uid_invalid:'UID check digit wrong',vat_rate_bad:'VAT rate not Swiss',iban_invalid:'IBAN check digits wrong',decimal_shift:'Decimal shift in total',due_before_issue:'Due before issue date'};
+let s={};
+try{s=await (await fetch('/api/stats')).json()}catch(e){}
+s.p_low=s.thresholds?.low;s.p_high=s.thresholds?.high;
+document.querySelectorAll('[data-s]').forEach(el=>{const v=s[el.dataset.s];if(v!==undefined&&v!==null)el.textContent=v});
+const H=s.public_history||[["v1","0.98426"],["v2","0.99884"],["v3","1.00000"]];
+document.getElementById('first').textContent=H[0][1];
+document.getElementById('gain').textContent='+'+(parseFloat(H[H.length-1][1])-parseFloat(H[0][1])).toFixed(5);
+// submission path
+const SUB=H.map(([v,x],i)=>[v,parseFloat(x),i===H.length-1]);
+const NOTE={v1:'first full pipeline run',v2:'orientation fix, dual-OCR cross-check',v3:'IBAN country-prefix fix'};
+const svg=document.getElementById('s1');
+const draw=()=>{const W=svg.clientWidth,Ht=svg.clientHeight,nar=W<560,L=nar?48:60,R=nar?24:60,T=30,B=nar?44:64,lo=.98,hi=1.002;
+ const x=i=>L+(W-L-R)*i/Math.max(1,SUB.length-1),y=v=>T+(Ht-T-B)*(hi-v)/(hi-lo);let g='';
+ for(let v=.98;v<=1.0001;v+=.005){g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v.toFixed(3)}</text>`}
+ g+=`<polyline fill="none" stroke="var(--line)" stroke-width="2.5" points="${SUB.map((d,i)=>x(i)+','+y(d[1])).join(' ')}"/>`;
+ SUB.forEach((d,i)=>{g+=`<circle cx="${x(i)}" cy="${y(d[1])}" r="${d[2]?9:6}" fill="${d[2]?'var(--red)':'var(--slate)'}" stroke="var(--paper)" stroke-width="3"/>`;
+  const an=i===0?'start':i===SUB.length-1?'end':'middle',ax=i===0?x(i)-6:i===SUB.length-1?x(i)+6:x(i);
+  g+=`<text x="${ax}" y="${Ht-B+22}" text-anchor="${an}" style="font-weight:600">${esc(d[0])} · ${d[1].toFixed(5)}</text>`;
+  if(!nar)g+=`<text x="${ax}" y="${Ht-B+42}" text-anchor="${an}">${esc(NOTE[d[0]]||'')}</text>`});
+ const l=SUB[SUB.length-1];g+=`<text x="${x(SUB.length-1)-14}" y="${y(l[1])-16}" text-anchor="end" style="font-weight:600;fill:var(--red)">${l[1].toFixed(5)}, public board</text>`;
+ svg.innerHTML=g};
+new ResizeObserver(draw).observe(svg);
+// hard rules
+const rc=s.hard_rule_counts||[];const mx=Math.max(1,...rc.map(r=>r[1]));
+document.getElementById('rr').innerHTML=rc.length?rc.map(([k,v])=>`<div class="row"><div>${esc(RULES[k]||k)}<small>${esc(k)}</small></div><div class="bar"><b class="grow" data-w="${(v/mx*100).toFixed(1)}"></b></div><div class="v">${v}</div></div>`).join(''):'<p class="note">Start the server to load the rule counts.</p>';
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#rr b[data-w]').forEach(b=>b.style.width=b.dataset.w+'%')));
+// figures
+const F=[["Public leaderboard","Extraction score × balanced accuracy, public half of the 200 test invoices",s.public_score,"README"],
+["Submissions","v1 → v2 → v3",H.map(h=>h[1]).join(' → '),"README"],
+["Train extraction","Invoices with every one of the 15 schema fields right",`${s.train_docs_correct??'—'} / ${s.train_docs??'—'}`,"README"],
+["Image-only train PDFs","Scans and photos among the 400 labelled invoices",`${s.image_only_train??'—'} / ${s.train_docs??'—'}`,"README"],
+["Decisions, 5-fold CV","Rules + TabPFN v2 on the pipeline's own extractions: accuracy · log-loss",`${s.cv_acc??'—'} · ${s.cv_logloss??'—'}`,"outputs/cv_results.csv"],
+["Unseen vendors","Same, folds grouped by vendor UID",`${s.group_acc??'—'} · ${s.group_logloss??'—'}`,"outputs/cv_results.csv"],
+["Baseline","Rules + LightGBM, 5-fold CV: accuracy · log-loss",`${s.lgbm_acc??'—'} · ${s.lgbm_logloss??'—'}`,"README"],
+["Hard rules, train","Train invoices hit by a hard rule that are labelled not pay",`${s.hard_precision_train??'—'} of ${s.hard_hits_train??'—'}`,"feature table"],
+["Train labels","Pay / not pay among the labelled invoices",`${s.train_pay??'—'} / ${s.train_not_pay??'—'}`,"train.csv"],
+["Test decisions","Pay / not pay in the submitted run",`${s.test_pay??'—'} / ${s.test_not_pay??'—'}`,"outputs/submission.csv"],
+["Audit features","Numeric features TabPFN sees per invoice",s.n_features??'—',"feature table"]];
+document.getElementById('ft').innerHTML=F.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="n"><b>${esc(r[2]??'—')}</b></td><td class="note">${esc(r[3])}</td></tr>`).join('');
+})();
+</script>
+</body></html>

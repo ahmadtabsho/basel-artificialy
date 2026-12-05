@@ -1,0 +1,133 @@
+{
+ "doc_id": "rb-steiner-en-newiban",
+ "model": "apertus-v1-5-70b",
+ "decision": "not_pay",
+ "rationale": "The invoice was flagged for rejection based on audit findings. The IBAN provided on the invoice (CH39 0483 5112 0938 4720 1) does not match the IBAN registered in the vendor master data (CH63 1877 4861 6360 0987 9). This discrepancy constitutes a hard rule violation, and the risk prediction model assigns a near-certain probability (0.9999) that the invoice should not be paid.",
+ "wall_s": 24.3,
+ "llm_turns": [
+  {
+   "kind": "llm",
+   "seconds": 2.75,
+   "calls": [
+    "ingest_pdf"
+   ]
+  },
+  {
+   "kind": "llm",
+   "seconds": 0.5,
+   "calls": [
+    "extract_fields"
+   ]
+  },
+  {
+   "kind": "llm",
+   "seconds": 0.61,
+   "calls": [
+    "audit_against_sqlite"
+   ]
+  },
+  {
+   "kind": "llm",
+   "seconds": 0.6,
+   "calls": [
+    "predict_risk"
+   ]
+  },
+  {
+   "kind": "llm",
+   "seconds": 3.55,
+   "calls": [
+    "finalize"
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "name": "ingest_pdf",
+   "args": {
+    "doc_id": "rb-steiner-en-newiban"
+   },
+   "result": {
+    "pages": 1,
+    "born_digital": false,
+    "qr_bill": false,
+    "text_preview": "=== Page 1 (ocr) ===\nThank you for your business.\n30 days net\nElsinore Research AG\nAccounts payable\nAustrasse 39\n4052 Basel\nInvoice\nInvoice no.:  00057\nInvoice date:  17 August 2026\nDue date:  16 September 2026\nCustomer no.:  K-20418\nSubtotal  3'731.00\nVAT 8.1 %  302.21\nTotal CHF  4'033.21\nDescription  Qty  Rate  Amount CHF\nHeating system maintenance  1  1'450.00  1'450.00\nSpare part circulation pump  2  385.00  770.00\nTechnician hours  12  118.00  1'416.00\nCall-out fee  1  95.00  95.00\nSteiner AG\nMasanserstrasse 94\n7000 Chur  VAT NO.\nSwitzerland  CHE-768.697.541 VAT\nBank details\nGraubündner Kantonalbank, Chur\nIBAN CH39 0483 5112 0938 4720 1\nReference RF04 0005 7202 6081 7"
+   }
+  },
+  {
+   "name": "extract_fields",
+   "args": {
+    "doc_id": "rb-steiner-en-newiban"
+   },
+   "result": {
+    "extraction": {
+     "number": "00057",
+     "issued_on": "2026-08-17",
+     "due_on": "2026-09-16",
+     "currency": "CHF",
+     "issuer": {
+      "name": "Steiner AG",
+      "address": {
+       "street": "Masanserstrasse",
+       "house_number": "94",
+       "zip": "7000",
+       "city": "Chur",
+       "country": "CH"
+      },
+      "uid": "CHE-768.697.541"
+     },
+     "subtotal": 3731.0,
+     "total": 4033.21,
+     "payment": {
+      "iban": "CH3904835112093847201",
+      "reference": "RF040005720260817"
+     }
+    },
+    "field_sources": {
+     "issuer.name": "llm:exact",
+     "issuer.street": "llm:exact",
+     "issuer.house_number": "llm",
+     "issuer.zip": "llm",
+     "issuer.city": "llm:exact",
+     "issuer.country": "llm/derived",
+     "payment.iban": "llm",
+     "payment.reference": "llm/regex",
+     "total": "llm",
+     "number": "llm:exact"
+    }
+   }
+  },
+  {
+   "name": "audit_against_sqlite",
+   "args": {
+    "doc_id": "rb-steiner-en-newiban"
+   },
+   "result": {
+    "hard_rules": [
+     "iban_mismatch"
+    ],
+    "findings": [
+     "IBAN differs from vendor master (CH6318774861636009879)"
+    ]
+   }
+  },
+  {
+   "name": "predict_risk",
+   "args": {
+    "doc_id": "rb-steiner-en-newiban"
+   },
+   "result": {
+    "p_not_pay": 0.9999,
+    "model": "tabpfn"
+   }
+  },
+  {
+   "name": "finalize",
+   "args": {
+    "decision": "not_pay",
+    "doc_id": "rb-steiner-en-newiban",
+    "rationale": "The invoice was flagged for rejection based on audit findings. The IBAN provided on the invoice (CH39 0483 5112 0938 4720 1) does not match the IBAN registered in the vendor master data (CH63 1877 4861 6360 0987 9). This discrepancy constitutes a hard rule violation, and the risk prediction model assigns a near-certain probability (0.9999) that the invoice should not be paid."
+   }
+  }
+ ]
+}

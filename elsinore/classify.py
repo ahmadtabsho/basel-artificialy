@@ -28,7 +28,8 @@ NON_FEATURES = {"id", "split", "findings", "hard", "disposition"}
 
 
 def feature_columns(df: pd.DataFrame) -> list[str]:
-    cols = [c for c in df.columns if c not in NON_FEATURES and pd.api.types.is_numeric_dtype(df[c])]
+    cols = [c for c in df.columns if c not in NON_FEATURES and not c.startswith("x_")  # x_*: shown to people only
+            and pd.api.types.is_numeric_dtype(df[c])]
     return [c for c in cols if df[c].nunique(dropna=True) > 1]
 
 
@@ -94,6 +95,28 @@ def _metrics(y, p, thr=0.5) -> dict:
                 auc=roc_auc_score(y, p))
 
 
+def report_agreement(tr: pd.DataFrame, p_model: np.ndarray) -> pd.DataFrame:
+    """Rules vs TabPFN (its own out-of-fold score, no override) under decide.combine. Zero disagreements means
+    TabPFN adds nothing the rules do not already say. Second reads count (confirm.py); the drift check needs
+    the fold's training rows and is left to scripts/replay_decisions.py."""
+    from . import confirm, decide, extract
+    rows = []
+    for (_, r), p in zip(tr.iterrows(), p_model):
+        ex = extract.load(r["id"])
+        d = decide.combine(r.to_dict(), float(p), r["hard"], confirm=confirm.for_doc(r["id"], ex["extraction"], ex["aux"]))
+        rows.append(dict(id=r["id"], label=r["disposition"], decision=d["disposition"], route=d["route"].split("[")[0],
+                         rules_say=d["rules_say"], model_says=d["model_says"], agree=d["agree"], p=float(p)))
+    a = pd.DataFrame(rows)
+    auto = a[a.decision != "review"]
+    print(f"[agree] rules vs TabPFN: {int(a.agree.sum())} agree, {int((~a.agree).sum())} disagree or unsure "
+          f"| routes: {a.route.value_counts().to_dict()}")
+    print(f"[agree] automatic decisions {len(auto)}, wrong {int((auto.decision != auto.label).sum())}, "
+          f"sent to review {int((a.decision == 'review').sum())}")
+    if (~a.agree).any():
+        print(a[~a.agree].to_string(index=False))
+    return a
+
+
 def cross_validate(kinds: tuple[str, ...] | None = None, repeats: int = 3, source: str = "pred") -> pd.DataFrame:
     df = load_table(source)
     tr = df[df.split == "train"].reset_index(drop=True)
@@ -136,6 +159,7 @@ def cross_validate(kinds: tuple[str, ...] | None = None, repeats: int = 3, sourc
         out = tr[["id", "disposition", "hard", "findings"]].copy()
         out["p_not_pay"] = ph
         out.to_csv(config.OUT_DIR / f"oof_{best}.csv", index=False)
+        report_agreement(tr, oof_store[best])
         wrong = out[(out.p_not_pay >= 0.5) != (out.disposition == "not_pay")]
         print(f"[cv] {best}: {len(wrong)} OOF errors")
         print(wrong[["id", "disposition", "p_not_pay", "findings"]].to_string(index=False, max_colwidth=90))

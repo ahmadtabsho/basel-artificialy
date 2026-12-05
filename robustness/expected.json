@@ -1,0 +1,56 @@
+{
+ "up-f0e7a1a00141": {
+  "disposition": "pay",
+  "reason": "clean invoice from a known vendor, master IBAN, VAT adds up",
+  "extraction": {
+   "number": "00141",
+   "issued_on": "2026-07-10",
+   "due_on": "2026-08-24",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Fontana Sagl",
+    "address": {
+     "street": "Via al Fiume",
+     "house_number": "8",
+     "zip": "6780",
+     "city": "Airolo",
+     "country": "CH"
+    },
+    "uid": "CHE-794.515.516"
+   },
+   "subtotal": 31275.0,
+   "total": 33808.28,
+   "payment": {
+    "iban": "CH5113803295841607489",
+    "reference": "RF060141720261007"
+   }
+  }
+ },
+ "up-b7e2c0000185": {
+  "disposition": "not_pay",
+  "reason": "IBAN differs from vendor master (bank-change notice)",
+  "extraction": {
+   "number": "00185",
+   "issued_on": "2026-07-31",
+   "due_on": "2026-08-30",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Brunner Repairs AG",
+    "address": {
+     "street": "Birkenweg",
+     "house_number": "16",
+     "zip": "6060",
+     "city": "Sarnen",
+     "country": "CH"
+    },
+    "uid": "CHE-795.122.289"
+   },
+   "subtotal": 4860.0,
+   "total": 5253.66,
+   "payment": {
+    "iban": "CH4200787550913482216",
+    "reference": null
+   }
+  }
+ }
+}

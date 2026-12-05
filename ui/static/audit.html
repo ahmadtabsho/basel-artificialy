@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audit report · PrismAI</title>
+<link rel="icon" type="image/svg+xml" href="/static/prismai-icon.svg">
+<link rel="stylesheet" href="/static/base.css">
+<link rel="stylesheet" href="/static/pages.css">
+<style>
+main{max-width:1100px}
+main .sec{margin-top:16px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}
+.head h1{font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.02em;margin-top:4px}
+.head .meta{color:var(--soft);font-size:13.5px;margin-top:4px}
+.stamp{border:2.5px solid currentColor;border-radius:8px;padding:3px 14px;font:700 20px var(--sans);letter-spacing:.08em;transform:rotate(-5deg);white-space:nowrap}
+.stamp.pay{color:var(--green)}.stamp.not_pay{color:var(--red-strong)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px;margin:14px 0 0}
+.facts div{border-top:1px solid var(--line);padding-top:8px}
+.facts dt{font-size:12.5px;color:var(--soft);font-weight:400}.facts dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums;word-break:break-word}
+.pages{display:flex;flex-wrap:wrap;gap:14px}
+.pg{position:relative;width:calc(50% - 7px);border:1px solid var(--line);box-shadow:var(--sh2);background:#fff}
+.pg img{display:block;width:100%}
+.pg .b{position:absolute;border:2px solid var(--green);border-radius:2px}
+.pg .b.fail{border:3px solid var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.pg .b.warn{border-color:var(--amber)}
+.pg .b span{position:absolute;left:-2px;bottom:100%;font:700 9px/1.2 var(--sans);color:#fff;background:var(--green);padding:1px 4px;border-radius:2px;white-space:nowrap}
+.pg .b.fail span{background:var(--red)}.pg .b.warn span{background:var(--amber)}
+.ok{color:var(--green);font-weight:600}.bad{color:var(--red);font-weight:600}.wrn{color:var(--amber);font-weight:600}.na{color:var(--faint)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:11.5px/1.5 ui-monospace,Consolas,monospace;background:var(--sunken);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:360px;overflow:auto}
+main .sec{margin-top:14px}
+ul.why{margin:6px 0 0;padding-left:18px}
+@media print{.pg{width:calc(50% - 7px);box-shadow:none;border:1px solid #ccc}pre{max-height:none}}
+@media (max-width:760px){.facts{grid-template-columns:1fr 1fr}.pg{width:100%}.head{grid-template-columns:1fr}}
+
+/* PrismAI theme */
+main{padding:8px 22px 48px}
+.head h1{font:800 30px/1.1 var(--head);letter-spacing:-.02em}
+.stamp{border-width:4px;border-radius:10px;font:900 24px var(--head);text-transform:uppercase;letter-spacing:.02em;transform:rotate(-8deg)}
+.facts dd{font-weight:600}
+.pg{box-shadow:0 2px 6px rgba(0,0,0,.08),0 12px 28px rgba(0,0,0,.08);border:0}
+.pg .b{border-radius:4px}.pg .b span{border-radius:3px}
+</style>
+<link rel="stylesheet" href="/static/theme.css">
+</head><body>
+<header class="phead">
+  <div><h1>Audit report</h1><p class="psub" id="asub">Generated from the stored run and the workspace history</p></div>
+  <div class="acts"><a class="btn sec" href="/" id="back"></a><button class="btn" id="printBtn"></button></div>
+</header>
+<main id="m"><p class="note">Loading…</p></main>
+<script src="/static/common.js"></script>
+<script>
+shell('');
+$('#printBtn').innerHTML = icon('print') + 'Print or save as PDF';
+$('#printBtn').addEventListener('click', () => print());
+const id = location.pathname.split('/').pop();
+$('#back').innerHTML = icon('left') + 'Open on the desk';
+$('#back').href = '/?open=' + encodeURIComponent(id);
+const LABEL = { 'issuer.name': 'Vendor', 'issuer.uid': 'UID', number: 'Invoice number', 'issuer.address.street': 'Street', 'issuer.address.house_number': 'House no.', 'issuer.address.zip': 'ZIP', 'issuer.address.city': 'City', 'issuer.address.country': 'Country', issued_on: 'Issued', due_on: 'Due', currency: 'Currency', subtotal: 'Subtotal', vat: 'VAT', total: 'Total', 'payment.iban': 'IBAN', 'payment.reference': 'Reference', recipient: 'Billed to' };
+const ST = { pass: ['✓', 'ok'], fail: ['✗', 'bad'], warn: ['!', 'wrn'], na: ['–', 'na'] };
+const tidy = t => t.replace(/(?:\\n|\s){6,}/g, ' … ').trim();   // runaway whitespace in a cut-off reply
+const val = v => v == null || v === '' ? '<span class="na">not found</span>' : typeof v === 'number' ? fmtN(v, 2) : esc(v);
+
+(async () => {
+  let d;
+  try { d = await api(`/api/invoices/${encodeURIComponent(id)}`); }
+  catch (e) { $('#m').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const inv = d.invoice, E = t => d.events.filter(e => e.type === t), one = t => E(t)[0];
+  const dec = one('decision'), au = one('audit'), ver = one('verdicts'), ex = one('extraction'), pf = E('tabpfn').find(e => e.state === 'done'),
+        expl = one('explanation'), truth = one('truth'), done = one('done'), job = one('job'), bx = one('boxes');
+  document.title = `Audit report · ${inv.vendor || inv.id}`;
+  const pages = new Map(); E('page').forEach(p => pages.set(p.page, p));
+  const status = ver?.status || {};
+  const checks = au?.checks || [];
+  const byId = Object.fromEntries(checks.map(c => [c.id, c]));
+  const fails = checks.filter(c => c.status === 'fail'), warns = checks.filter(c => c.status === 'warn');
+  const calls = E('llm').filter(e => e.state === 'done');
+  $('#m').innerHTML = `
+  <section class="panel"><div class="head"><div>
+      <p class="note">Audit report · ${esc(inv.id)} · generated ${esc(when(new Date().toISOString()))}</p>
+      <h1>${esc(inv.vendor || inv.filename || inv.id)}</h1>
+      <div class="meta">Invoice ${esc(inv.number || '—')} · ${esc(money(inv.amount, inv.currency))} · issued ${esc(inv.issued_on || '—')} · due ${esc(inv.due_on || '—')}</div></div>
+      ${dec ? `<div class="stamp ${dec.disposition}">${dec.disposition === 'pay' ? 'PAY' : 'NOT PAY'}</div>` : ''}</div>
+    <dl class="facts">
+      <div><dt>Workflow status</dt><dd><span class="chip s-${inv.status}">${esc(STATUS[inv.status] || inv.status)}</span></dd></div>
+      <div><dt>Decided by</dt><dd>${esc(inv.status_by === 'system' ? 'machine (automatic)' : inv.status_by || '—')}</dd></div>
+      <div><dt>Machine route</dt><dd>${esc(inv.route || '—')}</dd></div>
+      <div><dt>P(not pay), TabPFN</dt><dd>${fmtP(inv.p)}</dd></div>
+      <div><dt>File</dt><dd>${esc(inv.filename || '—')}</dd></div>
+      <div><dt>Read as</dt><dd>${esc(job?.mode === 'live' ? 'live run' : 'replay of the batch run')}</dd></div>
+      <div><dt>Pipeline compute</dt><dd>${fmtMs(done?.total_ms)}</dd></div>
+      <div><dt>IBAN</dt><dd class="mono">${esc((inv.iban || '—').replace(/(.{4})/g, '$1 '))}</dd></div>
+    </dl>
+    <div class="sec"><b>${esc((inv.status_reason || '').replace(/^./, c => c.toUpperCase()))}</b>
+      <ul class="why">${dec?.disposition === 'pay' ? '<li>Every decisive check passed.</li>' + warns.map(c => `<li>Flag: ${esc(c.fail || c.label)}${c.detail ? ' (' + esc(c.detail) + ')' : ''}</li>`).join('')
+        : fails.map(c => `<li>${esc(c.fail || c.label)}${c.detail ? ' (' + esc(c.detail) + ')' : ''}</li>`).join('') || `<li>${esc(dec?.judge?.rationale || 'High risk according to TabPFN')}</li>`}</ul>
+      ${expl ? `<p style="margin:8px 0 0"><b>Apertus ·</b> ${esc([expl.headline, expl.decision_reason].filter(Boolean).map(t => t.trim().replace(/([^.!?])$/, '$1.')).join(' '))}</p>${expl.recommended_action ? `<p class="note">Next: ${esc(expl.recommended_action)}</p>` : ''}` : ''}
+    </div></section>
+
+  <section class="panel sec"><h2>The invoice, as read <small>green: passes · amber: flagged · red: fails</small></h2><div class="pages">
+    ${[...pages.values()].map(p => `<div class="pg"><img src="${esc(p.url)}" alt="Page ${p.page + 1}">
+      ${(bx?.boxes || []).filter(b => b.page === p.page).map(b => { const s = status[b.key]?.status; const c = s === 'fail' ? 'fail' : s === 'warn' ? 'warn' : '';
+        const [x0, y0, x1, y1] = b.box; return `<div class="b ${c}" style="left:${x0 * 100}%;top:${y0 * 100}%;width:${(x1 - x0) * 100}%;height:${(y1 - y0) * 100}%"><span>${esc(LABEL[b.key] || b.key)}</span></div>`; }).join('')}</div>`).join('')}
+  </div></section>
+
+  <div class="grid g2 sec">
+    <section class="panel"><h2>Checks against the books <small>${fails.length} failed · ${warns.length} flagged</small></h2>
+      <table><tbody>${checks.map(c => `<tr><td class="${ST[c.status][1]}">${ST[c.status][0]}</td><td>${esc(c.label)}${c.hard ? ' <span class="note">hard rule</span>' : ''}${(c.status === 'fail' || c.status === 'warn') && c.detail ? `<div class="note">${esc(c.detail)}</div>` : ''}</td></tr>`).join('')}</tbody></table></section>
+    <section class="panel"><h2>Fields <small>${Object.keys(inv.corrections || {}).length ? 'some corrected by a reviewer' : 'as extracted'}</small></h2>
+      <table><thead><tr><th>Field</th><th>Value</th><th>Source</th><th>Check</th>${truth ? '<th>Label</th>' : ''}</tr></thead><tbody>
+      ${(ex?.fields || []).map(f => { const s = status[f.key]?.status; const gt = truth?.fields?.[f.key];
+        return `<tr><td>${esc(f.label)}</td><td>${val(f.value)}</td><td class="note">${esc(f.source || '')}</td><td class="${s === 'fail' ? 'bad' : s === 'warn' ? 'wrn' : s === 'ok' ? 'ok' : 'na'}">${{ ok: '✓', fail: '✗', warn: '!' }[s] || '–'}</td>${truth ? `<td class="${gt?.match ? 'ok' : 'bad'}">${gt ? (gt.match ? '✓' : '✗') : ''}</td>` : ''}</tr>`; }).join('')}
+      </tbody></table></section>
+  </div>
+
+  <section class="panel sec"><h2>Risk model <small>TabPFN v2, in context</small></h2>
+    ${pf ? `<p style="margin:0">P(not pay) = <b>${fmtP(pf.p)}</b> · ${esc(pf.note)}</p>
+      <p class="note">Conditioned on ${pf.n_train} labelled invoices (${pf.n_pay} pay, ${pf.n_not_pay} not pay${pf.n_reviewed ? `, ${pf.n_reviewed} from reviews` : ''}) over ${pf.n_features} features · ${esc(pf.device)} · ${fmtMs(pf.ms)}. Thresholds: pay below ${pf.thresholds.low}, not pay above ${pf.thresholds.high}, Apertus judges in between.</p>`
+      : '<p class="note">Not available for this run.</p>'}
+    ${dec?.judge ? `<p><b>Apertus adjudication:</b> ${esc(dec.judge.decision)} (${esc(dec.judge.confidence)}). ${esc(dec.judge.rationale || '')}</p>` : ''}
+  </section>
+
+  <section class="panel sec"><h2>Apertus, structured responses <small>${calls.length} call${calls.length === 1 ? '' : 's'}</small></h2>
+    ${calls.map(c => `<p style="margin:10px 0 4px"><b>${esc(c.purpose)}</b> <span class="note">${c.replay ? 'replayed from the batch run cache' : c.cached ? 'cache hit' : fmtMs(c.ms)}</span></p><pre>${esc(typeof c.response === 'string' ? tidy(c.response) : JSON.stringify(c.response, null, 2))}</pre>`).join('')}
+    ${expl?.fields?.length ? `<p style="margin:10px 0 4px"><b>Explanation, per field</b></p><table><tbody>${expl.fields.map(x => `<tr><td>${esc(LABEL[x.field] || x.field)}</td><td class="${x.verdict === 'incorrect' ? 'bad' : 'wrn'}">${esc(x.verdict)}</td><td>${esc(x.reason)}${x.evidence ? `<div class="note">Evidence: ${esc(x.evidence)}</div>` : ''}</td></tr>`).join('')}</tbody></table>` : ''}
+  </section>
+
+  <section class="panel sec"><h2>History <small>every action, with who and why</small></h2>
+    <table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Reason / detail</th></tr></thead><tbody>
+    ${d.actions.map(a => `<tr><td class="mono">${esc(when(a.at))}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td><td>${esc(a.reason || '')}${a.action === 'fields corrected' ? `<div class="note">${Object.entries(a.detail).map(([k, v]) => `${esc(LABEL[k] || k)}: ${esc(v.before ?? '—')} → ${esc(v.after ?? '—')}`).join('; ')}</div>` : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="note">No action yet.</td></tr>'}
+    </tbody></table></section>
+  <p class="note sec">PrismAI accounts payable desk · this report is generated from the stored run (${esc(when(d.run.created_at))}) and the workspace history.</p>`;
+})();
+</script>
+</body></html>

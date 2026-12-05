@@ -51,6 +51,59 @@ def parse_amount(s) -> float | None:
         return None
 
 
+# Lines of a totals block that are neither subtotal, VAT nor total (real invoices; never in the training set).
+# kind: discount (lowers the VAT base), charge (raises it: shipping, fees), rounding (CHF 5-Rappen, after VAT),
+#       deposit (already paid: lowers the amount still due, not the invoice total), early (Skonto offered for
+#       early payment: not deducted from the total at all).
+_ADJ_KIND = [
+    ("carry", r"[üu]e?bertrag|vortrag|carried forward|brought forward|balance forward|(?<![a-z])report(?![a-z])|"
+              r"[àa] reporter|riporto|da riportare|transporto"),   # page subtotal of a multi-page invoice
+    ("early", r"skonto|escompte|sconto per pagamento|early.?payment|cash discount|bei zahlung innert|if paid within|"
+              r"en cas de paiement|se pagat"),
+    ("deposit", r"anzahlung|akonto|a.?conto|vorauszahlung|teilzahlung|bereits bezahlt|bezahlt am|erhalten|acompte|"
+                r"d[ée]j[àa] pay|avance|acconto|anticipo|gi[àa] pagat|deposit|advance|already paid|paid on|prepay"),
+    ("rounding", r"rundung|gerundet|arrondi|arrotondament|rounding|rounded"),
+    ("discount", r"rabatt|nachlass|abzug|abz[üu]glich|reduktion|preisreduktion|gutschrift|remise|rabais|r[ée]duction|"
+                 r"ristorno|sconto|riduzione|discount|rebate|reduction|(?<![a-z])(?:less|minus|credit)(?![a-z])"),
+    ("charge", r"versand|porto|fracht|transport|lieferkosten|zuschlag|geb[üu]hr|pauschale|verpackung|frais|(?<![a-z])port(?![a-z])|"
+               r"emballage|spese|spedizione|trasporto|imballaggio|supplement|surcharge|shipping|freight|delivery|"
+               r"handling|packaging|(?<![a-z])fees?(?![a-z])"),
+]
+_NEGATIVE_KINDS = {"discount", "deposit", "early"}
+
+
+def adjustment_kind(label: str | None) -> str:
+    t = unicodedata.normalize("NFKC", str(label or "")).lower()
+    for kind, pat in _ADJ_KIND:
+        if re.search(pat, t):
+            return kind
+    return "other"
+
+
+def signed_amount(s, kind: str | None = None) -> float | None:
+    """Amount with its sign: '-148.15', '− 148.15', '148.15-' (SAP), '(148.15)', or a deduction word in the label.
+    '3'203.--' is 3203.00, not a negative. kind: adjustment_kind of the label, when known."""
+    if s is None:
+        return None
+    if isinstance(s, (int, float)):
+        return float(s)
+    t = unicodedata.normalize("NFKC", str(s)).strip().replace("−", "-")
+    body = re.sub(r"([.,])\s*[-–—]{1,2}(?!\s*\d)", r"\g<1>00", t)    # 'Fr. 235.--' -> 235.00 (not a minus)
+    found = list(re.finditer(r"\d{1,3}(?:['’`´  .,]?\d{3})*(?:[.,]\d{1,2})?(?!\s*%)(?![\d])", body))
+    if not found:
+        return None
+    m = found[-1]                                                   # the amount is the last number, not the '5 %'
+    v = parse_amount(m.group(0))
+    if v is None:
+        return None
+    before, after = body[:m.start()], body[m.end():]
+    neg = bool(re.search(r"[-–](?:\s*(?:chf|eur|fr\.?|€))?\s*$", before, re.I) or re.match(r"\s*[-–]", after)
+               or (re.search(r"\(\s*(?:chf|eur|fr\.?|€)?\s*$", before, re.I) and re.match(r"\s*(?:chf|eur|€)?\s*\)", after, re.I)))
+    if not neg and (kind or adjustment_kind(t)) in _NEGATIVE_KINDS:
+        neg = True
+    return -abs(v) if neg else abs(v)
+
+
 def _ocr_digits(s: str) -> str:
     """OCR confusions inside numbers: 1l'468.33 -> 11'468.33, 2O5.00 -> 205.00."""
     s = re.sub(r"(?<=\d)[:;](?=\d{3}(?:\D|$))", "'", s)  # 9:000.00 -> 9'000.00
@@ -192,7 +245,10 @@ UID_RE = re.compile(r"CHE[\s\-–.]*(\d{3})[\s.,]*(\d{3})[\s.,]*(\d{3})")
 
 
 def clean_uid(s) -> str | None:
-    if not s:
+    """Swiss UID in canonical form. Website addresses, e-mails, IBANs, phone numbers and bare labels that an
+    extraction model sometimes returns for this field give None (see taxid.is_noise)."""
+    from .taxid import is_noise
+    if not s or (is_noise(s) and not UID_RE.search(unicodedata.normalize("NFKC", str(s)).upper())):
         return None
     m = UID_RE.search(unicodedata.normalize("NFKC", str(s)).upper().replace("O", "0"))
     if not m:

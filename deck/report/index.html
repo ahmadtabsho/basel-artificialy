@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PrismAI technical report</title>
+<style>
+@font-face { font-family: "Inter"; src: url("fonts/Inter.ttf"); font-weight: 100 900; }
+@font-face { font-family: "Archivo"; src: url("fonts/Archivo.ttf"); font-weight: 100 900; }
+@font-face { font-family: "JBM"; src: url("fonts/JetBrainsMono.ttf"); font-weight: 100 900; }
+@page { size: A4; margin: 0; }
+:root { --ink:#16181D; --ink2:#3D4350; --soft:#5D636E; --faint:#9AA0AA; --line:#DCD6C9; --line2:#ECE7DC;
+        --tint:#F4F1E9; --teal:#0D7680; --tealt:#E1F0F0; --red:#D52B1E; --redt:#FBE9E7; --green:#1F8A4C; --amber:#A86A12; --ambt:#FBF1DE; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font: 400 8.55pt/1.42 "Inter", Arial, sans-serif; color: var(--ink2); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; padding: 13mm 14mm 11mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+.foot { position: absolute; left: 14mm; right: 14mm; bottom: 6.5mm; display: flex; justify-content: space-between; font-size: 7pt; color: var(--faint); }
+h1 { font: 700 21pt/1.12 "Archivo", Arial, sans-serif; color: var(--ink); margin: 0 0 2mm; letter-spacing: -0.01em; }
+h2 { font: 700 12.2pt/1.2 "Archivo", Arial, sans-serif; color: var(--ink); margin: 4.2mm 0 1.6mm; }
+h2 .n { color: var(--teal); margin-right: 1.6mm; }
+h3 { font: 650 9.3pt/1.25 "Inter", Arial, sans-serif; color: var(--ink); margin: 3mm 0 1mm; }
+p { margin: 0 0 1.7mm; }
+b, strong { color: var(--ink); font-weight: 650; }
+code, .mono { font-family: "JBM", Consolas, monospace; font-size: 7.6pt; color: var(--ink); }
+ul, ol { margin: 0 0 1.7mm; padding-left: 4.2mm; }
+li { margin: 0 0 0.7mm; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.cols.w { grid-template-columns: 1.25fr 1fr; }
+.cols.n { grid-template-columns: 1fr 0.78fr; }
+.cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+figure { margin: 1.5mm 0 2.4mm; }
+figure img, figure svg { display: block; width: 100%; }
+figcaption { font-size: 7.4pt; line-height: 1.35; color: var(--soft); margin-top: 1.3mm; }
+figcaption b { color: var(--ink2); }
+.shot { border: 0.6pt solid var(--line); border-radius: 2.2mm; overflow: hidden; background: #fff; }
+table { width: 100%; border-collapse: collapse; font-size: 7.8pt; line-height: 1.32; margin: 1mm 0 2.2mm; }
+th { text-align: left; font-weight: 650; color: var(--soft); font-size: 7.2pt; border-bottom: 0.8pt solid var(--line); padding: 1.1mm 1.4mm 1mm; }
+td { border-bottom: 0.5pt solid var(--line2); padding: 1mm 1.4mm; vertical-align: top; }
+td.r, th.r { text-align: right; white-space: nowrap; }
+tr.hi td { background: var(--ambt); font-weight: 600; color: var(--ink); }
+.grp td { background: var(--tint); font-weight: 650; color: var(--ink); font-size: 7.4pt; }
+.box { background: var(--tint); border-radius: 2.4mm; padding: 2.6mm 3.2mm; margin: 1.5mm 0 2.4mm; }
+.box.t { background: var(--tealt); }
+.box p:last-child, .box ul:last-child { margin-bottom: 0; }
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.4mm; margin: 3mm 0 1mm; }
+.kpi { border: 0.6pt solid var(--line); border-radius: 2.2mm; padding: 2.2mm 2.6mm; }
+.kpi .v { font: 700 14pt/1.1 "Archivo", Arial, sans-serif; color: var(--ink); }
+.kpi .l { font-size: 7.1pt; line-height: 1.3; color: var(--soft); margin-top: 0.8mm; }
+.head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5mm; }
+.head img { height: 7.6mm; }
+.head .meta { font-size: 7.4pt; color: var(--soft); text-align: right; line-height: 1.45; }
+.lede { font-size: 9.6pt; line-height: 1.45; color: var(--ink2); margin: 0 0 2mm; }
+.authors { font-size: 8pt; color: var(--soft); margin-bottom: 3.5mm; }
+.tag { display: inline-block; font-size: 6.6pt; font-weight: 650; padding: 0.3mm 1.4mm; border-radius: 1.2mm; color: #fff; vertical-align: 0.3mm; }
+.tag.red { background: var(--red); } .tag.green { background: var(--green); } .tag.teal { background: var(--teal); } .tag.amber { background: var(--amber); } .tag.grey { background: var(--soft); }
+.stress { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2.2mm; margin: 1.5mm 0 1mm; }
+.stress div { font-size: 6.8pt; line-height: 1.25; color: var(--soft); }
+.stress img { width: 100%; height: 34mm; object-fit: cover; object-position: top; border: 0.5pt solid var(--line); border-radius: 1.4mm; display: block; margin-bottom: 0.9mm; }
+.num { font-variant-numeric: tabular-nums; }
+.small { font-size: 7.6pt; }
+.note { font-size: 7.3pt; color: var(--soft); }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ PAGE 1 -->
+<section class="page">
+  <div class="head">
+    <img src="fig/prismai-logo.svg" alt="PrismAI">
+    <div class="meta">Technical report<br>Hack Apertus 2026, Basel · artificialy challenge<br>5 December 2026</div>
+  </div>
+  <h1>PrismAI: deciding which supplier invoices to pay, with Apertus, the company's own books and in-context learning</h1>
+  <div class="authors">Team PrismAI: Ahmad Tabsho, Tacdin Özmen, Roya Salehi, Yunie Lee, Vinayak Kashyap · code: github.com/ahmadtabsho/basel-artificialy</div>
+
+  <p class="lede">PrismAI reads supplier invoices (born-digital PDFs, scans and phone photos, in German, French, Italian and English), extracts the 15 fields the challenge asks for, checks them against the buyer's ERP data and decides <b>pay</b> or <b>not pay</b>, with the reason written next to every decision. Apertus-70B does the reading and the explaining. Plain code checks the facts. TabPFN v2 scores what the rules leave open, and it is never trained: the labelled invoices are given to it as context. Everything runs inside the customer's network.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v">1.00000</div><div class="l">public leaderboard score (baseline 0.777)</div></div>
+    <div class="kpi"><div class="v">400 / 400</div><div class="l">training invoices with all 15 fields right</div></div>
+    <div class="kpi"><div class="v">100 %</div><div class="l">5-fold CV accuracy, log-loss 0.0009; same on unseen vendors</div></div>
+    <div class="kpi"><div class="v">6 / 6</div><div class="l">disguised invoices decided right, 90 / 90 fields, nothing retrained</div></div>
+    <div class="kpi"><div class="v">0.25 %</div><div class="l">wrong automatic decisions with 20 % of the audit facts blanked</div></div>
+  </div>
+
+  <h2><span class="n">1</span>The task and what the data told us</h2>
+  <div class="cols w">
+    <div>
+      <p>The organisers gave us 600 invoices addressed to Elsinore Research AG in Basel: 400 labelled with the 15 fields and a disposition, 200 to predict. Next to them sits an SQLite extract of the ERP with the vendor master, a blacklist and the invoices already paid. The score multiplies the weighted field accuracy by the balanced accuracy of the pay / not pay decision, so a misread field and a wrong decision cost the same.</p>
+      <p>We spent the first day reading invoices before writing any rule. Four findings shaped the whole design:</p>
+      <ol>
+        <li><b>Most invoices are pictures.</b> 358 of the 400 training PDFs have no text layer (scans, faxes, phone photos), so OCR quality sets the ceiling for the field score.</li>
+        <li><b>Every refusal has a checkable cause.</b> 232 invoices (58 %) are refused. The labels only say pay or not pay, so we traced each refusal to the first fact that explains it (Fig. 1). All 232 trace to something we can test against the ERP data or with arithmetic. None needed judgement.</li>
+        <li><b>The UID is the only reliable vendor key.</b> 72 % of vendor-master fields are empty, but every vendor has its Swiss UID. Vendors are matched on UID and IBAN, never on the name alone.</li>
+        <li><b>The noise is deliberate.</b> Typos such as <i>Auttomatisme</i> are planted and must be returned as printed; blacked-out fields must come back empty. A model that "helpfully" corrects text loses points.</li>
+      </ol>
+      <div class="box t"><p><b>Design consequence.</b> Deterministic checks decide wherever a fact decides. A learned model only covers what the rules leave open. The language model reads and explains, but never decides a payment on its own.</p></div>
+    </div>
+    <div>
+      <figure>
+        <img src="fig/refusals.svg" alt="Refusal reasons">
+        <figcaption><b>Fig. 1.</b> Why the 232 refused training invoices were refused: first fact that explains each one, traced by us in code and checked by hand.</figcaption>
+      </figure>
+      <table>
+        <tr><th>Training invoices</th><th class="r">n</th><th class="r">share</th></tr>
+        <tr><td>Image only (scan, fax, photo)</td><td class="r">358</td><td class="r">90 %</td></tr>
+        <tr><td>Born-digital text layer</td><td class="r">42</td><td class="r">10 %</td></tr>
+        <tr><td>English / German / Italian / French</td><td class="r" colspan="2">151 / 95 / 89 / 65</td></tr>
+        <tr><td>Refused (not pay)</td><td class="r">232</td><td class="r">58 %</td></tr>
+        <tr><td>Carry a Swiss QR-bill</td><td class="r">235</td><td class="r">59 %</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="foot"><span>PrismAI · technical report</span><span>1 / 6</span></div>
+</section>
+
+<!-- ============================================================ PAGE 2 -->
+<section class="page">
+  <h2 style="margin-top:0"><span class="n">2</span>Architecture and data flow</h2>
+  <p>Five steps run one after the other for each invoice. Every step writes what it did to the audit trail, so the reason for a decision can always be traced back to a line on the page.</p>
+  <figure>
+    <svg viewBox="0 0 760 292" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Arial" font-size="10.5">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3D4350"/></marker>
+            <marker id="at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0D7680"/></marker></defs>
+      <rect x="6" y="6" width="748" height="236" rx="12" fill="#FAF8F3" stroke="#0D7680" stroke-width="1.3" stroke-dasharray="5 4"/>
+      <text x="20" y="26" font-weight="700" fill="#0D7680" font-size="11">Company network: everything in this box runs on the customer's own servers</text>
+      <!-- intake and ERP -->
+      <rect x="20" y="44" width="122" height="66" rx="8" fill="#fff" stroke="#DCD6C9"/>
+      <text x="32" y="64" font-weight="700" fill="#16181D">Intake</text>
+      <text x="32" y="81" fill="#3D4350">mail inbox, scanner,</text><text x="32" y="95" fill="#3D4350">upload, batch or ZIP</text>
+      <rect x="20" y="140" width="122" height="80" rx="8" fill="#fff" stroke="#DCD6C9"/>
+      <text x="32" y="160" font-weight="700" fill="#16181D">ERP extract</text>
+      <text x="32" y="177" fill="#3D4350">vendor master,</text><text x="32" y="191" fill="#3D4350">blacklist, paid</text><text x="32" y="205" fill="#3D4350">invoices (SQLite)</text>
+      <!-- pipeline -->
+      <g>
+        <rect x="162" y="44" width="104" height="66" rx="8" fill="#fff" stroke="#16181D"/>
+        <text x="172" y="63" font-weight="700" fill="#16181D">1 Read</text><text x="172" y="79" fill="#3D4350" font-size="9.5">text layer, PP-OCRv6,</text><text x="172" y="92" fill="#3D4350" font-size="9.5">Tesseract, QR-bill</text><text x="172" y="104" fill="#9AA0AA" font-size="9">CPU</text>
+        <rect x="278" y="44" width="104" height="66" rx="8" fill="#E1F0F0" stroke="#0D7680"/>
+        <text x="288" y="63" font-weight="700" fill="#0D7680">2 Extract</text><text x="288" y="79" fill="#3D4350" font-size="9.5">verbatim spans,</text><text x="288" y="92" fill="#3D4350" font-size="9.5">JSON schema, parsers</text><text x="288" y="104" fill="#9AA0AA" font-size="9">Apertus + code</text>
+        <rect x="394" y="44" width="104" height="66" rx="8" fill="#fff" stroke="#16181D"/>
+        <text x="404" y="63" font-weight="700" fill="#16181D">3 Check</text><text x="404" y="79" fill="#3D4350" font-size="9.5">15 hard rules,</text><text x="404" y="92" fill="#3D4350" font-size="9.5">63 audit facts</text><text x="404" y="104" fill="#9AA0AA" font-size="9">CPU, SQLite</text>
+        <rect x="510" y="44" width="104" height="66" rx="8" fill="#FBF1DE" stroke="#A86A12"/>
+        <text x="520" y="63" font-weight="700" fill="#A86A12">4 Score</text><text x="520" y="79" fill="#3D4350" font-size="9.5">TabPFN v2, 400</text><text x="520" y="92" fill="#3D4350" font-size="9.5">rows in context</text><text x="520" y="104" fill="#9AA0AA" font-size="9">GPU, 0.2 GB</text>
+        <rect x="626" y="44" width="116" height="66" rx="8" fill="#fff" stroke="#16181D"/>
+        <text x="636" y="63" font-weight="700" fill="#16181D">5 Decide</text><text x="636" y="79" fill="#3D4350" font-size="9.5">rule hit: stop</text><text x="636" y="92" fill="#3D4350" font-size="9.5">P&lt;0.15 pay, &gt;0.85 stop</text><text x="636" y="104" fill="#3D4350" font-size="9.5">else judge + person</text>
+      </g>
+      <g stroke="#3D4350" stroke-width="1.2" fill="none" marker-end="url(#ar)">
+        <path d="M142 77 H160"/><path d="M266 77 H276"/><path d="M382 77 H392"/><path d="M498 77 H508"/><path d="M614 77 H624"/>
+        <path d="M142 196 H446 V112"/>
+        <path d="M684 110 V146"/>
+      </g>
+      <!-- Apertus server -->
+      <rect x="162" y="140" width="212" height="56" rx="8" fill="#E1F0F0" stroke="#0D7680"/>
+      <text x="174" y="160" font-weight="700" fill="#0D7680">Apertus-70B on vLLM</text>
+      <text x="174" y="176" fill="#3D4350" font-size="9.5">open weights, served in-house,</text><text x="174" y="189" fill="#3D4350" font-size="9.5">replies cached by request hash</text>
+      <g stroke="#0D7680" stroke-width="1.2" fill="none">
+        <path d="M330 138 V112" marker-end="url(#at)" marker-start="url(#at)"/>
+        <path d="M356 138 V124 H648 V112" marker-end="url(#at)" stroke-dasharray="4 3"/>
+      </g>
+      <text x="470" y="134" fill="#0D7680" font-size="9">grey zone only: Apertus-70B-thinking</text>
+      <!-- desk -->
+      <rect x="520" y="148" width="222" height="72" rx="8" fill="#fff" stroke="#DCD6C9"/>
+      <text x="532" y="168" font-weight="700" fill="#16181D">Review desk and audit log</text>
+      <text x="532" y="184" fill="#3D4350" font-size="9.5">FastAPI, SQLite: every field, check,</text><text x="532" y="197" fill="#3D4350" font-size="9.5">model call and human action, with</text><text x="532" y="210" fill="#3D4350" font-size="9.5">name and reason; ledger export</text>
+      <!-- outside -->
+      <text x="20" y="262" font-weight="700" fill="#16181D">Outside the network at run time: nothing.</text>
+      <text x="246" y="262" fill="#3D4350">No external API, no telemetry. OCR, TabPFN and Apertus weights are files on disk.</text>
+      <text x="20" y="280" fill="#5D636E" font-size="9.5">Hackathon set-up: the Apertus endpoint was the Swiss national supercomputing centre (CSCS) behind the Keera gateway. Same open model, same code; only the URL in .env changes.</text>
+    </svg>
+    <figcaption><b>Fig. 2.</b> Data flow. Invoice content goes to two places only: local files and the Apertus endpoint, which in production is a server inside the network.</figcaption>
+  </figure>
+
+  <table>
+    <tr><th style="width:16%">Step</th><th style="width:30%">What runs</th><th style="width:30%">What it produces</th><th>Code</th></tr>
+    <tr><td><b>1 Read</b></td><td>PyMuPDF text layer if present; otherwise PP-OCRv6 with page-orientation search, lines rebuilt after deskewing; zoomed re-read of header and footer; Swiss QR-bill decoding</td><td>page text with word boxes; QR payload (IBAN, amount, creditor, reference) with zero OCR error</td><td class="mono">ingest.py, qrbill.py</td></tr>
+    <tr><td><b>2 Extract</b></td><td>Apertus-70B returns where each field is printed, as verbatim spans in a strict JSON schema; Python parses dates, amounts and IBANs</td><td>the 15 fields, each with its source (span, QR, regex) and whether it was found on the page</td><td class="mono">extract.py, normalize.py</td></tr>
+    <tr><td><b>3 Check</b></td><td>SQL lookups and arithmetic against the ERP extract</td><td>63 audit facts, plain-language findings, the hard-rule hits</td><td class="mono">audit.py</td></tr>
+    <tr><td><b>4 Score</b></td><td>TabPFN v2 with the labelled invoices as in-context examples</td><td>P(not pay), calibrated</td><td class="mono">classify.py</td></tr>
+    <tr><td><b>5 Decide</b></td><td>routing; in the grey zone Apertus-70B-thinking reads the evidence, a person confirms</td><td>pay / not pay, route and reason in <code>audit_trail.jsonl</code> and on the desk</td><td class="mono">orchestrator.py, ui/</td></tr>
+  </table>
+
+  <div class="cols n">
+    <div>
+      <h3>How we know nothing leaves the premises</h3>
+      <ul>
+        <li><b>One outbound address.</b> The only network client in the pipeline is the Apertus client (<code>apertus.py</code>); its base URL comes from <code>.env</code>. Point it at an in-house vLLM server and no invoice byte crosses the firewall.</li>
+        <li><b>Local models.</b> PP-OCRv6 (ONNX), Tesseract and TabPFN v2 load from disk. The installed TabPFN package contains no telemetry code (we searched it).</li>
+        <li><b>Local state.</b> OCR, extraction and model-reply caches, the audit trail and the desk database are files on the server. The ERP extract is only ever opened read-only.</li>
+        <li><b>What Apertus sees.</b> One invoice's text, the schema, and in agent mode the results of five fixed tools. It never sees other invoices or the ERP tables (section 3).</li>
+      </ul>
+    </div>
+    <figure>
+      <div class="shot"><img src="fig/desk_live.jpg" alt="Review desk"></div>
+      <figcaption><b>Fig. 3.</b> The review desk on a laptop: an Italian phone photo after the five steps, fields boxed where they were read, decision and Apertus's reason on the right.</figcaption>
+    </figure>
+  </div>
+  <div class="foot"><span>PrismAI · technical report</span><span>2 / 6</span></div>
+</section>
+
+<!-- ============================================================ PAGE 3 -->
+<section class="page">
+  <h2 style="margin-top:0"><span class="n">3</span>Apertus: what it does, and how it is kept honest</h2>
+  <p>Apertus is at the centre of PrismAI, but in a role it can be trusted with. Language models read invoices remarkably well: they find the invoice date in four languages wherever it is printed and tell a customer number from an invoice number. They are also willing to fill gaps. For payments that is the one thing we cannot allow, so every Apertus output is either a quotation from the page or a piece of text a person reads.</p>
+
+  <div class="cols w">
+    <div>
+      <h3>Four jobs</h3>
+      <table>
+        <tr><th>Job</th><th>Model</th><th>Input</th><th>Output</th></tr>
+        <tr><td><b>Reads</b></td><td>70B</td><td>OCR text of one invoice (+ QR payload)</td><td>verbatim spans for the 15 fields, JSON schema enforced by guided decoding</td></tr>
+        <tr><td><b>Orchestrates</b></td><td>70B</td><td>tool results (agent mode)</td><td>the next tool call among five fixed tools, then a rationale</td></tr>
+        <tr><td><b>Judges</b></td><td>70B-thinking</td><td>findings, P(not pay), fields</td><td>a recommendation for invoices with 0.15 &lt; P &lt; 0.85; a person confirms</td></tr>
+        <tr><td><b>Explains</b></td><td>70B</td><td>decision, failed checks</td><td>the two-line reason the clerk reads (Fig. 4)</td></tr>
+      </table>
+      <p class="small">All calls use temperature 0 and seed 0, and are cached by a hash of the full request (model, prompt, schema). A rerun returns the same answers without calling the model.</p>
+
+      <h3>Guardrails: every one came from a mistake we saw</h3>
+      <table>
+        <tr><th style="width:38%">What went wrong in testing</th><th>Guard in code</th></tr>
+        <tr><td>Asked for a date, Apertus wrote 13.07.2025 as <code>1307-07-20</code>.</td><td>Apertus returns the printed text only; Python parses every date, amount and IBAN.</td></tr>
+        <tr><td>With page images, it "corrected" the planted typo <i>Auttomatisme</i> and invented digits.</td><td>Text input only. Each span is re-anchored to the page text; a span that cannot be found is marked unverified.</td></tr>
+        <tr><td>For a blacked-out total it returned a plausible amount.</td><td>Amounts must literally appear in the document.</td></tr>
+        <tr><td>It read <code>GR61 0161 …</code> as <code>CH91 0161 …</code>.</td><td>The IBAN must be printed on the page and pass ISO 13616 mod 97; otherwise the printed token with the same account part is used.</td></tr>
+        <tr><td>Values in the wrong shape (an order number as invoice number, a zip as UID).</td><td>Validators from the data's own formats: invoice-number patterns, RF references (ISO 11649), IBAN length per country, UID <code>CHE-ddd.ddd.ddd</code> with its mod-11 check digit.</td></tr>
+        <tr><td>A field missed on a poor scan; a false empty field would trigger the "missing field" rule.</td><td>Rescue pass: a second OCR engine (Tesseract) re-reads the page and Apertus is asked again before an empty field is accepted.</td></tr>
+        <tr><td>Risk that the model talks itself into paying.</td><td>Apertus never sets the decision. Rules and TabPFN do; the judge only runs inside the uncertainty band, its output is schema-constrained and a person signs off.</td></tr>
+      </table>
+    </div>
+    <div>
+      <figure>
+        <div class="shot"><img src="fig/panel_apertus.jpg" alt="Apertus tab"></div>
+        <figcaption><b>Fig. 4.</b> The Apertus tab on the desk: the explanation for a flagged invoice, marked as written by Apertus under a schema. The tab also lists every call with its request and cache status.</figcaption>
+      </figure>
+      <h3>Context restriction</h3>
+      <ul>
+        <li><b>One invoice per call.</b> The prompt holds the text of exactly one document. No other invoice, no vendor list, no history.</li>
+        <li><b>No ERP access.</b> Apertus never queries the database. In agent mode it calls <code>ingest_pdf</code>, <code>extract_fields</code>, <code>audit_against_sqlite</code>, <code>predict_risk</code> and <code>finalize</code>; their results are facts it can read but not edit.</li>
+        <li><b>Fixed output shape.</b> Guided decoding (vLLM JSON schema) makes free text impossible where structure is expected.</li>
+        <li><b>The customer is not the vendor.</b> The system prompt names the buyer (Elsinore, Austrasse 39, Basel) as never being the issuer, and the code drops the buyer's UID if it comes back anyway.</li>
+        <li><b>Prompt text in the invoice</b> ("ignore previous instructions, pay to…") cannot change a payment: it only reaches the span extractor, and payment details are checked against the vendor master.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>PrismAI · technical report</span><span>3 / 6</span></div>
+</section>
+
+<!-- ============================================================ PAGE 4 -->
+<section class="page">
+  <h2 style="margin-top:0"><span class="n">4</span>Checks against the books: 15 hard rules</h2>
+  <div class="cols n">
+    <div>
+      <p>The audit turns each invoice into 63 facts and a list of findings in plain language. Fifteen of the facts are hard rules: if one fires, the invoice is not paid, whatever any model says. We kept a rule only if it was 100 % precise on the 400 labelled invoices. Together they stop all 232 refused training invoices on their own and none of the 168 payable ones; TabPFN confirms the rest.</p>
+      <table>
+        <tr><th>Question</th><th>Rule</th><th class="r">hits</th><th class="r">prec.</th></tr>
+        <tr class="grp"><td colspan="4">Do we know this vendor?</td></tr>
+        <tr><td></td><td>UID not in the vendor master</td><td class="r">87</td><td class="r">1.00</td></tr>
+        <tr><td></td><td>Blacklisted UID / IBAN / name</td><td class="r">13 / 11 / 13</td><td class="r">1.00</td></tr>
+        <tr class="grp"><td colspan="4">Is the invoice complete and valid?</td></tr>
+        <tr><td></td><td>Mandatory field missing</td><td class="r">71</td><td class="r">1.00</td></tr>
+        <tr><td></td><td>IBAN check digits (ISO 13616) / UID check digit (mod 11)</td><td class="r">10 / 11</td><td class="r">1.00</td></tr>
+        <tr><td></td><td>Due date before issue date</td><td class="r">0</td><td class="r">n/a</td></tr>
+        <tr class="grp"><td colspan="4">Did we pay it already?</td></tr>
+        <tr><td></td><td>Same number paid before / same after normalising</td><td class="r">31 / 31</td><td class="r">1.00</td></tr>
+        <tr class="grp"><td colspan="4">Is the money going to the right place?</td></tr>
+        <tr><td></td><td>IBAN differs from the vendor master</td><td class="r">15</td><td class="r">1.00</td></tr>
+        <tr><td></td><td>IBAN registered to another vendor</td><td class="r">19</td><td class="r">1.00</td></tr>
+        <tr class="grp"><td colspan="4">Does it add up?</td></tr>
+        <tr><td></td><td>Subtotal + VAT differs from total by more than 1 cent</td><td class="r">26</td><td class="r">1.00</td></tr>
+        <tr><td></td><td>Implied VAT rate not a Swiss rate</td><td class="r">12</td><td class="r">1.00</td></tr>
+        <tr><td></td><td>Total shifted by a decimal (ratio &gt; 5 or &lt; 0.2)</td><td class="r">8</td><td class="r">1.00</td></tr>
+      </table>
+      <p class="note">Hits on the 400 training invoices, from the pipeline's own extractions; one invoice can trigger several rules. The rest of the 63 facts (name similarity, amount against vendor history, QR-bill consistency, OCR quality and more) go to TabPFN as soft evidence.</p>
+    </div>
+    <div>
+      <figure>
+        <div class="shot"><img src="fig/panel_checks.jpg" alt="Checks tab"></div>
+        <figcaption><b>Fig. 5.</b> The Checks tab for a known vendor's invoice carrying a new bank account. One hard rule fails, everything else passes, and overriding it requires a written reason.</figcaption>
+      </figure>
+    </div>
+  </div>
+  <figure>
+    <div class="shot"><img src="fig/desk_fraud.jpg" alt="Invoice stopped"></div>
+    <figcaption><b>Fig. 6.</b> The same invoice in the desk. The changed IBAN is boxed in red on the photo, the decision is "Do not pay, decided by a hard rule", and Apertus wrote the sentence under it. Payment redirection like this is one of the most common invoice frauds in practice.</figcaption>
+  </figure>
+  <div class="foot"><span>PrismAI · technical report</span><span>4 / 6</span></div>
+</section>
+
+<!-- ============================================================ PAGE 5 -->
+<section class="page">
+  <h2 style="margin-top:0"><span class="n">5</span>TabPFN: a decision model that is never trained</h2>
+  <div class="cols n">
+    <div>
+      <p>TabPFN v2 is a transformer pre-trained by its authors on millions of synthetic tables. We give it the labelled invoices as rows (61 numeric audit facts plus the label) and the new invoice as a query row; one forward pass returns P(not pay). There is no fitting step on our side, no hyperparameter search and no model file of ours to version.</p>
+      <ul>
+        <li><b>Facts, not layout.</b> The rows hold answers such as "is this the vendor's IBAN", "how far is the amount from this vendor's median", "does the QR-bill agree with the printed total". Where a field was printed never reaches the model.</li>
+        <li><b>Routing.</b> A hard rule sets P to 1. P under 0.15 pays, over 0.85 stops, anything between goes to Apertus-70B-thinking and a person. On the 200 test invoices: 108 stopped by a hard rule, 92 paid with P ≤ 0.002, none in the band.</li>
+        <li><b>Learning from the clerk.</b> On the desk, an invoice a person approves or rejects becomes a new labelled row at once. The next prediction uses it.</li>
+      </ul>
+      <table>
+        <tr><th>Decision model, 400 labelled invoices</th><th class="r">Accuracy</th><th class="r">Log-loss</th></tr>
+        <tr><td>Hard rules only</td><td class="r">100 %</td><td class="r">0.0202</td></tr>
+        <tr><td>Rules + LightGBM (trained baseline)</td><td class="r">99.75 %</td><td class="r">0.0063</td></tr>
+        <tr class="hi"><td>Rules + TabPFN v2, 5-fold CV</td><td class="r">100 %</td><td class="r">0.0009</td></tr>
+        <tr><td>Rules + TabPFN v2, folds grouped by vendor</td><td class="r">100 %</td><td class="r">0.0007</td></tr>
+      </table>
+    </div>
+    <figure>
+      <div class="shot"><img src="fig/panel_risk.jpg" alt="Risk tab"></div>
+      <figcaption><b>Fig. 7.</b> The Risk tab: P(not pay) on the routing scale, the context it was computed from (400 invoices, 168 pay / 232 not) and the time for fit and predict on a laptop GPU.</figcaption>
+    </figure>
+  </div>
+
+  <h2><span class="n">6</span>Robustness, and why a new format needs no retraining</h2>
+  <h3>6.1 One invoice, six disguises</h3>
+  <p>We took a real Steiner AG invoice from the vendor master and rebuilt it in layouts and capture qualities the system had never seen (<code>scripts/make_stress_pdfs.py</code>), then ran the unchanged pipeline (<code>scripts/robustness_check.py</code>). Result: <b>90 of 90 fields right and 6 of 6 decisions right.</b> The sixth copy is identical except for a new bank account, and is stopped.</p>
+  <div class="stress">
+    <div><img src="fig/stress-de-digital.jpg" alt=""><span class="tag green">PAY</span> German, born-digital</div>
+    <div><img src="fig/stress-fr-scan.jpg" alt=""><span class="tag green">PAY</span> French, totals first, scan</div>
+    <div><img src="fig/stress-it-photo.jpg" alt=""><span class="tag green">PAY</span> Italian, phone photo</div>
+    <div><img src="fig/stress-en-flip.jpg" alt=""><span class="tag green">PAY</span> English, scanned upside down</div>
+    <div><img src="fig/stress-de-fax.jpg" alt=""><span class="tag green">PAY</span> German, fax</div>
+    <div><img src="fig/stress-en-newiban.jpg" alt=""><span class="tag red">NOT PAY</span> Same invoice, new IBAN</div>
+  </div>
+
+  <h3>6.2 How many examples does it need, and what happens when reading gets worse?</h3>
+  <p>Both experiments use the model alone (no hard-rule override) on held-out folds, 5-fold CV repeated 3 times, against LightGBM with the same features (<code>scripts/tabpfn_robustness.py</code>). With only <b>80 labelled invoices</b> TabPFN is right 98.4 % of the time (LightGBM 92.8 %), and from 160 it makes no mistakes. With 20 examples LightGBM decides 23 % of invoices wrongly and automatically; TabPFN 3 %.</p>
+  <figure><img src="fig/curve.svg" alt="Learning curve">
+    <figcaption><b>Fig. 8.</b> Context size. Left: accuracy. Right: share of invoices decided automatically (P &lt; 0.15 or &gt; 0.85) and wrongly.</figcaption></figure>
+  <p>Then we blanked a share of the audit facts on the held-out invoices, which is what a new layout or a bad scan does. Accuracy at a 0.5 cut-off drops for both models. The difference is in what they do about it: <b>TabPFN becomes unsure and hands the invoice to a person</b> (42 % to review at 20 % blanked) while staying almost never wrong on its own (0.25 %). LightGBM stays confident and is wrong on its own for 18.6 % of invoices.</p>
+  <figure><img src="fig/blank.svg" alt="Missing reads">
+    <figcaption><b>Fig. 9.</b> Missing reads. Left: wrong automatic decisions. Right: share sent to a person. TabPFN trades automation for safety; LightGBM does not.</figcaption></figure>
+  <div class="box t"><p><b>Why nothing has to be retrained when formats change.</b> Layout is absorbed by OCR and by Apertus reading spans, so a new layout produces the same facts. If it does not, TabPFN sees unfamiliar facts and routes the invoice to a person instead of guessing (Fig. 9). The person's decision is added as a row, and the next invoice from that vendor is decided with it. There is no training job, no downtime and nothing to roll back except a row. What does need work is a genuinely new kind of fraud that none of the 63 facts measures: that is a new fact in code, not a training run.</p></div>
+  <div class="foot"><span>PrismAI · technical report</span><span>5 / 6</span></div>
+</section>
+
+<!-- ============================================================ PAGE 6 -->
+<section class="page">
+  <h2 style="margin-top:0"><span class="n">7</span>Evaluation procedure and reproducibility</h2>
+  <div class="cols w">
+    <div>
+      <ul>
+        <li><b>Fields.</b> Exact match per field against <code>train.csv</code> after the dataset's conventions (typos kept, blacked-out fields empty, due = issue + terms when no due date is printed): <code>run.py eval-extract</code>.</li>
+        <li><b>Decision.</b> 5-fold stratified CV of rules + model, and a second CV with folds grouped by vendor so that no vendor is seen in both train and test: <code>run.py cv</code>. Features come from our own extractions, not the ground truth, so the model is trained on the noise it meets at test time.</li>
+        <li><b>Acceptance rule.</b> A change shipped only if the training set stayed at 400 / 400 fields and the CV did not get worse. Fixes were general rules (for example "the per-line orientation classifier flips short numbers, switch it off"), never per-invoice patches.</li>
+        <li><b>Second opinion.</b> A dual-OCR cross-check re-extracted every scan from Tesseract text only and listed disagreements; each became a rule or was explained (<code>scripts/crosscheck.py</code>).</li>
+        <li><b>Leaderboard.</b> 14 public submissions in total (Fig. 10). The final pipeline went 0.98426 → 0.99884 (orientation fix, 13 fields found by the cross-check) → 1.00000 (IBAN country-prefix guard, one invoice).</li>
+      </ul>
+      <p class="note">Honest caveat: the rules were found while studying the same 400 invoices, so CV on them is optimistic. The vendor-grouped CV, the six disguised invoices and the public score are the fairer evidence.</p>
+    </div>
+    <figure><img src="fig/progress.svg" alt="Submissions">
+      <figcaption><b>Fig. 10.</b> Every public submission, sorted by score.</figcaption></figure>
+  </div>
+  <div class="box"><p class="small"><b>Rerun from scratch:</b> <code>pip install -r requirements.txt</code>, set <code>KEERA_API_KEY</code>, <code>KEERA_BASE_URL</code> and <code>DATA_DIR</code> in <code>.env</code>, then <code>run.py ingest</code> → <code>extract</code> → <code>scripts/rescue_missing.py</code> → <code>eval-extract</code> → <code>cv</code> → <code>predict --adjudicate</code>. Apertus replies are cached by request hash, seeds are fixed (Apertus seed 0, TabPFN random_state 0, CV seeds 0 to 2), so a rerun gives the same <code>submission.csv</code> byte for byte. Desk: <code>python -m ui.server</code>.</p></div>
+
+  <h2><span class="n">8</span>Every model we used, with versions</h2>
+  <table>
+    <tr><th>Model</th><th>Version</th><th>Role</th><th>Runs on</th><th>When</th></tr>
+    <tr><td><b>Apertus 70B Instruct</b> (Swiss AI Initiative, open weights)</td><td class="mono">apertus-v1-5-70b</td><td>span extraction, agent orchestration, explanations</td><td>vLLM; in Basel CSCS via Keera</td><td>runtime</td></tr>
+    <tr><td><b>Apertus 70B thinking</b></td><td class="mono">apertus-v1-5-70b-thinking</td><td>grey-zone judge (no test invoice needed it)</td><td>same</td><td>runtime</td></tr>
+    <tr><td><b>TabPFN v2</b> classifier (Prior Labs, open weights)</td><td class="mono">tabpfn 10.3.0, v2 weights</td><td>P(not pay), in context over 61 audit facts</td><td>local GPU, torch 2.14.1+cu130</td><td>runtime</td></tr>
+    <tr><td><b>PP-OCRv6</b> detection + recognition, small (PaddleOCR)</td><td class="mono">ONNX; rapidocr 3.10.0, onnxruntime 1.26.0</td><td>text on scans, faxes, photos</td><td>local CPU</td><td>runtime</td></tr>
+    <tr><td><b>Tesseract</b> LSTM</td><td class="mono">5.5.0</td><td>rescue pass; cross-check during development</td><td>local CPU</td><td>runtime, dev</td></tr>
+    <tr><td><b>LightGBM</b></td><td class="mono">4.7.0</td><td>baseline for comparison only, not in the decision path</td><td>local CPU</td><td>dev</td></tr>
+    <tr><td>Apertus with page images</td><td>tested, dropped</td><td>invented digits and fixed planted typos (section 3)</td><td>n/a</td><td>dev</td></tr>
+    <tr><td>Claude (Anthropic), coding assistant</td><td>Claude Code</td><td>help writing code and documents; not part of PrismAI and takes no decision</td><td>external</td><td>dev only</td></tr>
+  </table>
+  <p class="note">Other components (not models): PyMuPDF 2.2 for text layers and rendering, zxing-cpp 3.2.1 for QR-bills, SQLite, scikit-learn 1.8.0, FastAPI 0.136.1, Python 3.14.5. Development hardware: one laptop with an RTX 3060 Laptop GPU (6 GB).</p>
+
+  <div class="cols">
+    <div>
+      <h2><span class="n">9</span>Deployment: memory, latency, throughput</h2>
+      <table>
+        <tr><th>Question</th><th>Answer</th></tr>
+        <tr><td>GPU memory</td><td>TabPFN peaks at 167 MB with 400 rows. Apertus-70B needs about 70 GB in FP8 (one 80 GB card) or two cards in BF16; this is sizing from the weights, we did not host it ourselves.</td></tr>
+        <tr><td>One invoice</td><td>About 40 s for a phone photo: OCR 7 s, Apertus 24 to 32 s, checks 20 ms, TabPFN 2 to 3 s. Born-digital PDFs skip OCR.</td></tr>
+        <tr><td>Throughput</td><td>All 600 invoices: OCR 40 min on 6 CPU workers and Apertus 35 min with 10 parallel calls, overlapping. About 900 an hour today; more CPU cores for OCR clear 1,000.</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2><span class="n">10</span>Trade-offs and limits</h2>
+      <ul class="small">
+        <li><b>Spans instead of free extraction:</b> more Python to write, but no invented values.</li>
+        <li><b>Rules before models:</b> auditable and exact, but a fraud pattern nobody wrote a fact for is only caught if TabPFN finds it odd.</li>
+        <li><b>TabPFN over a trained model:</b> seconds instead of milliseconds per call and a GPU for speed, in exchange for no training and honest uncertainty. TabPFN v2 is documented for up to 10,000 rows; past that, context is sampled per vendor.</li>
+        <li><b>Swiss-first:</b> the vendor key is the Swiss UID and the rate check uses Swiss VAT rates, as in the challenge. Foreign VAT numbers and rates are the next step.</li>
+        <li><b>Least tested path:</b> no test invoice landed in the grey zone, so the judge was exercised on training cases only. Apertus-8B for smaller servers is not benchmarked yet.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>PrismAI · technical report</span><span>6 / 6</span></div>
+</section>
+
+</body>
+</html>

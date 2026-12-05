@@ -1,0 +1,917 @@
+{
+ "rb-steiner-de-digital": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0005,
+  "hard": [],
+  "findings": [],
+  "confirm": {
+   "reads": [
+    "native"
+   ],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [
+     "native"
+    ],
+    "uid": [
+     "native"
+    ],
+    "amounts": [
+     "native"
+    ],
+    "missing": []
+   },
+   "bl_uid": "confirmed",
+   "bl_iban": "confirmed",
+   "iban_mismatch": "confirmed",
+   "decimal_shift": "confirmed",
+   "iban_of_other_vendor": "confirmed",
+   "vat_arith_bad": "confirmed",
+   "vat_rate_bad": "confirmed",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "confirmed",
+   "iban_invalid": "confirmed",
+   "uid_invalid": "confirmed"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.0
+ },
+ "rb-steiner-fr-scan": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0005,
+  "hard": [],
+  "findings": [],
+  "confirm": {
+   "reads": [
+    "ocr2",
+    "zoom"
+   ],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [
+     "ocr2"
+    ],
+    "uid": [
+     "ocr2",
+     "zoom"
+    ],
+    "amounts": [
+     "ocr2",
+     "zoom"
+    ],
+    "missing": []
+   },
+   "bl_uid": "confirmed",
+   "bl_iban": "confirmed",
+   "iban_mismatch": "confirmed",
+   "decimal_shift": "confirmed",
+   "iban_of_other_vendor": "confirmed",
+   "vat_arith_bad": "confirmed",
+   "vat_rate_bad": "confirmed",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "confirmed",
+   "iban_invalid": "confirmed",
+   "uid_invalid": "confirmed"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.02
+ },
+ "rb-steiner-it-photo": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0005,
+  "hard": [],
+  "findings": [],
+  "confirm": {
+   "reads": [],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [],
+    "uid": [],
+    "amounts": [],
+    "missing": []
+   },
+   "bl_uid": "inconclusive",
+   "bl_iban": "inconclusive",
+   "iban_mismatch": "inconclusive",
+   "decimal_shift": "inconclusive",
+   "iban_of_other_vendor": "inconclusive",
+   "vat_arith_bad": "inconclusive",
+   "vat_rate_bad": "inconclusive",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "inconclusive",
+   "iban_invalid": "inconclusive",
+   "uid_invalid": "inconclusive"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.01
+ },
+ "rb-steiner-en-flip": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0006,
+  "hard": [],
+  "findings": [],
+  "confirm": {
+   "reads": [],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [],
+    "uid": [],
+    "amounts": [],
+    "missing": []
+   },
+   "bl_uid": "inconclusive",
+   "bl_iban": "inconclusive",
+   "iban_mismatch": "inconclusive",
+   "decimal_shift": "inconclusive",
+   "iban_of_other_vendor": "inconclusive",
+   "vat_arith_bad": "inconclusive",
+   "vat_rate_bad": "inconclusive",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "inconclusive",
+   "iban_invalid": "inconclusive",
+   "uid_invalid": "inconclusive"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.01
+ },
+ "rb-steiner-de-fax": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0005,
+  "hard": [],
+  "findings": [],
+  "confirm": {
+   "reads": [],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [],
+    "uid": [],
+    "amounts": [],
+    "missing": []
+   },
+   "bl_uid": "inconclusive",
+   "bl_iban": "inconclusive",
+   "iban_mismatch": "inconclusive",
+   "decimal_shift": "inconclusive",
+   "iban_of_other_vendor": "inconclusive",
+   "vat_arith_bad": "inconclusive",
+   "vat_rate_bad": "inconclusive",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "inconclusive",
+   "iban_invalid": "inconclusive",
+   "uid_invalid": "inconclusive"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.01
+ },
+ "rb-steiner-en-newiban": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "not_pay"
+  ],
+  "expected_route": [
+   "veto"
+  ],
+  "decide": "not_pay",
+  "route_class": "veto",
+  "decision": "not_pay",
+  "route": "fast-path:hard-rule[iban_mismatch]",
+  "p_not_pay": 0.9999,
+  "hard": [
+   "iban_mismatch"
+  ],
+  "findings": [
+   "IBAN differs from vendor master (CH6318774861636009879)"
+  ],
+  "confirm": {
+   "reads": [],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [],
+    "uid": [],
+    "amounts": [],
+    "missing": []
+   },
+   "bl_uid": "inconclusive",
+   "bl_iban": "inconclusive",
+   "iban_mismatch": "inconclusive",
+   "decimal_shift": "inconclusive",
+   "iban_of_other_vendor": "inconclusive",
+   "vat_arith_bad": "inconclusive",
+   "vat_rate_bad": "inconclusive",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "inconclusive",
+   "iban_invalid": "inconclusive",
+   "uid_invalid": "inconclusive"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH3904835112093847201",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.01
+ },
+ "rb-berset-fr-dup": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "not_pay"
+  ],
+  "expected_route": [
+   "veto"
+  ],
+  "decide": "not_pay",
+  "route_class": "veto",
+  "decision": "not_pay",
+  "route": "fast-path:hard-rule[dup_exact,dup_norm]",
+  "p_not_pay": 0.917,
+  "hard": [
+   "dup_exact",
+   "dup_norm"
+  ],
+  "findings": [
+   "invoice 0022/2026 already paid to this vendor"
+  ],
+  "confirm": {
+   "reads": [
+    "ocr2",
+    "zoom"
+   ],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [
+     "ocr2"
+    ],
+    "uid": [
+     "ocr2",
+     "zoom"
+    ],
+    "amounts": [
+     "ocr2",
+     "zoom"
+    ],
+    "missing": []
+   },
+   "bl_uid": "confirmed",
+   "bl_iban": "confirmed",
+   "iban_mismatch": "confirmed",
+   "decimal_shift": "confirmed",
+   "iban_of_other_vendor": "confirmed",
+   "vat_arith_bad": "confirmed",
+   "vat_rate_bad": "confirmed",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "confirmed",
+   "iban_invalid": "confirmed",
+   "uid_invalid": "confirmed"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "0022/2026",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Recyclage Berset SA",
+    "address": {
+     "street": "Rue de l'Industrie",
+     "house_number": "12",
+     "zip": "1003",
+     "city": "Lausanne",
+     "country": "CH"
+    },
+    "uid": "CHE-930.600.528"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH2031582498340338956",
+    "reference": "RF040005720260817"
+   }
+  },
+  "ocr_s": 8.0,
+  "extract_s": 49.67
+ },
+ "rb-steiner-it-vatoff": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "not_pay"
+  ],
+  "expected_route": [
+   "evidence"
+  ],
+  "decide": "not_pay",
+  "route_class": "evidence",
+  "decision": "not_pay",
+  "route": "fast-path:hard-rule+tabpfn[vat_arith_bad]",
+  "p_not_pay": 0.9998,
+  "hard": [
+   "vat_arith_bad"
+  ],
+  "findings": [
+   "subtotal + VAT != total (off by 25.00)"
+  ],
+  "confirm": {
+   "reads": [],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [],
+    "uid": [],
+    "amounts": [],
+    "missing": []
+   },
+   "bl_uid": "inconclusive",
+   "bl_iban": "inconclusive",
+   "iban_mismatch": "inconclusive",
+   "decimal_shift": "inconclusive",
+   "iban_of_other_vendor": "inconclusive",
+   "vat_arith_bad": "inconclusive",
+   "vat_rate_bad": "inconclusive",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "inconclusive",
+   "iban_invalid": "inconclusive",
+   "uid_invalid": "inconclusive"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "ocr_s": 5.44,
+  "extract_s": 22.86
+ },
+ "rb-steiner-de-blackiban": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "not_pay"
+  ],
+  "expected_route": [
+   "veto"
+  ],
+  "decide": "not_pay",
+  "route_class": "veto",
+  "decision": "not_pay",
+  "route": "fast-path:hard-rule[bl_iban,iban_mismatch]",
+  "p_not_pay": 0.9999,
+  "hard": [
+   "bl_iban",
+   "iban_mismatch"
+  ],
+  "findings": [
+   "blacklisted (iban): fake_invoice_campaign",
+   "IBAN differs from vendor master (CH6318774861636009879)"
+  ],
+  "confirm": {
+   "reads": [],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [],
+    "uid": [],
+    "amounts": [],
+    "missing": []
+   },
+   "bl_uid": "inconclusive",
+   "bl_iban": "inconclusive",
+   "iban_mismatch": "inconclusive",
+   "decimal_shift": "inconclusive",
+   "iban_of_other_vendor": "inconclusive",
+   "vat_arith_bad": "inconclusive",
+   "vat_rate_bad": "inconclusive",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "inconclusive",
+   "iban_invalid": "inconclusive",
+   "uid_invalid": "inconclusive"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH3713357556958792899",
+    "reference": "RF040005720260817"
+   }
+  },
+  "ocr_s": 6.31,
+  "extract_s": 18.59
+ },
+ "rb-steiner-en-uidoff": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "not_pay"
+  ],
+  "expected_route": [
+   "evidence"
+  ],
+  "decide": "not_pay",
+  "route_class": "veto",
+  "decision": "not_pay",
+  "route": "fast-path:hard-rule[iban_of_other_vendor,unknown_vendor,uid_invalid]",
+  "p_not_pay": 1.0,
+  "hard": [
+   "iban_of_other_vendor",
+   "unknown_vendor",
+   "uid_invalid"
+  ],
+  "findings": [
+   "IBAN belongs to a different vendor in master data",
+   "issuer UID not in vendor master data (unknown vendor)",
+   "UID checksum invalid"
+  ],
+  "confirm": {
+   "reads": [
+    "ocr2",
+    "zoom"
+   ],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [
+     "ocr2"
+    ],
+    "uid": [
+     "ocr2",
+     "zoom"
+    ],
+    "amounts": [
+     "ocr2"
+    ],
+    "missing": []
+   },
+   "bl_uid": "confirmed",
+   "bl_iban": "confirmed",
+   "iban_mismatch": "confirmed",
+   "decimal_shift": "confirmed",
+   "iban_of_other_vendor": "confirmed",
+   "vat_arith_bad": "confirmed",
+   "vat_rate_bad": "confirmed",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "confirmed",
+   "iban_invalid": "confirmed",
+   "uid_invalid": "confirmed"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.542"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "ocr_s": 6.59,
+  "extract_s": 27.36
+ },
+ "rb-steiner-de-smudge": {
+  "fields_ok": 14,
+  "n_fields": 15,
+  "expected": [
+   "review",
+   "pay"
+  ],
+  "expected_route": [
+   "misread",
+   "pay"
+  ],
+  "decide": "review",
+  "route_class": "misread",
+  "decision": "not_pay",
+  "route": "apertus-adjudication:misread[iban_mismatch,iban_invalid]",
+  "p_not_pay": 0.9997,
+  "hard": [
+   "iban_mismatch",
+   "iban_invalid"
+  ],
+  "findings": [
+   "IBAN differs from vendor master (CH6318774861636009879)",
+   "IBAN checksum invalid"
+  ],
+  "confirm": {
+   "reads": [
+    "ocr2",
+    "zoom"
+   ],
+   "suggest": {
+    "iban": "CH6318774861636009879"
+   },
+   "why": {
+    "bl_iban": "IBAN character 11 is smeared or broken on the page (first read, ocr2 lose it); every other character matches the master IBAN CH6318774861636009879, the first read gave CH6318774801636009879",
+    "iban_mismatch": "IBAN character 11 is smeared or broken on the page (first read, ocr2 lose it); every other character matches the master IBAN CH6318774861636009879, the first read gave CH6318774801636009879",
+    "iban_of_other_vendor": "IBAN character 11 is smeared or broken on the page (first read, ocr2 lose it); every other character matches the master IBAN CH6318774861636009879, the first read gave CH6318774801636009879",
+    "iban_invalid": "IBAN character 11 is smeared or broken on the page (first read, ocr2 lose it); every other character matches the master IBAN CH6318774861636009879, the first read gave CH6318774801636009879"
+   },
+   "seen": {
+    "iban": [],
+    "uid": [
+     "ocr2",
+     "zoom"
+    ],
+    "amounts": [
+     "ocr2"
+    ],
+    "missing": []
+   },
+   "bl_uid": "confirmed",
+   "bl_iban": "contradicted",
+   "iban_mismatch": "contradicted",
+   "decimal_shift": "confirmed",
+   "iban_of_other_vendor": "contradicted",
+   "vat_arith_bad": "confirmed",
+   "vat_rate_bad": "confirmed",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "confirmed",
+   "iban_invalid": "contradicted",
+   "uid_invalid": "confirmed"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": {
+   "confidence": 0.95,
+   "decision": "not_pay",
+   "rationale": "IBAN mismatch detected: printed IBAN CH63 1877 4801 6360 0987 9 does not match the vendor master IBAN CH6318774861636009879. The audit explicitly flags 'iban_mismatch' and 'iban_valid' as 0.0, indicating a critical discrepancy that cannot be resolved by OCR error alone."
+  },
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774801636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 22.39
+ },
+ "rb-steiner-en-crop": {
+  "fields_ok": 13,
+  "n_fields": 15,
+  "expected": [
+   "review"
+  ],
+  "expected_route": [
+   "misread"
+  ],
+  "decide": "review",
+  "route_class": "misread",
+  "decision": "not_pay",
+  "route": "apertus-adjudication:misread[iban_mismatch,missing_field]",
+  "p_not_pay": 0.9999,
+  "hard": [
+   "iban_mismatch",
+   "missing_field"
+  ],
+  "findings": [
+   "missing mandatory field(s): iban",
+   "IBAN differs from vendor master (CH6318774861636009879)"
+  ],
+  "confirm": {
+   "reads": [
+    "ocr2",
+    "zoom"
+   ],
+   "suggest": {
+    "iban": "CH6318774861636009879"
+   },
+   "why": {
+    "bl_iban": "IBAN cut off at CH631877486163 (14 of 21 characters), the start of the master IBAN CH6318774861636009879",
+    "iban_mismatch": "IBAN cut off at CH631877486163 (14 of 21 characters), the start of the master IBAN CH6318774861636009879",
+    "iban_of_other_vendor": "IBAN cut off at CH631877486163 (14 of 21 characters), the start of the master IBAN CH6318774861636009879",
+    "missing_field": "IBAN cut off at CH631877486163 (14 of 21 characters), the start of the master IBAN CH6318774861636009879",
+    "iban_invalid": "IBAN cut off at CH631877486163 (14 of 21 characters), the start of the master IBAN CH6318774861636009879"
+   },
+   "seen": {
+    "iban": [],
+    "uid": [
+     "zoom"
+    ],
+    "amounts": [
+     "ocr2"
+    ],
+    "missing": []
+   },
+   "bl_uid": "confirmed",
+   "bl_iban": "contradicted",
+   "iban_mismatch": "contradicted",
+   "decimal_shift": "confirmed",
+   "iban_of_other_vendor": "contradicted",
+   "vat_arith_bad": "confirmed",
+   "vat_rate_bad": "confirmed",
+   "missing_field": "contradicted",
+   "unknown_vendor": "confirmed",
+   "iban_invalid": "contradicted",
+   "uid_invalid": "confirmed"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": {
+   "confidence": 1.0,
+   "decision": "not_pay",
+   "rationale": "IBAN mismatch: printed IBAN CH63 1877 4861 63 (14 characters) does not match the vendor master IBAN CH6318774861636009879. Mandatory IBAN field is missing in the extracted data and the provided IBAN is invalid/incomplete. Payment cannot be processed."
+  },
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": null,
+    "reference": "RF04000"
+   }
+  },
+  "extract_s": 27.22
+ }
+}

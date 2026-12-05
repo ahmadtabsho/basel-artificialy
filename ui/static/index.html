@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invoices · PrismAI</title>
+<link rel="icon" type="image/svg+xml" href="/static/prismai-icon.svg">
+<meta name="description" content="PrismAI accounts payable: every invoice scanned, read by Apertus, checked against the books, scored by TabPFN and decided, with review, approval and an audit trail.">
+<link rel="stylesheet" href="/static/base.css">
+<link rel="stylesheet" href="/static/styles.css">
+<link rel="stylesheet" href="/static/theme.css">
+</head>
+<body class="desk">
+<header class="phead">
+  <div><h1>Invoices</h1><p class="psub" id="headSub">Accounts payable</p></div>
+  <div class="acts">
+    <div class="search hsearch"><span id="icSearch"></span><input class="in" id="docInput" list="docList" placeholder="Search vendor, number, or an id" autocomplete="off" spellcheck="false" aria-label="Search the workspace, or open an invoice by id"><datalist id="docList"></datalist></div>
+    <div class="seg" role="group" aria-label="View">
+      <button id="vSplit" aria-pressed="true" aria-label="Review view" data-v="split"></button>
+      <button id="vTable" aria-pressed="false" aria-label="Table view" data-v="table"></button>
+      <button id="vBoard" aria-pressed="false" aria-label="Board view" data-v="board"></button>
+    </div>
+    <select id="pace" class="in" aria-label="Replay speed"><option value="presenter">Presenter pace</option><option value="normal" selected>Normal pace</option><option value="fast">Fast</option></select>
+    <button class="btn sec" id="go"></button>
+    <label class="btn" for="file" tabindex="0" id="uploadLbl" title="One PDF is read live; several PDFs or a ZIP are read in the background"></label><input id="file" type="file" accept="application/pdf,.pdf,.zip,application/zip" multiple hidden>
+  </div>
+</header>
+
+<div class="tabsrow">
+  <div class="utabs" role="tablist" aria-label="Invoices">
+    <button role="tab" data-tab="mail" aria-selected="true">Inbox <b id="tMailN"></b></button>
+    <button role="tab" data-tab="review" aria-selected="false">To review <b id="tReviewN"></b></button>
+    <button role="tab" data-tab="approved" aria-selected="false">Approved <b id="tApprovedN"></b></button>
+    <button role="tab" data-tab="paid" aria-selected="false">Paid <b id="tPaidN"></b></button>
+    <button role="tab" data-tab="rejected" aria-selected="false">Stopped <b id="tRejectedN"></b></button>
+    <button role="tab" data-tab="all" aria-selected="false">All <b id="tAllN"></b></button>
+  </div>
+  <p class="intake" id="intakeNote" hidden></p>
+</div>
+
+<main class="views">
+  <!-- split: list | document | detail -->
+  <div class="split" id="splitView">
+    <section class="list" aria-label="Invoice list">
+      <div class="inbox" id="inbox"></div>
+      <div class="inbox" id="queue" hidden></div>
+    </section>
+
+    <section class="viewer" aria-label="Invoice document">
+      <div class="vbar">
+        <div class="vgrp"><button class="ib0" id="pgPrev" aria-label="Previous page"></button><span class="num" id="pgInfo">–</span><button class="ib0" id="pgNext" aria-label="Next page"></button></div>
+        <div class="vgrp"><button class="ib0" id="zoomOut" aria-label="Zoom out"></button><span class="num" id="zoomInfo">100%</span><button class="ib0" id="zoomIn" aria-label="Zoom in"></button></div>
+        <div class="vgrp tog"><button id="tWords" aria-pressed="true" title="Show the words OCR found"></button><button id="tMarks" aria-pressed="true" title="Show where each field was read"></button></div>
+        <div class="vgrp end"><a class="ib0" id="pgOpen" target="_blank" rel="noopener" aria-label="Open the page image" title="Open the page image"></a></div>
+      </div>
+      <div class="doc" id="doc">
+        <div class="empty" id="empty">
+          <span class="emic" id="emptyIc"></span>
+          <h3>No invoice open</h3>
+          <p>Open the sample mail to watch each invoice get scanned, read by Apertus, checked against the books, scored by TabPFN and decided. Or drop a PDF here.</p>
+        </div>
+        <div class="sheets" id="sheets"></div>
+        <div class="badge" id="badge"></div>
+        <div class="stamp" id="stamp"></div>
+        <div class="tip" id="tip" role="tooltip"></div>
+        <div class="dropover">Drop PDFs or a ZIP to read them</div>
+      </div>
+    </section>
+
+    <aside class="detail" aria-label="Invoice detail">
+      <div class="dhead">
+        <div class="dtl">
+          <h2 id="dTitle">No invoice open</h2><span class="pill" id="dPill" hidden></span>
+        </div>
+        <div class="dnav"><a class="ib" id="dAudit" target="_blank" rel="noopener" aria-label="Audit report" title="Audit report" hidden></a><button class="ib" id="dPrev" aria-label="Previous invoice"></button><button class="ib" id="dNext" aria-label="Next invoice"></button></div>
+        <p class="dsub" id="dSub">Pick an invoice from the list.</p>
+      </div>
+      <div class="steps" id="steps">
+        <div class="step" data-s="ingest"><i></i><span>Scan</span><span class="timing"></span></div>
+        <div class="step" data-s="extract"><i></i><span>Apertus</span><span class="timing"></span></div>
+        <div class="step" data-s="audit"><i></i><span>Checks</span><span class="timing"></span></div>
+        <div class="step" data-s="classify"><i></i><span>TabPFN</span><span class="timing"></span></div>
+        <div class="step" data-s="decide"><i></i><span>Decision</span><span class="timing"></span></div>
+      </div>
+      <p class="status" id="status" role="status">Idle</p>
+      <div class="utabs dtabs" role="tablist" aria-label="Invoice detail">
+        <button role="tab" data-pane="summary" aria-selected="true">Summary</button>
+        <button role="tab" data-pane="checks" aria-selected="false">Checks <b id="ckBadge"></b></button>
+        <button role="tab" data-pane="apertus" aria-selected="false">Apertus <b id="llmBadge"></b></button>
+        <button role="tab" data-pane="risk" aria-selected="false">Risk</button>
+        <button role="tab" data-pane="history" aria-selected="false">History <b id="histBadge"></b></button>
+      </div>
+      <div class="dbody" id="dbody">
+        <section class="pane" data-pane="summary">
+          <div class="verdict" id="verdict" aria-live="polite">
+            <div class="vtop"><span class="vic" id="vIc"></span><div><div class="big" id="vBig"></div><p class="note" id="vMeta"></p></div></div>
+            <ul id="vWhy"></ul>
+            <p class="vhead" id="vHead"></p>
+          </div>
+          <p class="wfwhy" id="wfWhy" hidden></p>
+          <div class="sechead"><h3>Transaction details</h3><span class="note" id="exNote"></span><button class="btn plain sm" id="editBtn" hidden></button></div>
+          <div class="fields" id="fields"></div>
+          <p class="qr" id="qr"></p>
+          <div class="editbar" id="editBar" hidden><input class="in" id="editReason" placeholder="Why, e.g. OCR misread the IBAN" maxlength="300"><button class="btn sec sm" id="editCancel">Cancel</button><button class="btn sm" id="editSave">Re-check</button></div>
+        </section>
+        <section class="pane" data-pane="checks" hidden>
+          <div class="sechead"><h3>Checked against the books</h3><span class="note" id="ckNote"></span></div>
+          <ul class="checks" id="checks"></ul>
+        </section>
+        <section class="pane" data-pane="apertus" hidden>
+          <div id="analysis"><p class="note">Apertus explains the decision once it is made: a summary, the fields at fault and what to do next.</p></div>
+          <div class="sechead" style="margin-top:20px"><h3>Requests</h3><span class="note" id="llmNote">none yet</span></div>
+          <div id="calls"></div>
+        </section>
+        <section class="pane" data-pane="risk" hidden>
+          <div class="sechead"><h3>TabPFN risk</h3><span class="note" id="pfnNote">waiting</span></div>
+          <div id="pfn"><p class="note">The invoice's audit features join the labelled invoices as one more row; TabPFN returns P(not pay) in context, on the GPU.</p></div>
+        </section>
+        <section class="pane" data-pane="history" hidden>
+          <div class="sechead"><h3>Activity</h3></div>
+          <div id="history"><p class="note">Approvals, rejections, payments and corrections appear here with who and why.</p></div>
+          <details class="log"><summary><span>Event log</span> <span class="note" id="logNote">0 events</span></summary><div id="log"></div></details>
+        </section>
+      </div>
+      <footer class="dfoot" id="wf" hidden></footer>
+    </aside>
+  </div>
+
+  <!-- table -->
+  <div class="tview" id="tableView" hidden>
+    <div class="card2 tcard">
+      <div class="tbar"><span class="note" id="tCount"></span><span class="sp"></span><a class="btn sec sm" href="/api/export/ledger.csv" id="expCsv"></a><a class="btn sec sm" href="/api/export/ledger.json" id="expJson"></a></div>
+      <div class="tscroll"><table class="tbl" id="ledger"><thead></thead><tbody></tbody></table></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+
+  <!-- board -->
+  <div class="bview" id="boardView" hidden></div>
+</main>
+
+<script src="/static/common.js"></script>
+<script>shell('Invoices');</script>
+<script src="/static/app.js" defer></script>
+</body>
+</html>
