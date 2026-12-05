@@ -12,6 +12,7 @@ Case: *To Pay, or Not to Pay, that is the question* (Artificialy).
 | `src/invoice_analysis/` | Data analysis and an independent VAT benchmark of both pipelines' decisions, by Roya Salehi. | [src/invoice_analysis/README.md](src/invoice_analysis/README.md) |
 | `showcase/` | Pitch deck, comparison page and the pitch video (`showcase/video/PrismAI_v9_laughs.mp4`) with everything needed to rebuild it. | [showcase/README.md](showcase/README.md) |
 
+- **Pitch video:** [youtu.be/fqpwWNHjj7A](https://youtu.be/fqpwWNHjj7A), the 97-second story of Lena and Prism.
 - **Demo video:** [youtu.be/WDoH62VdL5E](https://youtu.be/WDoH62VdL5E), the PrismAI desk app working live.
 - **Pitch deck:** [PrismAI_pitch_deck.pdf](PrismAI_pitch_deck.pdf), 10 slides. The full 15-slide version is in `showcase/pitch-deck/`.
 - **Technical report:** [PrismAI_Report.pdf](PrismAI_Report.pdf); its source is [technical_report.md](technical_report.md).
