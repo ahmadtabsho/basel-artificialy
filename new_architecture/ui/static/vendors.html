@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vendors · PrismAI</title>
+<link rel="icon" type="image/svg+xml" href="/static/prismai-icon.svg">
+<link rel="stylesheet" href="/static/base.css">
+<link rel="stylesheet" href="/static/pages.css">
+<style>
+.vt td{font-size:13.5px;vertical-align:middle}
+.vt tr.sel td{background:var(--brand-tint)}
+.vt td b{font-weight:500}
+.vt td .note{font-size:13px}
+form.f.ibanform{display:none}
+tr.open+tr form.f.ibanform{display:grid}
+.vt td.uid,.vt td:last-child{white-space:nowrap}
+.req{border:1px solid var(--line);padding:14px 16px;margin-bottom:12px;font-size:14px}
+.req.pending{border-color:var(--amber-line);background:var(--amber-tint)}
+.req>div+div{margin-top:4px}
+.req .iban{font-family:var(--mono);font-size:12.5px}
+.req .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.vsearch{margin-bottom:14px}
+.vt th,.vt td{padding-left:10px;padding-right:10px}
+.vt .btn.sm{height:32px;padding:0 10px;font-size:10.5px;letter-spacing:.06em}
+.vt td:nth-child(3){font-size:11.5px}
+.panel .scroll{overflow:auto}
+@media (max-width:1100px){main>.grid{grid-template-columns:minmax(0,1fr)!important}}
+.vt td:nth-child(3){white-space:nowrap;font:500 12px/1.4 var(--mono)}
+.vt td:nth-child(2){white-space:nowrap}
+.vt th:nth-child(5){text-align:right}
+.vt td:nth-child(3) .note{font:500 12px/1.4 var(--mono)}
+</style>
+<link rel="stylesheet" href="/static/theme.css">
+</head><body>
+<header class="phead">
+  <div><h1>Vendors</h1><p class="psub">Master data, IBAN changes under four-eyes approval, blacklist</p></div>
+  <div class="acts"><button class="btn" id="addBtn"></button></div>
+</header>
+<main>
+  <div class="grid" style="grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);align-items:start">
+    <section class="panel">
+      <h2>Vendor master <small id="vNote"></small></h2>
+      <div class="search vsearch"><span id="icQ"></span><input class="in" id="q" placeholder="Search name, UID, IBAN, city" aria-label="Search vendors"></div>
+      <form class="f" id="addForm" hidden onsubmit="return false" style="margin-bottom:20px;padding:20px;border:1px solid var(--ink);background:var(--raise)">
+        <label class="w2">Name<input class="i" name="name" required></label><label>UID<input class="i" name="uid" placeholder="CHE-123.456.789" required></label><label>Country<input class="i" name="country" value="CH" maxlength="2"></label>
+        <label class="w4">IBAN<input class="i" name="iban" placeholder="CH.. (optional, can be added later through an IBAN change)"></label>
+        <label class="w2">Street<input class="i" name="street"></label><label>House no.<input class="i" name="house_number"></label><label>ZIP<input class="i" name="zip"></label>
+        <label class="w2">City<input class="i" name="city"></label><label class="w2">Note<input class="i" name="note" placeholder="e.g. contract 2026-114"></label>
+        <div style="grid-column:1/-1;display:flex;gap:8px;align-items:center"><button class="btn sm" id="addSave">Add to master data</button><button class="btn sm ghost" type="button" id="addCancel">Cancel</button><span id="addMsg"></span></div>
+      </form>
+      <div class="scroll" style="max-height:70vh"><table class="vt tbl"><thead><tr><th>Vendor</th><th>UID</th><th>IBAN</th><th>City</th><th class="n">Paid</th><th></th></tr></thead><tbody id="vt"></tbody></table></div>
+      <p class="note" style="margin-top:8px">Changes made here are kept on the desk. The dataset's master data is never modified, and the labelled invoices TabPFN learns from are always checked against the original.</p>
+    </section>
+
+    <div class="grid">
+      <section class="panel"><h2><span class="ttl">IBAN changes</span><small>approver must differ from requester</small></h2><div id="reqs"></div></section>
+      <section class="panel"><h2>Blacklist <small id="blNote"></small></h2>
+        <form class="f" id="blForm" onsubmit="return false" style="margin-bottom:10px">
+          <label class="w2">Name<input class="i" name="name"></label><label class="w2">UID<input class="i" name="uid"></label>
+          <label class="w2">IBAN<input class="i" name="iban"></label><label class="w2">Reason<input class="i" name="reason" placeholder="e.g. fake invoice campaign"></label>
+          <div style="grid-column:1/-1;display:flex;gap:8px;align-items:center"><button class="btn sm" id="blSave">Add to blacklist</button><span id="blMsg"></span></div>
+        </form>
+        <div class="scroll" style="max-height:340px"><table><thead><tr><th>Name / UID / IBAN</th><th>Reason</th><th></th></tr></thead><tbody id="bl"></tbody></table></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="/static/common.js"></script>
+<script>
+shell('Vendors');
+$('#addBtn').innerHTML = icon('plus') + 'Add vendor';
+$('#icQ').innerHTML = icon('search');
+let V = [], open = null;
+const say = (el, msg, ok) => { el.className = ok ? 'okmsg' : 'err'; el.textContent = msg; };
+const ib = s => s ? String(s).replace(/(.{4})/g, '$1 ').trim() : '';
+
+async function loadVendors() {
+  const d = await api('/api/vendors');
+  V = d.vendors;
+  renderVendors(); renderReqs(d.requests);
+}
+function renderVendors() {
+  const q = $('#q').value.trim().toLowerCase();
+  const rows = V.filter(v => !q || Object.values(v).join(' ').toLowerCase().includes(q));
+  $('#vNote').textContent = `${rows.length} of ${V.length}`;
+  $('#vt').innerHTML = rows.slice(0, 300).map(v => `<tr data-k="${v.vendor_key}"${open === v.vendor_key ? ' class="open sel"' : ''}>
+      <td><b>${esc(v.name || '—')}</b> ${v.added ? '<span class="chip added">added</span>' : ''}${v.iban_changed ? ' <span class="chip changed">IBAN changed</span>' : ''}${v.iban_pending ? ' <span class="chip pending">change pending</span>' : ''}${v.blacklisted ? ' <span class="chip bl">blacklisted</span>' : ''}</td>
+      <td class="mono uid">${esc(v.uid)}</td><td class="mono">${esc(ib(v.iban)) || '<span class="note">none on file</span>'}</td>
+      <td>${esc([v.zip, v.city].filter(Boolean).join(' '))}</td><td class="n">${v.paid}</td>
+      <td><button class="btn sm ghost" data-iban="${v.vendor_key}"${v.iban_pending ? ' disabled title="a change is already waiting"' : ''}>Change IBAN</button></td></tr>
+    <tr><td colspan="6" style="padding:0;border:0"><form class="f ibanform" onsubmit="return false" style="padding:10px 0 14px">
+      <label class="w2">New IBAN<input class="i" name="iban" placeholder="CH.."></label><label class="w2">Reason and evidence<input class="i" name="reason" placeholder="e.g. signed letter from the vendor, 2026-12-01, called back on the known number"></label>
+      <div style="grid-column:1/-1;display:flex;gap:8px;align-items:center"><button class="btn sm" data-req="${v.vendor_key}">Request change</button><span class="msg"></span></div></form></td></tr>`).join('');
+  $$('[data-iban]').forEach(b => b.addEventListener('click', () => { open = open === +b.dataset.iban ? null : +b.dataset.iban; renderVendors(); $('tr.open + tr input')?.focus(); }));
+  $$('[data-req]').forEach(b => b.addEventListener('click', async () => {
+    const f = b.closest('form'), m = $('.msg', f), who = actor();
+    if (!who) return say(m, 'Enter your name (top right).');
+    try {
+      await api(`/api/vendors/${b.dataset.req}/iban-request`, { actor: who, iban: f.iban.value, reason: f.reason.value });
+      open = null; await loadVendors();
+    } catch (e) { say(m, e.message); }
+  }));
+}
+function renderReqs(reqs) {
+  $('#reqs').innerHTML = reqs.length ? reqs.map(r => `<div class="req ${r.status}">
+      <div><b>${esc(r.vendor || r.uid)}</b> <span class="chip ${r.status === 'approved' ? 'approved' : r.status === 'pending' ? 'pending' : r.status === 'rejected' ? 'rejected' : ''}">${esc(r.status)}</span></div>
+      <div class="iban">${esc(ib(r.old_iban)) || 'none'} → <b>${esc(ib(r.new_iban))}</b></div>
+      <div class="note">“${esc(r.reason)}” · requested by <b>${esc(r.requested_by)}</b> ${esc(when(r.requested_at))}${r.decided_by ? ` · ${esc(r.status)} by <b>${esc(r.decided_by)}</b> ${esc(when(r.decided_at))}` : ''}</div>
+      ${r.status === 'pending' ? `<div class="acts"><button class="btn sm ok" data-dec="approved" data-id="${r.id}">Approve</button><button class="btn sm no" data-dec="rejected" data-id="${r.id}">Reject</button><span class="msg"></span></div>` : ''}
+      ${r.status === 'approved' ? `<div class="acts"><button class="btn sm ghost" data-dec="revert" data-id="${r.id}">Revert</button><span class="msg"></span></div>` : ''}</div>`).join('')
+    : '<p class="note">No IBAN change requested. A changed IBAN is the most common payment fraud: here a change needs a second person.</p>';
+  $$('[data-dec]').forEach(b => b.addEventListener('click', async () => {
+    const m = $('.msg', b.parentNode), who = actor();
+    if (!who) return say(m, 'Enter your name (top right).');
+    try { const d = await api(`/api/iban-requests/${b.dataset.id}`, { actor: who, decision: b.dataset.dec }); renderReqs(d.requests); loadVendors(); }
+    catch (e) { say(m, e.message); }
+  }));
+}
+async function loadBl() {
+  const d = await api('/api/blacklist');
+  $('#blNote').textContent = `${d.entries.filter(e => e.active).length} active`;
+  $('#bl').innerHTML = d.entries.map(e => `<tr${e.active ? '' : ' style="opacity:.45"'}><td>${esc(e.name || '')}<div class="mono">${esc(e.uid || '')} ${esc(ib(e.iban))}</div></td>
+      <td>${esc(e.reason || '')}<div class="note">${e.source === 'desk' ? `added by ${esc(e.added_by)} ${esc(when(e.added_at))}` : 'dataset'}</div></td>
+      <td>${e.source === 'desk' && e.active ? `<button class="btn sm ghost" data-bl="${e.id}">Remove</button>` : ''}</td></tr>`).join('');
+  $$('[data-bl]').forEach(b => b.addEventListener('click', async () => {
+    const who = actor(); if (!who) return;
+    await api(`/api/blacklist/${b.dataset.bl}/remove`, { actor: who }); loadBl(); loadVendors();
+  }));
+}
+$('#q').addEventListener('input', renderVendors);
+$('#addBtn').addEventListener('click', () => { $('#addForm').hidden = false; $('#addForm [name=name]').focus(); });
+$('#addCancel').addEventListener('click', () => { $('#addForm').hidden = true; });
+$('#addSave').addEventListener('click', async () => {
+  const f = $('#addForm'), m = $('#addMsg'), who = actor();
+  if (!who) return say(m, 'Enter your name (top right).');
+  const body = Object.fromEntries(new FormData(f)); body.actor = who;
+  try { const r = await api('/api/vendors', body); f.reset(); f.hidden = true; $('#q').value = r.uid; await loadVendors(); }
+  catch (e) { say(m, e.message); }
+});
+$('#blSave').addEventListener('click', async () => {
+  const f = $('#blForm'), m = $('#blMsg'), who = actor();
+  if (!who) return say(m, 'Enter your name (top right).');
+  const body = Object.fromEntries(new FormData(f)); body.actor = who;
+  try { await api('/api/blacklist', body); f.reset(); say(m, 'Added. It applies to the next invoices read.', true); loadBl(); loadVendors(); }
+  catch (e) { say(m, e.message); }
+});
+loadVendors().catch(e => $('#vt').innerHTML = `<tr><td class="err">${esc(e.message)}</td></tr>`);
+loadBl();
+</script>
+</body></html>

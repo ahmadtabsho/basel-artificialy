@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrismAI · To pay, or not to pay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* PrismAI pitch. Poster modernist on ivory, palette from the team's intro video.
+   Ivory #F6F1E8 ground, #EFE7DA panels, #DCD1C0 rules. Ink #222B3E. Teal #306472 (pay, emphasis),
+   navy #1D375F (Apertus), bronze #A46D3E (final pipeline), sand #EABF9F, stop red #B03A2E.
+   Square corners, 1px rules, no shadows. One A4 landscape sheet per slide (1123 x 794 px).
+   Screen: scroll, or press P (or the Present button) for full-screen slides with arrow keys.
+   PDF: print, A4 landscape, margins none, background graphics on. GIFs print as their last frame. */
+@page{size:A4 landscape;margin:0}
+:root{--w:1123px;--h:794px;--bg:#F6F1E8;--paper:#EFE7DA;--line:#DCD1C0;--ink:#222B3E;--sec:#4A4F57;--mute:#857F74;
+ --teal:#306472;--navy:#1D375F;--bronze:#A46D3E;--brown:#7A5334;--sand:#EABF9F;--red:#B03A2E;--ivory:#F6F1E8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:#E6DCCD}
+body{margin:0;color:var(--sec);font:15px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;color:var(--ink);margin:0}
+h1{font-size:86px;line-height:.9;letter-spacing:-.04em;font-weight:900}
+h2{font-size:50px;line-height:.95;letter-spacing:-.035em;font-weight:800}
+h3{font-size:20px;line-height:1.12;letter-spacing:-.015em;font-weight:800}
+p{margin:0}
+b,strong{color:var(--ink);font-weight:700}
+.lbl{font:700 11px/1.3 Inter,sans-serif;text-transform:uppercase;letter-spacing:.2em;color:var(--mute)}
+.mono{font:500 12px/1.45 "JetBrains Mono",ui-monospace,monospace;color:var(--mute)}
+.teal{color:var(--teal)}.navy{color:var(--navy)}.bronze{color:var(--bronze)}.red{color:var(--red)}
+.sub{font-size:17px;line-height:1.5;color:var(--sec)}
+
+/* screen-only bar */
+nav{position:sticky;top:0;z-index:20;height:60px;background:rgba(246,241,232,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .in{height:100%;margin:0 auto;padding:0 24px;max-width:1171px;display:flex;align-items:center;gap:22px}
+nav .logo{font:900 18px Archivo,sans-serif;letter-spacing:-.02em;color:var(--ink);text-transform:uppercase;margin-right:auto}
+nav a{font:600 13px Inter,sans-serif;color:var(--sec);text-decoration:none;transition:color .3s linear;white-space:nowrap}
+nav a:hover,nav a.on{color:var(--teal)}
+nav button{font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.1em;background:var(--ink);color:var(--ivory);border:0;padding:11px 18px;cursor:pointer;transition:background .3s linear}
+nav button:hover{background:var(--teal)}
+
+/* the sheet */
+.sheet{width:var(--w);height:var(--h);margin:24px auto;background:var(--bg);border:1px solid var(--line);padding:40px 56px 44px;display:flex;flex-direction:column;gap:22px;overflow:hidden;position:relative}
+.sheet>header{display:flex;justify-content:space-between;align-items:baseline;gap:24px;border-bottom:1px solid var(--line);padding-bottom:12px;flex:none}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:22px}
+.mascot{position:absolute;right:16px;bottom:10px;width:38px;height:auto;pointer-events:none}
+.sheet .foot{position:absolute;left:56px;bottom:18px}
+
+/* figures: the GIF on screen, its last frame in print */
+figure.gif{margin:0;position:relative;border:1px solid var(--ink);background:var(--paper);overflow:hidden;flex:none}
+figure.gif img{display:block;width:100%;height:auto}
+figure.gif img.still{display:none}
+figure.gif figcaption{position:absolute;left:0;bottom:0;background:var(--ink);color:var(--ivory);font:700 10px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:7px 10px}
+figure.gif figcaption.br{left:auto;right:0}
+.cap{font:500 11.5px/1.45 "JetBrains Mono",monospace;color:var(--mute);margin-top:8px}
+
+/* grids of ruled cells */
+.cells{display:grid;border-top:1px solid var(--ink);border-left:1px solid var(--line)}
+.cells>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 18px;display:flex;flex-direction:column;gap:7px}
+.cells p{font-size:13.5px;line-height:1.45}
+
+/* 01 opening */
+#open .band{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:36px;align-items:end}
+#open .band .sub{max-width:470px}
+.cta{display:flex;gap:18px;align-items:center;margin-top:22px}
+.btn{display:inline-block;padding:14px 26px;font:700 12.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.1em;background:var(--bronze);color:var(--ivory);text-decoration:none;transition:background .3s linear}
+.btn:hover{background:var(--ink)}
+.link{font:700 13.5px Inter,sans-serif;color:var(--ink);text-decoration:underline;text-underline-offset:6px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);margin-top:auto}
+.stats>div{padding:14px 18px 0 0}
+.stats>div+div{border-left:1px solid var(--line);padding-left:18px}
+.stats b{display:block;font:900 44px/1 Archivo,sans-serif;letter-spacing:-.035em;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats b small{font-size:.42em;color:var(--mute);letter-spacing:0}
+.stats b.teal{color:var(--teal)}
+.stats span{display:block;margin-top:9px;font-size:13.5px;line-height:1.4}
+
+/* 02 data */
+#data .grid{display:grid;grid-template-columns:400px minmax(0,1fr);gap:40px;flex:1;min-height:0}
+#data .tiles{grid-template-columns:1fr 1fr}
+#data .tiles b{font:900 40px/1 Archivo,sans-serif;letter-spacing:-.035em;color:var(--ink)}
+#data .tiles>div{padding:14px 16px;gap:6px}
+.lessons{margin-top:18px;border-top:1px solid var(--ink)}
+.lessons>div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.lessons h3{font-size:15px}
+.lessons p{font-size:13px;margin-top:3px}
+.bars{border-top:1px solid var(--ink)}
+.bars>div{display:grid;grid-template-columns:230px minmax(0,1fr) 34px;gap:14px;align-items:center;padding:6.5px 0;border-bottom:1px solid var(--line)}
+.bars span{font-size:13.5px;color:var(--ink);white-space:nowrap}
+.bars i{display:block;height:14px;background:var(--navy);width:0;transition:width .8s linear}
+.bars i.top{background:var(--bronze)}
+.in .bars i{width:var(--v)}
+.bars em{font:700 13.5px Inter,sans-serif;font-style:normal;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+
+/* 03 progress */
+.chart{background:var(--paper);border:1px solid var(--line);padding:16px 20px 10px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font:600 12.5px Inter,sans-serif;fill:var(--sec)}
+.chart .axis{font-size:11.5px;fill:var(--mute)}
+.seg{stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .35s linear;transition-delay:calc(var(--i) * .3s)}
+.in .seg{stroke-dashoffset:0}
+.st{opacity:0;transition:opacity .3s linear;transition-delay:calc(var(--i) * .3s)}
+.in .st{opacity:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:6px;font-size:12.5px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:7px;vertical-align:-1px}
+.tries{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tries>div{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:baseline}
+.tries p{grid-column:1/-1}
+.tries .sc{font:900 42px/1 Archivo,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.tries .final{background:var(--sand)}
+.tries .final .sc{color:var(--brown)}
+
+/* 04 pipeline */
+.flow{grid-template-columns:repeat(5,minmax(0,1fr))}
+.flow>div{min-height:150px}
+.flow>div.ap{background:var(--navy)}
+.flow>div.ap h3,.flow>div.ap .who{color:var(--ivory)}
+.flow>div.ap p{color:#D5DAE3}
+.flow>div.ap .mono{color:#AEBBD0}
+.flow .who{font:700 10.5px/1.3 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-top:auto}
+.split{display:grid;gap:36px;align-items:start;flex:1;min-height:0}
+.jobs{border-top:1px solid var(--ink)}
+.jobs>div{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.jobs h3{font-size:16.5px}
+.jobs p{font-size:13.5px;margin-top:3px}
+
+/* 05 checks + guards */
+.q>div{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.q h3{font-size:18px}
+.q p{font-size:13.5px;margin-top:3px}
+.guards{display:flex;flex-direction:column;gap:16px}
+.guard{border:1px solid var(--line);background:var(--paper);display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);align-items:stretch}
+.guard>div{padding:15px 16px;display:flex;flex-direction:column;gap:5px}
+.guard>div:first-child{border-right:1px solid var(--line)}
+.guard .arr{display:grid;place-items:center;font:700 16px Inter;color:var(--mute);border-right:1px solid var(--line)}
+.guard p{font-size:13px;line-height:1.4}
+.guard code{font:500 12px "JetBrains Mono",monospace;color:var(--red);white-space:nowrap}
+.quote{background:var(--navy);color:var(--ivory);padding:18px 20px;font:800 24px/1.12 Archivo,sans-serif;letter-spacing:-.02em}
+.quote small{display:block;font:500 12px/1.5 "JetBrains Mono",monospace;color:#AEBBD0;letter-spacing:0;margin-top:8px}
+
+/* 06 robustness */
+.disg{border-top:1px solid var(--ink)}
+.disg>div{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.35}
+.disg b{display:block;font-size:13.5px}
+.disg .no b{color:var(--red)}
+.why3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.why3 h3{font-size:16.5px}
+
+/* 07 evidence */
+.idea{display:grid;grid-template-columns:24px minmax(0,1fr) 120px 54px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.idea h3{font-size:13.5px;letter-spacing:-.005em}
+.idea p{font-size:11.5px;line-height:1.3;color:var(--mute)}
+.idea .bar{height:9px;background:var(--line);position:relative;overflow:hidden}
+.idea .bar b{position:absolute;inset:0 auto 0 0;width:0;background:var(--teal);transition:width .9s linear;transition-delay:calc(var(--n) * .08s)}
+.idea.flat .bar b,.idea.base .bar b{background:var(--mute)}
+.in .idea .bar b{width:var(--w)}
+.idea .v{font:700 13px Inter,sans-serif;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%}
+th{font:700 10.5px/1.3 Inter,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--mute);text-align:left;padding:8px 10px;border-bottom:1px solid var(--ink)}
+td{font-size:13.5px;color:var(--ink);padding:9px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th.n,td.n{text-align:right}
+tr.win td{background:var(--sand);font-weight:700}
+.lb>div{display:grid;grid-template-columns:34px minmax(0,1fr) 78px;gap:10px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.lb .v{font:800 17px Archivo,sans-serif;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.lb .v.top{color:var(--brown)}
+
+/* 08 practice */
+.feat>div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.feat h3{font-size:16px}
+.feat p{font-size:13px;margin-top:2px}
+.biz{grid-template-columns:repeat(3,minmax(0,1fr))}
+.biz>div{padding:14px 18px}
+.biz h3{font-size:19px}
+.biz .next{background:var(--sand)}
+
+/* 09 deploy */
+.net{border:1px solid var(--ink);padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;height:100%}
+.net .row{display:grid;grid-template-columns:128px 24px minmax(0,1fr) 24px 150px;align-items:center}
+.box{border:1px solid var(--line);background:var(--paper);padding:11px 13px}
+.box h3{font-size:15px}
+.box p{font-size:12px;line-height:1.35;margin-top:2px}
+.srv{border:1px solid var(--teal);background:var(--bg)}
+.srv>div{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink)}
+.srv>div:last-child{border-bottom:0}
+.srv .mono{font-size:10.5px}
+.srv .t{background:var(--teal);color:var(--ivory);font:700 10.5px Inter;letter-spacing:.14em;text-transform:uppercase}
+.ap70{background:var(--navy);color:var(--ivory);padding:14px}
+.ap70 h3{color:var(--ivory);font-size:20px}
+.ap70 p{font-size:12px;color:#D5DAE3;margin-top:4px}
+.arrow{text-align:center;font:700 15px Inter;color:var(--mute)}
+.qa{border-top:1px solid var(--ink)}
+.qa>div{padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
+.qa h3{font-size:19px}
+.qa p{font-size:13px}
+
+/* 10 close */
+#close h2.big{font-size:90px;line-height:.9;letter-spacing:-.04em}
+.team{display:grid;grid-template-columns:520px minmax(0,1fr);gap:36px;align-items:start}
+.team figure{margin:0;border:1px solid var(--ink);aspect-ratio:16/9;overflow:hidden;position:relative}
+.team figure img{width:100%;height:100%;object-fit:cover;display:block}
+.members{border-top:1px solid var(--ink)}
+.members>div{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+.members h3{font-size:21px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(10px);transition:opacity .45s linear,transform .45s linear}
+.rv.in,.in .rv{opacity:1;transform:none}
+
+/* present mode: one slide fills the window */
+html:has(body.present){background:#14181F}
+body.present{background:#14181F;overflow:hidden}
+body.present nav{display:none}
+body.present .sheet{display:none;margin:0;position:fixed;left:50%;top:50%;transform-origin:center;border:0}
+body.present .sheet.cur{display:flex}
+.hint{position:fixed;left:16px;bottom:12px;font:500 11px "JetBrains Mono",monospace;color:#8A8F99;display:none;z-index:40}
+body.present .hint{display:block}
+
+@media print{
+ html,body{background:none}
+ nav,.hint,.screen-only{display:none!important}
+ .sheet{margin:0;border:0;zoom:1!important;transform:none!important;position:relative!important;left:auto!important;top:auto!important;display:flex!important;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .sheet:last-of-type{break-after:auto}
+ figure.gif img.live{display:none}
+ figure.gif img.still{display:block}
+ .seg,.st,.rv,.idea .bar b,.bars i{transition:none!important}
+ .seg{stroke-dashoffset:0}.st{opacity:1}.rv{opacity:1;transform:none}
+ .idea .bar b{width:var(--w)}.bars i{width:var(--v)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+
+<nav class="screen-only"><div class="in">
+<span class="logo">PrismAI</span>
+<a href="#open">Result</a><a href="#data">Data</a><a href="#progress">Progress</a><a href="#pipeline">Pipeline</a><a href="#checks">Checks</a><a href="#robust">Robustness</a><a href="#evidence">Evidence</a><a href="#practice">In practice</a><a href="#deploy">Deploy</a><a href="#close">Team</a>
+<button id="presentBtn" type="button" title="Full-screen slides. Arrow keys to move, Esc to leave.">Present</button>
+</div></nav>
+<div class="hint">← → to move · Esc to leave</div>
+
+<!-- 01 · OPENING -->
+<section class="sheet" id="open">
+<header><span class="lbl">PrismAI · Hack Apertus 2026, Basel</span><span class="mono">01 / 10 · To pay, or not to pay</span></header>
+<div class="body">
+<h1>Make invoice checks<br><span class="teal">effortless</span> with<br>PrismAI.</h1>
+<div class="band">
+ <div>
+  <p class="sub">Apertus reads every invoice and runs the pipeline. Code checks it against the company's books, TabPFN weighs what the rules leave open, and every “no” comes with its reason.</p>
+  <div class="cta screen-only"><a class="btn" href="#progress">See how we got here</a><a class="link" href="#practice">See it in use</a></div>
+ </div>
+ <div><figure class="gif"><img class="live" src="assets/live.gif" alt="Live run on the desk: an Italian phone photo is scanned, Apertus fills the fields, every check passes, PAY CHF 4'033.21"><img class="still" src="assets/live.png" alt=""></figure>
+ <p class="cap">Pipeline compute 11.7 s · PAY CHF 4'033.21 · Apertus reply from cache</p></div>
+</div>
+<div class="stats">
+ <div><b class="teal">1.00000</b><span>Kaggle public score, up from a 0.777 baseline</span></div>
+ <div><b>400<small> / 400</small></b><span>Training invoices with all 15 fields right</span></div>
+ <div><b>0<small> / 400</small></b><span>Wrong decisions in 5-fold cross-validation</span></div>
+ <div><b>6<small> / 6</small></b><span>Disguised invoices decided right, nothing retrained</span></div>
+</div>
+</div>
+</section>
+
+<!-- 02 · DATA -->
+<section class="sheet" id="data">
+<header><span class="lbl">Data</span><span class="mono">02 / 10 · Before a single rule</span></header>
+<div class="body">
+<h2>We read the data before we wrote a rule.</h2>
+<div class="grid">
+ <div>
+  <div class="cells tiles">
+   <div><b>400</b><p>labelled invoices, 232 of them refused (58 %)</p></div>
+   <div><b>358</b><p>are scans or phone photos. Only 42 have a text layer</p></div>
+   <div><b>4</b><p>languages: EN 151, DE 95, IT 89, FR 65</p></div>
+   <div><b>72 %</b><p>of vendor-master fields are empty. The UID never is</p></div>
+  </div>
+  <div class="lessons">
+   <div><span class="mono">01</span><div><h3>Every refusal traces to a fact we can check.</h3><p>Deterministic rules first. A model only for what is left.</p></div></div>
+   <div><span class="mono">02</span><div><h3>The UID is the only vendor field always filled.</h3><p>Match vendors on UID and IBAN, never on the name alone.</p></div></div>
+   <div><span class="mono">03</span><div><h3>Typos are planted, and the score wants them as printed.</h3><p>Apertus copies text spans. Code does the formatting.</p></div></div>
+  </div>
+ </div>
+ <div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><span class="lbl">Why 232 invoices were refused</span><span class="mono">first fact that explains each</span></div>
+  <div class="bars" id="reasons"></div>
+  <p class="cap" style="margin-top:12px">The labels only say pay or not pay. We traced each refusal by hand and in code, then checked that 232 of 232 are explained.</p>
+ </div>
+</div>
+</div>
+</section>
+
+<!-- 03 · PROGRESS -->
+<section class="sheet" id="progress">
+<header><span class="lbl">Progress</span><span class="mono">03 / 10 · Three tries</span></header>
+<div class="body">
+<h2>Three tries. The third one is perfect.</h2>
+<div class="chart" id="chartBox"><svg id="chart" viewBox="0 0 1000 330" role="img" aria-label="Public score of every submission, lowest to highest"></svg>
+ <div class="legend"><span><i style="background:#857F74"></i>Baseline</span><span><i style="background:#306472"></i>Hand rules</span><span><i style="background:#1D375F"></i>Classifier</span><span><i style="background:#A46D3E"></i>Final pipeline: Apertus + rules + TabPFN</span><span class="mono" style="margin-left:auto">every public submission, lowest to highest</span></div></div>
+<div class="cells tries">
+ <div class="rv"><span class="lbl">01 · Hand rules</span><span class="sc teal">0.925</span><p>Quick to write. Broke on invoices it had not seen.</p></div>
+ <div class="rv"><span class="lbl">02 · Classifier</span><span class="sc navy">0.951</span><p>Learned from 400 invoices. Could not explain its “no”.</p></div>
+ <div class="rv final"><span class="lbl" style="color:var(--brown)">03 · Final pipeline</span><span class="sc">1.000</span><p>Reads like a person. Decides like an auditor. Explains every “no”.</p></div>
+</div>
+</div>
+</section>
+
+<!-- 04 · PIPELINE -->
+<section class="sheet" id="pipeline">
+<header><span class="lbl">Pipeline</span><span class="mono">04 / 10 · Five steps</span></header>
+<div class="body">
+<h2>Five steps. <span class="navy">Apertus</span> at the core.</h2>
+<div class="cells flow">
+ <div class="rv"><span class="mono">01</span><h3>Read the paper</h3><p>Text layer, PP-OCRv6, a Tesseract second pass. Swiss QR-bills decoded.</p><span class="who">Code · OCR</span></div>
+ <div class="rv ap"><span class="mono">02</span><h3>Extract</h3><p>15 fields copied as verbatim spans, under a strict JSON schema.</p><span class="who">Apertus-70B</span></div>
+ <div class="rv"><span class="mono">03</span><h3>Check the books</h3><p>Vendor master, blacklist, paid invoices, VAT maths, checksums.</p><span class="who">Code · SQLite · 15 rules</span></div>
+ <div class="rv"><span class="mono">04</span><h3>Score the risk</h3><p>P(not pay) from 61 audit features, learned in context.</p><span class="who">TabPFN v2</span></div>
+ <div class="rv ap"><span class="mono">05</span><h3>Decide</h3><p>Hard rule: stop. Risk under 0.15: pay. Over 0.85: stop. Between: Apertus judges.</p><span class="who">Rules + Apertus</span></div>
+</div>
+<div class="split" style="grid-template-columns:500px minmax(0,1fr)">
+ <div><figure class="gif"><img class="live" src="assets/desk-apertus.gif" alt="The desk reading a French scan: the steps run from scan to decision while the Apertus tab lists each call, then Apertus explains the decision"><img class="still" src="assets/desk-apertus.png" alt=""></figure>
+ <p class="cap">The desk, Apertus tab · French scan · each call listed as it runs (replies from cache)</p></div>
+ <div>
+  <span class="lbl">Apertus has four jobs. None is trusted blindly.</span>
+  <div class="jobs" style="margin-top:10px">
+   <div><span class="mono">01</span><div><h3>Reads</h3><p>Finds each field in the OCR text, in four languages, wherever it sits on the page.</p></div></div>
+   <div><span class="mono">02</span><div><h3>Orchestrates</h3><p>Calls each step as a tool, in order. Tool results are facts it cannot edit.</p></div></div>
+   <div><span class="mono">03</span><div><h3>Judges the grey zone</h3><p>Gets the evidence when TabPFN is unsure. No test invoice needed it.</p></div></div>
+   <div><span class="mono">04</span><div><h3>Explains</h3><p>Writes the short reason the clerk reads before approving or overriding.</p></div></div>
+  </div>
+ </div>
+</div>
+</div>
+</section>
+
+<!-- 05 · CHECKS + GUARDS -->
+<section class="sheet" id="checks">
+<header><span class="lbl">Checks and guardrails</span><span class="mono">05 / 10 · Where money moves</span></header>
+<div class="body">
+<h2>LLMs read brilliantly. <span class="teal">Payments need proof.</span></h2>
+<div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+ <div>
+  <span class="lbl">15 hard rules, asked as five questions</span>
+  <div class="q" style="margin-top:10px;border-top:1px solid var(--ink)">
+   <div><span class="mono">01</span><div><h3>Do we know them?</h3><p>Unknown or blacklisted vendor. A bank account or UID that is not theirs.</p></div></div>
+   <div><span class="mono">02</span><div><h3>Is it complete and valid?</h3><p>No number, UID, IBAN or total. Wrong check digits on the IBAN or UID.</p></div></div>
+   <div><span class="mono">03</span><div><h3>Did we pay it already?</h3><p>Same invoice number paid before, or twice in one batch.</p></div></div>
+   <div><span class="mono">04</span><div><h3>Is the money going to the right place?</h3><p>IBAN not on the vendor master, or registered to another vendor.</p></div></div>
+   <div><span class="mono">05</span><div><h3>Does it add up?</h3><p>Net plus VAT differs from the total. Not a Swiss VAT rate. A shifted decimal.</p></div></div>
+  </div>
+  <p class="cap">Each rule was 100 % precise on the 400 training invoices. None of them needs the LLM to be right.</p>
+ </div>
+ <div class="guards">
+  <span class="lbl">Three mistakes Apertus made, three guards</span>
+  <div class="guard rv"><div><span class="lbl">Mistake</span><p>Wrote 13.07.2025 as <code>1307-07-20</code>.</p></div><span class="arr">→</span><div><span class="lbl teal">Guard</span><p>Apertus returns the printed text. Code parses every date and amount.</p></div></div>
+  <div class="guard rv"><div><span class="lbl">Mistake</span><p>Vision mode “corrected” the planted typo <code>Auttomatisme</code>.</p></div><span class="arr">→</span><div><span class="lbl teal">Guard</span><p>Text mode only, and every span must be found on the page.</p></div></div>
+  <div class="guard rv"><div><span class="lbl">Mistake</span><p>Read the IBAN <code>GR61 …</code> as <code>CH91 …</code>.</p></div><span class="arr">→</span><div><span class="lbl teal">Guard</span><p>The IBAN must be printed on the page and pass its checksum.</p></div></div>
+  <div class="quote">The model reads. The books decide.<small>Context restricted to one invoice's text, one JSON schema, tool results it cannot edit.</small></div>
+ </div>
+</div>
+</div>
+</section>
+
+<!-- 06 · ROBUSTNESS -->
+<section class="sheet" id="robust">
+<header><span class="lbl">Robustness</span><span class="mono">06 / 10 · Nothing retrained</span></header>
+<div class="body">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px"><h2>One invoice. Six disguises.</h2><span class="mono" style="font-size:13px;color:var(--ink);text-align:right">90 / 90 fields · 6 / 6 decisions<br><span style="color:var(--mute)">real pipeline output, no mock-up</span></span></div>
+<div class="split" style="grid-template-columns:770px minmax(0,1fr);gap:24px">
+ <figure class="gif"><img class="live" src="assets/robustness.gif" alt="The same Steiner AG invoice in six disguises: each page as received, the fields Apertus found, and the decision"><img class="still" src="assets/robustness.png" alt=""></figure>
+ <div class="disg">
+  <div><span class="mono">1</span><div><b>German</b>classic layout, born-digital</div></div>
+  <div><span class="mono">2</span><div><b>French</b>totals first, sidebar, scan</div></div>
+  <div><span class="mono">3</span><div><b>Italian</b>random layout, phone photo</div></div>
+  <div><span class="mono">4</span><div><b>English</b>scanned upside down</div></div>
+  <div><span class="mono">5</span><div><b>German</b>random layout, fax</div></div>
+  <div class="no"><span class="mono">6</span><div><b>New bank account</b>phone photo · NOT PAY</div></div>
+ </div>
+</div>
+<div class="cells why3">
+ <div class="rv"><span class="lbl">Why nothing is retrained</span><h3>Layout never reaches the model.</h3><p>TabPFN sees facts (is this the vendor's IBAN, does the VAT add up), not where they were printed.</p></div>
+ <div class="rv"><span class="lbl">In-context learning</span><h3>The examples are the prompt.</h3><p>400 labelled invoices travel with every prediction. A confirmed review adds a row. No training job, no downtime.</p></div>
+ <div class="rv"><span class="lbl">Unseen vendors</span><h3>It holds on vendors it never saw.</h3><p>Cross-validated by vendor group: 100 % accuracy, log-loss 0.0007. Peak GPU memory 167 MB.</p></div>
+</div>
+</div>
+</section>
+
+<!-- 07 · EVIDENCE -->
+<section class="sheet" id="evidence">
+<header><span class="lbl">Evaluation</span><span class="mono">07 / 10 · How we measured</span></header>
+<div class="body">
+<h2>Only changes that held on all 400 stayed.</h2>
+<div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px">
+ <div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lbl">Classifier stage · each idea</span><span class="mono">5-fold CV, bars from 0.944</span></div>
+  <div id="ideas" style="margin-top:10px;border-top:1px solid var(--ink)"></div>
+ </div>
+ <div style="display:flex;flex-direction:column;gap:20px">
+  <div><span class="lbl">Final pipeline · decision model, 5-fold CV on 400</span>
+  <table style="margin-top:8px"><thead><tr><th>Model</th><th class="n">Accuracy</th><th class="n">Log-loss</th></tr></thead><tbody>
+   <tr><td>Rules only</td><td class="n">100 %</td><td class="n">0.0202</td></tr>
+   <tr><td>Rules + LightGBM</td><td class="n">99.75 %</td><td class="n">0.0063</td></tr>
+   <tr class="win"><td>Rules + TabPFN v2</td><td class="n">100 %</td><td class="n">0.0009</td></tr>
+   <tr><td>Rules + TabPFN, unseen vendors</td><td class="n">100 %</td><td class="n">0.0007</td></tr>
+  </tbody></table></div>
+  <div><span class="lbl">Final pipeline · public leaderboard</span>
+  <div class="lb" style="margin-top:8px;border-top:1px solid var(--ink)">
+   <div><span class="mono">v1</span><span>First full pipeline run</span><span class="v">0.98426</span></div>
+   <div><span class="mono">v2</span><span>OCR orientation fix, 13 fields found by a second OCR</span><span class="v">0.99884</span></div>
+   <div><span class="mono">v3</span><span>IBAN country-prefix guard, one invoice</span><span class="v top">1.00000</span></div>
+  </div></div>
+  <p style="font-size:13.5px"><b>Same answer twice.</b> Apertus replies are cached by request hash and seeds are fixed. One command goes from the PDFs to <span class="mono" style="color:var(--ink)">submission.csv</span>.</p>
+ </div>
+</div>
+</div>
+</section>
+
+<!-- 08 · IN PRACTICE -->
+<section class="sheet" id="practice">
+<header><span class="lbl">In practice</span><span class="mono">08 / 10 · Monday morning</span></header>
+<div class="body">
+<h2>The clerk reads only the stopped ones.</h2>
+<div class="split" style="grid-template-columns:620px minmax(0,1fr)">
+ <figure class="gif"><img class="live" src="assets/tour.gif" alt="The review desk: an invoice to review, the checks of a stopped invoice, the table, the board and the dashboard"><img class="still" src="assets/tour.png" alt=""><figcaption>The desk, running today</figcaption></figure>
+ <div class="feat" style="border-top:1px solid var(--ink)">
+  <div><span class="mono">01</span><div><h3>Clear states</h3><p>To review, approved, paid, stopped. One PDF, a batch, or a ZIP.</p></div></div>
+  <div><span class="mono">02</span><div><h3>Every field boxed where it was read</h3><p>Every check listed, passed or failed, next to the page.</p></div></div>
+  <div><span class="mono">03</span><div><h3>Overrides need a reason</h3><p>Every action is logged with a name. IBAN changes need a second person.</p></div></div>
+  <div><span class="mono">04</span><div><h3>It learns from the clerk</h3><p>A confirmed review joins TabPFN's context at once.</p></div></div>
+  <div><span class="mono">05</span><div><h3>Proof for the auditor</h3><p>Ledger export and a printable audit report per invoice.</p></div></div>
+ </div>
+</div>
+<div class="cells biz">
+ <div><span class="lbl">Who buys</span><h3>Swiss finance teams</h3><p>500 to 5,000 supplier invoices a month, in German, French, Italian and English.</p></div>
+ <div><span class="lbl">Why they pay</span><h3>One fraud costs more</h3><p>One redirected payment or paid duplicate costs more than a year of licence. Data stays in the house.</p></div>
+ <div class="next"><span class="lbl" style="color:var(--brown)">What we add next</span><h3>Into the payment run</h3><p>ISO 20022 pain.001 export, Bexio and Abacus connectors, email intake, Apertus-8B for smaller servers.</p></div>
+</div>
+</div>
+</section>
+
+<!-- 09 · DEPLOY -->
+<section class="sheet" id="deploy">
+<header><span class="lbl">Deployment</span><span class="mono">09 / 10 · On-prem</span></header>
+<div class="body">
+<h2>Fits in one server room. <span class="teal">Nothing leaves it.</span></h2>
+<div class="split" style="grid-template-columns:600px minmax(0,1fr);gap:36px;flex:1">
+ <div class="net">
+  <span class="lbl" style="color:var(--ink)">Company network</span>
+  <div class="row">
+   <div style="display:flex;flex-direction:column;gap:12px">
+    <div class="box"><h3>Intake</h3><p>Mail inbox, scanner, upload or ZIP</p></div>
+    <div class="box"><h3>ERP data</h3><p>Vendor master, blacklist, paid invoices</p></div>
+   </div>
+   <span class="arrow">→</span>
+   <div class="srv">
+    <div class="t">PrismAI server</div>
+    <div>OCR<span class="mono">CPU</span></div>
+    <div>15 rules + SQLite audit<span class="mono">CPU</span></div>
+    <div>TabPFN v2<span class="mono">GPU · 0.2 GB</span></div>
+    <div>Review desk + audit log<span class="mono">web</span></div>
+   </div>
+   <span class="arrow">⇄</span>
+   <div class="ap70"><span class="mono" style="color:#AEBBD0">Apertus-70B</span><h3>on vLLM</h3><p>Open weights, served in-house. One 80 GB GPU in FP8.</p></div>
+  </div>
+  <div class="cells" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><span class="lbl">Leaves the building</span><h3 style="font-size:17px">Nothing</h3></div><div><span class="lbl">External APIs at run time</span><h3 style="font-size:17px">None</h3></div><div><span class="lbl">Every call</span><h3 style="font-size:17px">In the audit log</h3></div></div>
+  <p class="cap" style="margin:0">In Basel, Apertus ran at CSCS through the Keera gateway: the same open model a customer hosts in-house, same code.</p>
+ </div>
+ <div class="qa">
+  <div><span class="lbl">How much GPU?</span><h3>One 80 GB card</h3><p>Apertus-70B in FP8, two cards in BF16. TabPFN peaks at 167 MB. OCR runs on CPU.</p></div>
+  <div><span class="lbl">One invoice?</span><h3>About 40 s</h3><p>Phone photo: OCR 7 s, Apertus 24 to 32 s, checks and TabPFN under 2 s. Born-digital PDFs skip OCR.</p></div>
+  <div><span class="lbl">1,000 an hour?</span><h3>About 900 today</h3><p>600 invoices: OCR 40 min on 6 workers, Apertus 35 min on 10 parallel calls, side by side. More CPU cores clear 1,000.</p></div>
+  <div><span class="lbl">Same answer twice?</span><h3>Yes</h3><p>Cached Apertus replies and fixed seeds. A rerun from the PDFs gives the same submission.</p></div>
+ </div>
+</div>
+</div>
+</section>
+
+<!-- 10 · CLOSE + TEAM -->
+<section class="sheet" id="close">
+<header><span class="lbl">PrismAI</span><span class="mono">10 / 10 · Who built it</span></header>
+<div class="body" style="gap:30px">
+<h2 class="big">Pay the honest ones.<br><span class="teal">Stop the rest.</span> Show why.</h2>
+<div class="team">
+ <figure><img src="assets/team.jpeg" alt="Team PrismAI at the work table in Basel"></figure>
+ <div>
+  <span class="lbl">Team PrismAI</span>
+  <div class="members" style="margin-top:10px">
+   <div><span class="mono">01</span><h3>Ahmad Tabsho</h3><span class="mono">@tab</span></div>
+   <div><span class="mono">02</span><h3>Tacdin Özmen</h3><span class="mono">@tcdn7</span></div>
+   <div><span class="mono">03</span><h3>Roya Salehi</h3><span class="mono">@Royasa</span></div>
+   <div><span class="mono">04</span><h3>Yunie Lee</h3><span class="mono">@yunielee</span></div>
+   <div><span class="mono">05</span><h3>Vinayak Kashyap</h3><span class="mono">@vinayak</span></div>
+  </div>
+  <p class="cap" style="margin-top:14px">Apertus-70B · PP-OCRv6 · Tesseract · TabPFN v2 · SQLite · FastAPI</p>
+ </div>
+</div>
+</div>
+</section>
+
+<script>
+{
+const sheets=[...document.querySelectorAll('.sheet')];
+
+/* mascot bottom right */
+sheets.forEach(s=>{const i=new Image();i.src='assets/prism-icon.png';i.alt='';i.className='mascot';s.appendChild(i)});
+
+/* refusal reasons */
+const R=[["Missing mandatory field",58],["Vendor UID not on file",38],["Already paid (duplicate)",31],["IBAN belongs to another vendor",19],["VAT does not add up",18],["IBAN differs from vendor master",15],["Blacklisted name",13],["Blacklisted UID",13],["Blacklisted IBAN",11],["Total shifted by a decimal",8],["Invalid IBAN checksum",8]];
+document.getElementById('reasons').innerHTML=R.map(([t,n],k)=>`<div><span>${t}</span><i class="${k<3?'top':''}" style="--v:${(n/58*100).toFixed(1)}%"></i><em>${n}</em></div>`).join('');
+
+/* every public submission, lowest to highest */
+const COL={base:'#857F74',hand:'#306472',cls:'#1D375F',fin:'#A46D3E'};
+const SUB=[["Baseline",.777,"base"],["Rules v1",.886,"hand"],["Rules v3",.905,"hand"],["Rules v2",.908,"hand"],["Final draft 1",.912,"fin"],["Rules v4",.922,"hand"],["Rules v5",.925,"hand",1],["Classifier rerun",.939,"cls"],["Final draft 2",.947,"fin"],["Classifier v1",.950,"cls"],["Classifier v2",.951,"cls",1],["Final v1",.98426,"fin"],["Final v2",.99884,"fin"],["Final v3",1.0,"fin",1]];
+{const svg=document.getElementById('chart');
+ const L=50,Rr=975,T=26,B=266,lo=.76,hi=1.0;
+ const X=i=>L+(Rr-L)*i/(SUB.length-1),Y=v=>T+(B-T)*(hi-v)/(hi-lo);
+ let g='';
+ for(const v of [.78,.82,.86,.90,.94,.98])g+=`<line x1="${L}" x2="${Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E3D9C9"/><text class="axis" x="${L-10}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(2)}</text>`;
+ SUB.forEach((d,i)=>{const x=X(i),y=Y(d[1]),key=d[3],c=COL[d[2]];
+  const seg=i?`<line class="seg" pathLength="1" style="--i:${i}" x1="${X(i-1)}" y1="${Y(SUB[i-1][1])}" x2="${x}" y2="${y}" stroke="${c}"/>`:'';
+  const lab=d[1]===1?'1.000':d[1].toFixed(3);
+  g+=`<g class="st" style="--i:${i}">${seg}<rect x="${x-(key?7:4.5)}" y="${y-(key?7:4.5)}" width="${key?14:9}" height="${key?14:9}" fill="${c}" stroke="#EFE7DA" stroke-width="2"/>`
+   +`<text x="${i?x:x+12}" y="${i?y-14:y+4}" text-anchor="${i?'middle':'start'}" style="font-weight:${key?800:600};fill:${key?c:'#857F74'};font-size:${key?14.5:11.5}px">${lab}</text></g>`;
+  const [a,...b]=d[0].split(' ');
+  g+=`<text x="${x}" y="${B+22}" text-anchor="middle" style="font-weight:${key?800:500};fill:${key?c:'#4A4F57'};font-size:11.5px">${a}</text>`;
+  if(b.length)g+=`<text x="${x}" y="${B+37}" text-anchor="middle" style="font-weight:${key?800:500};fill:${key?c:'#4A4F57'};font-size:11.5px">${b.join(' ')}</text>`;
+ });
+ svg.innerHTML=g;}
+
+/* classifier-stage ideas, 5-fold CV */
+const IDEAS=[["Starting point","Classifier on its exact cached run",.9459,"base"],["Clean invoice numbers","Drop delivery, order and PO numbers",.9480,"kept"],["Fix misread dates","Vendor billing day fixes a misread date",.9463,"kept"],["Re-read missing VAT","Read amounts again when no VAT total",.9459,"flat"],["Payment history as input","Billing-day and paid-date flags",.9459,"flat"],["Both fixes together","Clean numbers and fixed dates",.9484,"kept"],["Sharper totals","Totals cropped at 350 dpi, 2-of-3 vote",.9508,"kept"],["Register spelling","When only accents differ",.9520,"kept"],["Second look at IBAN and UID","350 dpi, kept only with valid check digits",.9652,"kept"]];
+const lo2=.944,hi2=.967;
+document.getElementById('ideas').innerHTML=IDEAS.map(([t,d,v,k],n)=>`<div class="idea ${k}" style="--n:${n}"><span class="mono">${String(n+1).padStart(2,'0')}</span><div><h3>${t}</h3><p>${d}</p></div><div class="bar"><b style="--w:${Math.max(3,(v-lo2)/(hi2-lo2)*100).toFixed(1)}%"></b></div><span class="v">${v.toFixed(4)}</span></div>`).join('');
+
+/* reveal on scroll */
+const reveal=el=>{el.classList.add('in');el.querySelectorAll('.rv').forEach((r,i)=>setTimeout(()=>r.classList.add('in'),i*110))};
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){reveal(e.target);io.unobserve(e.target)}},{threshold:.3});
+const fullNow=/static/.test(location.search)||matchMedia('print').matches;
+sheets.forEach(s=>fullNow?reveal(s):io.observe(s));
+addEventListener('beforeprint',()=>sheets.forEach(reveal));
+
+/* fit sheets to the window when scrolling */
+const fitScroll=()=>{if(document.body.classList.contains('present'))return;const k=Math.min(1,(innerWidth-32)/1125);sheets.forEach(s=>{s.style.zoom=k;s.style.transform=''})};
+
+/* present mode */
+let cur=0;
+const show=i=>{cur=Math.max(0,Math.min(sheets.length-1,i));sheets.forEach((s,j)=>s.classList.toggle('cur',j===cur));reveal(sheets[cur]);
+ const k=Math.min(innerWidth/1123,innerHeight/794);sheets[cur].style.zoom=1;sheets[cur].style.transform=`translate(-50%,-50%) scale(${k})`;history.replaceState(null,'','#'+sheets[cur].id)};
+const enter=()=>{const y=scrollY;cur=sheets.findIndex(s=>s.getBoundingClientRect().bottom>innerHeight*.4);if(cur<0)cur=0;document.body.classList.add('present');document.documentElement.requestFullscreen?.().catch(()=>{});show(cur)};
+const leave=()=>{document.body.classList.remove('present');sheets.forEach(s=>{s.classList.remove('cur');s.style.transform=''});fitScroll();if(document.fullscreenElement)document.exitFullscreen();sheets[cur].scrollIntoView()};
+document.getElementById('presentBtn').addEventListener('click',enter);
+addEventListener('keydown',e=>{const on=document.body.classList.contains('present');
+ if(!on&&(e.key==='p'||e.key==='P')){enter();return}
+ if(!on)return;
+ if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(cur+1)}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(cur-1)}
+ else if(e.key==='Home')show(0);else if(e.key==='End')show(sheets.length-1);
+ else if(e.key==='Escape'||e.key==='q')leave()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('present'))leave()});
+addEventListener('click',e=>{if(document.body.classList.contains('present')&&!e.target.closest('a,button'))show(cur+(e.clientX>innerWidth/3?1:-1))});
+addEventListener('resize',()=>document.body.classList.contains('present')?show(cur):fitScroll());
+fitScroll();
+
+/* nav highlight */
+const links=[...document.querySelectorAll('nav a')];
+const spy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))},{rootMargin:'-45% 0px -50% 0px'});
+sheets.forEach(s=>spy.observe(s));
+}
+</script>
+</body></html>

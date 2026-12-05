@@ -77,6 +77,13 @@ class LLMSpans(BaseModel):
     vat_amount: Optional[str] = Field(None, description="Total VAT amount as printed (if several rates: the total VAT, or null if no total VAT line)")
     vat_amounts: list[str] = Field(default_factory=list, description="Every VAT amount line printed (one per VAT rate), amount only, as printed")
     total: Optional[str] = Field(None, description="Gross total to pay, as printed")
+    adjustments: list[str] = Field(
+        default_factory=list, description="Every other amount line of the totals block that is not the subtotal, a VAT "
+                                          "amount or the total: discount/rebate, shipping or fee, rounding, deposit "
+                                          "already paid. Label and amount with its sign, as printed (e.g. "
+                                          "'Rabatt 5 % -148.15'). Empty for almost all invoices")
+    amount_due: Optional[str] = Field(None, description="Amount still to pay if printed apart from the total (after a "
+                                                        "deposit or advance payment), as printed; else null")
     iban: Optional[str] = Field(None, description="IBAN to pay to, as printed")
     payment_reference: Optional[str] = Field(None, description="Payment reference (QR reference / RF creditor reference), as printed")
     recipient_name: Optional[str] = Field(None, description="Name of the invoiced customer (bill-to)")

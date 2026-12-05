@@ -18,10 +18,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from rapidfuzz import fuzz
 
-from . import apertus, config, ingest, qrbill
+from . import apertus, config, ingest, qrbill, taxid
 from .models import InvoiceExtraction, LLMSpans
 from .normalize import (amounts_in, clean_iban, clean_uid, country_code, currency_code, iban_length_ok, iban_valid,
-                        norm_ws, parse_amount, parse_date, repair_amount, squash, terms_days, UID_RE)
+                        norm_ws, parse_amount, parse_date, repair_amount, signed_amount, adjustment_kind, squash, terms_days,
+                        uid_valid, UID_RE)
 
 SYSTEM = """You are a meticulous Swiss accounts-payable clerk doing data entry from an invoice that was \
 OCR'd from a scan or phone photo. The invoice is addressed to Elsinore Research AG (the customer); \
@@ -45,9 +46,16 @@ Invoice date). Not the service, delivery, order or period date.
 - due_date: only an explicitly printed due date (Fällig am, Zahlbar bis, Échéance, Scadenza, Due date).
 - subtotal: the amount next to the net-total label (Zwischentotal, Total netto, Total HT, Imponibile, \
 Subtotale, Subtotal, Total before VAT, Netto). If a VAT table shows a different base amount, still take the \
-amount printed next to the subtotal label.
-- total: the gross amount to pay (Total, Gesamtbetrag, Total TTC, Totale, Invoice total, Amount due).
+amount printed next to the subtotal label. If a discount or shipping line sits between two net amounts, take \
+the net amount just above the VAT lines (the amount VAT is charged on).
+- total: the gross amount to pay (Total, Gesamtbetrag, Total TTC, Totale, Invoice total, Amount due). If a \
+deposit already paid is deducted after the invoice total, total is still the invoice total and the remainder \
+goes in amount_due.
 - vat_amounts: the VAT amount of each rate in the VAT summary (not per-line VAT, not rates).
+- adjustments: every other amount line of the totals block, label and amount with its sign: discount or rebate \
+(Rabatt, Remise, Sconto, Discount), shipping or fees (Versand, Frais de port, Spese), rounding (Rundung, \
+Arrondi), deposit already paid (Anzahlung, Acompte, Acconto). A discount line is NEVER a VAT amount, even when \
+it shows a percentage. Early-payment terms (Skonto, escompte) are not deducted: leave them out.
 - payment_reference: only a structured payment reference - 27 digits (QR reference, often in groups) or a \
 creditor reference starting with RF. Otherwise null.
 - issuer_street holds only the street name; the house number goes in issuer_house_number."""
@@ -612,12 +620,27 @@ def fuse(rec: dict, spans: dict) -> dict:
     vat_cands = [v for v in (vat_amount, round(sum(vat_list), 2) if vat_list else None) if v is not None]
     vat_sum = vat_cands[0] if vat_cands else None
     _tot = parse_amount(sp.get("total"))
-    if len(vat_cands) > 1 and subtotal is not None and _tot is not None:
-        vat_sum = min(vat_cands, key=lambda v: abs(subtotal + v - _tot))
+    # Totals-block lines real invoices carry and the training set never does: discount, shipping, rounding,
+    # deposit already paid. Same principle as for VAT: take the reading under which the document adds up.
+    adj = adjustments(spans.get("adjustments"), text, (subtotal, _tot, vat_amount, *vat_list))
+    base_adj = round(sum(a["amount"] for a in adj if a["kind"] in ("discount", "charge", "other")), 2)
+    rnd = round(sum(a["amount"] for a in adj if a["kind"] == "rounding"), 2)
+    dep = round(sum(a["amount"] for a in adj if a["kind"] == "deposit"), 2)
+    adj_applied = 0.0
+    if subtotal is not None and _tot is not None and (vat_cands or base_adj):
+        readings = [(v, a) for a in dict.fromkeys((0.0, base_adj)) for v in (vat_cands or [0.0])]
+        vat_best, adj_applied = min(readings, key=lambda r: abs(subtotal + r[1] + r[0] + rnd - _tot))
+        if len(vat_cands) > 1 or base_adj:
+            vat_sum = vat_best if vat_cands else vat_sum
+        if dep and abs(subtotal + adj_applied + (vat_sum or 0) + rnd - _tot) > 0.011 \
+                and abs(subtotal + adj_applied + (vat_sum or 0) + rnd + dep - _tot) <= 0.011:
+            # the LLM took the amount still due as the total: the invoice total is before the deposit
+            src["total.before_deposit"] = f"{_tot} -> {round(_tot - dep, 2)}"
+            total_printed = round(_tot - dep, 2)
     if total_printed is None and "total.rejected" not in src:
         total_printed = _labelled_amount(text, _TOTAL_LBL)
-    if subtotal is not None and vat_sum is not None and total_printed is not None:
-        fixed = repair_amount(sp.get("total"), total_printed, round(subtotal + vat_sum, 2))
+    if subtotal is not None and vat_sum is not None and total_printed is not None and "total.before_deposit" not in src:
+        fixed = repair_amount(sp.get("total"), total_printed, round(subtotal + adj_applied + vat_sum + rnd, 2))
         if fixed != total_printed:
             src["total.repaired"] = f"{total_printed} -> {fixed}"
             total_printed = fixed
@@ -637,6 +660,20 @@ def fuse(rec: dict, spans: dict) -> dict:
         others = {f"CHE-{m[1]}.{m[2]}.{m[3]}" for m in UID_RE.finditer(text.upper())} - {config.BUYER_UID}
         if len(others) == 1:
             uid, src["issuer.uid"] = others.pop(), "regex"
+        elif len(others) > 1:
+            # several Swiss UIDs printed (vendor, customer, a group company): drop those printed next to a
+            # customer label, then those failing the mod-11 check digit; take the vendor's only if one is left
+            che = [h for h in taxid.find_tax_ids(text, need_label=False) if h["prefix"] == "CHE"]
+            keep = {taxid.format_id(h["id"]) for h in che if not h["buyer"] and h["valid"]} & others
+            if len(keep) == 1:
+                uid, src["issuer.uid"] = keep.pop(), "regex:vendor-side+checksum"
+    # every VAT / company id on the page, any country; the vendor's own non-Swiss VAT id kept separately
+    # (real foreign suppliers often have no Swiss UID). Not a scored field: used by the audit and the desk.
+    tax_ids = [h for h in taxid.find_tax_ids(text) if taxid.format_id(h["id"]) != config.BUYER_UID]
+    span_tid = taxid.norm_tax_id(sp.get("issuer_uid")) if not taxid.is_noise(sp.get("issuer_uid")) else None
+    foreign = [h for h in tax_ids if h["prefix"] != "CHE" and not h["buyer"]]
+    foreign.sort(key=lambda h: (h["id"] != span_tid, h["valid"] is False, not h["labelled"]))
+    issuer_vat_id = foreign[0] if foreign else None
     number = _clean_number(sp.get("invoice_number"))
     qr_number = _number_from_qr(qb.message if qb else None)
     if number:
@@ -689,6 +726,15 @@ def fuse(rec: dict, spans: dict) -> dict:
 
     line_totals = [(amounts_in(x) or [parse_amount(x)])[-1] for x in (spans.get("line_item_totals") or []) if x]
     line_totals = [x for x in line_totals if x is not None]
+    # a discount line inside the item table ('Treuerabatt -100.00') is a negative line total
+    signs = [signed_amount(x) for x in (spans.get("line_item_totals") or []) if x]
+    if any(s is not None and s < 0 for s in signs) and len(signs) == len(line_totals):
+        line_totals = [-abs(v) if s is not None and s < 0 else v for v, s in zip(line_totals, signs)]
+    due_printed = parse_amount(sp.get("amount_due"))
+    if due_printed is not None and total is not None and abs(due_printed - total) < 0.005:
+        due_printed = None                                 # the model repeats the total: nothing deducted
+    credit_note = bool(_CREDIT_NOTE.search("\n".join(primary_text(rec).splitlines()[:15]))) or (
+        signed_amount(sp.get("total")) or 0) < 0
     aux = dict(
         sources=src, qr_present=qb is not None,
         qr=qb.to_dict() if qb else None, qr_number=qr_number,
@@ -702,12 +748,44 @@ def fuse(rec: dict, spans: dict) -> dict:
                               if sp.get("unusual_instructions") and _UNUSUAL.search(sp["unusual_instructions"]) else None),
         unusual_keywords=sorted({m.group(0).lower() for m in _UNUSUAL.finditer(text)}),
         all_uids=sorted({f"CHE-{m[1]}.{m[2]}.{m[3]}" for m in UID_RE.finditer(text.upper())}),
+        tax_ids=tax_ids, issuer_vat_id=issuer_vat_id, reverse_charge=bool(taxid.REVERSE_CHARGE.search(text)),
         amounts_in_text=amounts_in(text)[:200],
         ocr_mean_score=min((p["mean_score"] for p in rec["pages"]), default=1.0),
         digital=rec["digital"], n_pages=rec["n_pages"], llm_error=spans.get("_error"),
         iban_valid=iban_valid(iban), printed_iban_valid=iban_valid(printed_iban_raw),
     )
+    if adj or due_printed is not None or credit_note:          # real-invoice extras; absent = old record exactly
+        aux.update(adjustments=adj, adj_applied=adj_applied, rounding=rnd, deposit=dep,
+                   amount_due=due_printed if due_printed is not None else (round(total + dep, 2) if dep and total else None),
+                   credit_note=credit_note)
     return dict(id=rec["id"], extraction=json.loads(ext.to_json()), spans=spans, aux=aux)
+
+
+_VAT_LINE = re.compile(r"(?i)\b(mwst|mehrwertsteuer|ust|tva|iva|vat|btw|moms)\b")
+_CREDIT_NOTE = re.compile(r"(?im)^\W*(gutschrift|credit\s*note|note\s+de\s+cr[ée]dit|nota\s+di\s+credito|avoir)\b")
+
+
+def adjustments(items, text: str = "", known=()) -> list[dict]:
+    """Totals-block lines that are not subtotal, VAT or total, signed and classified (normalize.adjustment_kind).
+    Early-payment terms (Skonto) are offered, not deducted, so they are left out, and so is a line the model
+    copies in although it is the VAT, the subtotal or the total (known: those amounts)."""
+    out = []
+    text = re.sub(r"[-−–](?=\s?\d)", "- ", text)        # amounts_in skips a number glued to a minus: '-148.15'
+    for x in items or []:
+        if not x:
+            continue
+        kind = adjustment_kind(x)
+        v = signed_amount(x, kind)
+        if v is None or kind in ("early", "carry") or v == 0:
+            continue
+        if kind == "rounding" and abs(v) > 0.05:
+            kind = "other"
+        if _VAT_LINE.search(x) or any(k is not None and abs(abs(v) - k) < 0.005 for k in known):
+            continue
+        if text and not amount_in_text(abs(v), text):
+            continue                                       # the amount must be printed, as for every other amount
+        out.append(dict(label=norm_ws(x), amount=v, kind=kind))
+    return out
 
 
 _MANDATORY = ("number", "issued_on", "due_on", "currency", "subtotal", "total")
@@ -725,6 +803,10 @@ def _missing(e: dict) -> list[str]:
     m += [f"address.{k}" for k in ("street", "zip", "city") if not e["issuer"]["address"].get(k)]
     m += ["payment.iban"] if not e["payment"].get("iban") else []
     return m
+
+
+def _checksum_failed(e: dict) -> bool:
+    return iban_valid(e["payment"].get("iban")) is False or uid_valid(e["issuer"].get("uid")) is False
 
 
 def extract_doc(doc_id: str, overwrite: bool = False) -> dict:
@@ -754,6 +836,14 @@ def extract_doc(doc_id: str, overwrite: bool = False) -> dict:
             if len(_missing(res2["extraction"])) <= len(missing):
                 res, spans = res2, merged
         res["aux"]["rescue"] = {"missing_before": missing, "missing_after": _missing(res["extraction"])}
+    elif _checksum_failed(res["extraction"]) and not rec["digital"]:
+        # A failing IBAN / UID check digit is a misread or a deliberate fraud; only a second, independent read
+        # tells which (elsinore/confirm.py). OCR only: the extraction itself is not asked again.
+        ingest.add_secondary_ocr(rec)
+        ingest.add_zoom_ocr(rec)
+        res["aux"]["rescue"] = {"checksum": True}
+    from . import confirm
+    res["aux"]["confirm"] = confirm.confirm(res["extraction"], res["aux"], rec)
     if not spans.get("_error"):
         out.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     return res

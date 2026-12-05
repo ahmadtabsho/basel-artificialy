@@ -178,7 +178,9 @@ def ocr_page(img: np.ndarray) -> dict:
 
 
 # ---------------------------------------------------------------- per document
-def ingest_pdf(pdf_path: str | Path, force_ocr: bool = False) -> dict:
+def ingest_pdf(pdf_path: str | Path, force_ocr: bool = False, on_page_start=None, on_page=None) -> dict:
+    """on_page_start(pno, n_pages, digital) / on_page(pno, page_record) are optional progress hooks
+    (used by the live UI); they do not change the result."""
     import pymupdf
 
     pdf_path = Path(pdf_path)
@@ -189,6 +191,8 @@ def ingest_pdf(pdf_path: str | Path, force_ocr: bool = False) -> dict:
     for pno, page in enumerate(doc):
         native = page.get_text("text", sort=True) or ""
         digital = len(native.strip()) >= MIN_NATIVE_CHARS and not force_ocr
+        if on_page_start:
+            on_page_start(pno, len(doc), digital)
         pix = page.get_pixmap(matrix=pymupdf.Matrix(RENDER_SCALE, RENDER_SCALE), alpha=False)
         img = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n)[:, :, :3].copy()
         q = decode_qr(img)
@@ -205,6 +209,8 @@ def ingest_pdf(pdf_path: str | Path, force_ocr: bool = False) -> dict:
             o = ocr_page(img)
             pages.append(dict(page=pno, source="ocr", text="\n".join(l["text"] for l in o["lines"]),
                               mean_score=o["mean_score"], rotation=o["rotation"], lines=o["lines"]))
+        if on_page:
+            on_page(pno, pages[-1])
     rec = dict(id=doc_id, file=str(pdf_path), n_pages=len(pages),
                digital=all(p["source"] == "native" for p in pages),
                qr=list(dict.fromkeys(qrs)), pages=pages, seconds=round(time.time() - t0, 2))

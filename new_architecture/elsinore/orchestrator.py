@@ -4,11 +4,14 @@ Two ways to run the same tools:
 
 * Batch state machine (`predict_test`) - deterministic order
       ingest_pdf -> extract_fields -> audit_against_sqlite -> predict_risk -> route
-  Routing:
-      hard rule hit                       -> not_pay  (fast path; rule named in the audit trail)
-      P(not_pay) < P_LOW                  -> pay      (fast path)
-      P(not_pay) > P_HIGH                 -> not_pay  (fast path)
-      otherwise                           -> Apertus-70B-thinking adjudicates with raw text + SQL findings
+  Routing (elsinore/decide.py: hard rules and TabPFN combined):
+      veto rule (blacklist, duplicate, bank account) -> not_pay  (fast path; only on fields really read)
+      a second read contradicts the rule's value     -> Apertus judge, told which value is misread
+      evidence rule and P(not_pay) > P_HIGH          -> not_pay  (fast path: rule and model agree)
+      no rule, no watch flag, P(not_pay) < P_LOW     -> pay      (fast path)
+      no rule, P(not_pay) > P_HIGH                   -> not_pay  (fast path: model only)
+      otherwise (rule vs model, watch flag, unsure,  -> Apertus-70B-thinking adjudicates with raw text + SQL findings
+                 row unlike TabPFN's training rows)
   Every decision is written to outputs/audit_trail.jsonl with its evidence.
 
 * Agent mode (`agent_process`) - Apertus-70B drives the same tools through native tool calling, for a
@@ -23,7 +26,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import apertus, audit, classify, config, extract, ingest
+from . import apertus, audit, classify, config, confirm as CF, decide, extract, ingest, ood as OOD
 
 JUDGE_SYSTEM = """You are the final approver in the accounts-payable department of Elsinore Research AG.
 You receive one vendor invoice with: the extracted fields, deterministic audit findings computed against \
@@ -67,30 +70,57 @@ def _evidence(doc_id: str, row: pd.Series, p: float) -> str:
             f"INVOICE TEXT (OCR):\n{extract.doc_text(rec, 9000)}")
 
 
-def adjudicate(doc_id: str, row: pd.Series, p: float) -> dict:
+def _disagreement(dec: dict | None) -> str:
+    if not dec:
+        return ""
+    if dec.get("misread"):
+        why = "; ".join(w for w in dec.get("misread_why") or [] if w)
+        sug = ", ".join(f"{k} = {v}" for k, v in (dec.get("suggest") or {}).items())
+        return (f"WHY YOU ARE ASKED: the rule(s) {', '.join(dec['misread'])} fired on a value a second read of the "
+                f"page contradicts: {why}. Suggested reading: {sug}. Decide on the document as printed, not on the "
+                f"misread value.\n")
+    if dec.get("drift") and dec["route"].startswith("review:ood"):
+        return (f"WHY YOU ARE ASKED: this invoice looks unlike every invoice the statistical model learnt from "
+                f"(drifting: {', '.join(dec['drift'])}), so its score is not evidence. Judge it on the findings.\n")
+    if dec["evidence"]:
+        return (f"WHY YOU ARE ASKED: the rule(s) {', '.join(dec['evidence'])} fired, but the statistical model says "
+                f"'{dec['model_says']}'. Check whether the rule is a misread of the document or a real problem.\n")
+    if dec["watch"]:
+        return (f"WHY YOU ARE ASKED: warning sign(s) {', '.join(dec['watch'])} that no rule covers and the model has "
+                f"never seen in training.\n")
+    return "WHY YOU ARE ASKED: the statistical model is unsure.\n"
+
+
+def adjudicate(doc_id: str, row: pd.Series, p: float, dec: dict | None = None) -> dict:
     msgs = [{"role": "system", "content": JUDGE_SYSTEM},
-            {"role": "user", "content": _evidence(doc_id, row, p)}]
+            {"role": "user", "content": _disagreement(dec) + _evidence(doc_id, row, p)}]
+    safe = decide.fallback(dec) if dec else ("not_pay" if p >= 0.5 else "pay")
     try:
         out = apertus.chat_json(msgs, JUDGE_SCHEMA, model=config.MODEL_JUDGE, max_tokens=4000)
         if out.get("decision") in ("pay", "not_pay"):
             return out
     except Exception as e:
-        return {"decision": "not_pay" if p >= 0.5 else "pay", "confidence": abs(p - 0.5) * 2,
-                "rationale": f"adjudicator unavailable ({e!r}); fell back to risk score"}
-    return {"decision": "not_pay" if p >= 0.5 else "pay", "confidence": 0.0, "rationale": "invalid judge output"}
+        return {"decision": safe, "confidence": abs(p - 0.5) * 2,
+                "rationale": f"adjudicator unavailable ({e!r}); fell back to the cautious side of rules and risk score"}
+    return {"decision": safe, "confidence": 0.0, "rationale": "invalid judge output"}
 
 
-def route(row: pd.Series, p: float, use_judge: bool) -> tuple[str, str, dict | None]:
-    if row.get("hard"):
-        return "not_pay", f"fast-path:hard-rule[{row['hard']}]", None
-    if p < config.P_LOW:
-        return "pay", "fast-path:low-risk", None
-    if p > config.P_HIGH:
-        return "not_pay", "fast-path:high-risk", None
+def route(row: pd.Series, p: float, use_judge: bool, dec: dict | None = None) -> tuple[str, str, dict | None]:
+    """Rules and TabPFN combined by `decide.combine`; a review goes to the Apertus judge (or, without one, to
+    the cautious fallback). The route keeps the reason, e.g. apertus-adjudication:rule-vs-tabpfn[missing_field]."""
+    dec = dec or decide.combine(row.to_dict(), p, row.get("hard") or "")
+    if dec["disposition"] != "review":
+        return dec["disposition"], dec["route"], None
+    why = dec["route"].split(":", 1)[1]
     if not use_judge:
-        return ("not_pay" if p >= 0.5 else "pay"), "model-threshold", None
-    j = adjudicate(row["id"], row, p)
-    return j["decision"], "apertus-adjudication", j
+        return decide.fallback(dec), f"model-threshold:{why}", None
+    j = adjudicate(row["id"], row, p, dec)
+    return j["decision"], f"apertus-adjudication:{why}", j
+
+
+def _trail_meta(ext: dict) -> dict:
+    iss = ext.get("issuer") or {}
+    return dict(vendor=iss.get("name"), uid=iss.get("uid"), issued_on=ext.get("issued_on"))
 
 
 def predict_test(adjudicate: bool = True) -> pd.DataFrame:
@@ -104,13 +134,22 @@ def predict_test(adjudicate: bool = True) -> pd.DataFrame:
     kind = classify.default_kind()
     y = (tr.disposition == "not_pay").astype(int).values
     p = classify.fit_predict(kind, tr[cols], y, te[cols])
+    prof = OOD.profile(tr[cols])
     print(f"[predict] model={kind}  test rows={len(te)}")
     trail, disp = [], {}
     for i, row in te.iterrows():
-        d, how, judge = route(row, float(p[i]), adjudicate)
+        ex = extract.load(row["id"])
+        conf = CF.for_doc(row["id"], ex["extraction"], ex["aux"])
+        rep = OOD.report(prof, row)
+        dec = decide.combine(row.to_dict(), float(p[i]), row["hard"], confirm=conf, ood=rep)
+        d, how, judge = route(row, float(p[i]), adjudicate, dec)
         disp[row["id"]] = d
         trail.append(dict(id=row["id"], disposition=d, route=how, p_not_pay=round(float(p[i]), 4),
-                          hard_rules=row["hard"], findings=row["findings"], judge=judge))
+                          hard_rules=row["hard"], findings=row["findings"], judge=judge,
+                          rules_say=dec["rules_say"], model_says=dec["model_says"], agree=dec["agree"],
+                          watch=",".join(dec["watch"]), misread=",".join(dec["misread"]), suggest=dec["suggest"],
+                          ood=rep["ood"], drift=",".join(d["feature"] for d in rep["drift"]),
+                          **_trail_meta(ex["extraction"])))
     with open(config.OUT_DIR / "audit_trail.jsonl", "w", encoding="utf-8") as f:
         for t in trail:
             f.write(json.dumps(t, ensure_ascii=False) + "\n")
@@ -125,6 +164,9 @@ def predict_test(adjudicate: bool = True) -> pd.DataFrame:
     routes = pd.Series([t["route"].split("[")[0] for t in trail]).value_counts()
     print(f"[predict] wrote {config.OUT_DIR / 'submission.csv'}")
     print(routes.to_string())
+    n_dis = sum(not t["agree"] for t in trail)
+    print(f"[predict] rules vs TabPFN: {len(trail) - n_dis} agree, {n_dis} disagree or unsure"
+          + ("  (zero disagreements: TabPFN only repeats the rules on this set)" if n_dis == 0 else ""))
     print(res.disposition.value_counts().to_string())
     return res
 
@@ -180,7 +222,13 @@ class _Tools:
     def audit_against_sqlite(self, doc_id):
         r = extract.load(doc_id)
         F, why = audit.audit(r["extraction"], r["aux"])
-        return {"hard_rules": audit.hard_flags(F), "findings": why}
+        hard = audit.hard_flags(F)
+        conf = CF.for_doc(doc_id, r["extraction"], r["aux"])
+        misread = [h for h in hard if conf.get(h) == "contradicted"]
+        veto, evidence = audit.split_rules([h for h in hard if h not in misread], F, conf)
+        return {"hard_rules": hard, "veto_rules": veto, "evidence_rules": evidence, "misread_rules": misread,
+                "second_read": {h: conf.get(h) for h in hard if h in conf}, "suggested_values": conf.get("suggest"),
+                "watch_flags": audit.watch_flags(F), "findings": why}
 
     def predict_risk(self, doc_id):
         if self._table is None:

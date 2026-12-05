@@ -1,3 +1,11 @@
 .env
 __pycache__/
 cache/
+ui/data/
+deck/**/*.pptx
+deck/Elsinore_AP_pitch.pdf
+deck/prismai/*.pdf
+deck/pitch/*.pdf
+deck/report/*.pdf
+deck/assets/
+*.log

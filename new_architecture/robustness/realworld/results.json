@@ -1,0 +1,1127 @@
+{
+ "rw-discount-net": {
+  "fields_ok": 14,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0008,
+  "hard": [],
+  "findings": [
+   "amounts add up with Rabatt 5 % -186.55"
+  ],
+  "confirm": {
+   "reads": [
+    "native"
+   ],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [
+     "native"
+    ],
+    "uid": [
+     "native"
+    ],
+    "amounts": [
+     "native"
+    ],
+    "missing": []
+   },
+   "bl_uid": "confirmed",
+   "bl_iban": "confirmed",
+   "iban_mismatch": "confirmed",
+   "decimal_shift": "confirmed",
+   "iban_of_other_vendor": "confirmed",
+   "vat_arith_bad": "confirmed",
+   "vat_rate_bad": "confirmed",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "confirmed",
+   "iban_invalid": "confirmed",
+   "uid_invalid": "confirmed"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 3831.55,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.01
+ },
+ "rw-discount-gross": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0005,
+  "hard": [],
+  "findings": [
+   "amounts add up with Remise 3 % -111.93"
+  ],
+  "confirm": {
+   "reads": [],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [],
+    "uid": [],
+    "amounts": [],
+    "missing": []
+   },
+   "bl_uid": "inconclusive",
+   "bl_iban": "inconclusive",
+   "iban_mismatch": "inconclusive",
+   "decimal_shift": "inconclusive",
+   "iban_of_other_vendor": "inconclusive",
+   "vat_arith_bad": "inconclusive",
+   "vat_rate_bad": "inconclusive",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "inconclusive",
+   "iban_invalid": "inconclusive",
+   "uid_invalid": "inconclusive"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 3912.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.02
+ },
+ "rw-discount-sap": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0005,
+  "hard": [],
+  "findings": [
+   "amounts add up with Discount 10 % 373.10-"
+  ],
+  "confirm": {
+   "reads": [],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [],
+    "uid": [],
+    "amounts": [],
+    "missing": []
+   },
+   "bl_uid": "inconclusive",
+   "bl_iban": "inconclusive",
+   "iban_mismatch": "inconclusive",
+   "decimal_shift": "inconclusive",
+   "iban_of_other_vendor": "inconclusive",
+   "vat_arith_bad": "inconclusive",
+   "vat_rate_bad": "inconclusive",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "inconclusive",
+   "iban_invalid": "inconclusive",
+   "uid_invalid": "inconclusive"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 3629.89,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.02
+ },
+ "rw-line-discount": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0005,
+  "hard": [],
+  "findings": [],
+  "confirm": {
+   "reads": [],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [],
+    "uid": [],
+    "amounts": [],
+    "missing": []
+   },
+   "bl_uid": "inconclusive",
+   "bl_iban": "inconclusive",
+   "iban_mismatch": "inconclusive",
+   "decimal_shift": "inconclusive",
+   "iban_of_other_vendor": "inconclusive",
+   "vat_arith_bad": "inconclusive",
+   "vat_rate_bad": "inconclusive",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "inconclusive",
+   "iban_invalid": "inconclusive",
+   "uid_invalid": "inconclusive"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3631.0,
+   "total": 3925.11,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.02
+ },
+ "rw-shipping": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0005,
+  "hard": [],
+  "findings": [
+   "amounts add up with Versandkosten 45.00"
+  ],
+  "confirm": {
+   "reads": [],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [],
+    "uid": [],
+    "amounts": [],
+    "missing": []
+   },
+   "bl_uid": "inconclusive",
+   "bl_iban": "inconclusive",
+   "iban_mismatch": "inconclusive",
+   "decimal_shift": "inconclusive",
+   "iban_of_other_vendor": "inconclusive",
+   "vat_arith_bad": "inconclusive",
+   "vat_rate_bad": "inconclusive",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "inconclusive",
+   "iban_invalid": "inconclusive",
+   "uid_invalid": "inconclusive"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4081.86,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.01
+ },
+ "rw-rounding": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0005,
+  "hard": [],
+  "findings": [
+   "amounts add up with Rundungsdifferenz -0.02"
+  ],
+  "confirm": {
+   "reads": [
+    "native"
+   ],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [
+     "native"
+    ],
+    "uid": [
+     "native"
+    ],
+    "amounts": [
+     "native"
+    ],
+    "missing": []
+   },
+   "bl_uid": "confirmed",
+   "bl_iban": "confirmed",
+   "iban_mismatch": "confirmed",
+   "decimal_shift": "confirmed",
+   "iban_of_other_vendor": "confirmed",
+   "vat_arith_bad": "confirmed",
+   "vat_rate_bad": "confirmed",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "confirmed",
+   "iban_invalid": "confirmed",
+   "uid_invalid": "confirmed"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3743.4,
+   "total": 4046.6,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.02
+ },
+ "rw-rounding-implicit": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0005,
+  "hard": [],
+  "findings": [
+   "total rounded to 5 Rappen (difference 0.02)"
+  ],
+  "confirm": {
+   "reads": [],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [],
+    "uid": [],
+    "amounts": [],
+    "missing": []
+   },
+   "bl_uid": "inconclusive",
+   "bl_iban": "inconclusive",
+   "iban_mismatch": "inconclusive",
+   "decimal_shift": "inconclusive",
+   "iban_of_other_vendor": "inconclusive",
+   "vat_arith_bad": "inconclusive",
+   "vat_rate_bad": "inconclusive",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "inconclusive",
+   "iban_invalid": "inconclusive",
+   "uid_invalid": "inconclusive"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3743.4,
+   "total": 4046.6,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.02
+ },
+ "rw-two-rates": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0062,
+  "hard": [],
+  "findings": [],
+  "confirm": {
+   "reads": [],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [],
+    "uid": [],
+    "amounts": [],
+    "missing": []
+   },
+   "bl_uid": "inconclusive",
+   "bl_iban": "inconclusive",
+   "iban_mismatch": "inconclusive",
+   "decimal_shift": "inconclusive",
+   "iban_of_other_vendor": "inconclusive",
+   "vat_arith_bad": "inconclusive",
+   "vat_rate_bad": "inconclusive",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "inconclusive",
+   "iban_invalid": "inconclusive",
+   "uid_invalid": "inconclusive"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3909.0,
+   "total": 4215.84,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.01
+ },
+ "rw-vat-included": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0006,
+  "hard": [],
+  "findings": [],
+  "confirm": {
+   "reads": [],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [],
+    "uid": [],
+    "amounts": [],
+    "missing": []
+   },
+   "bl_uid": "inconclusive",
+   "bl_iban": "inconclusive",
+   "iban_mismatch": "inconclusive",
+   "decimal_shift": "inconclusive",
+   "iban_of_other_vendor": "inconclusive",
+   "vat_arith_bad": "inconclusive",
+   "vat_rate_bad": "inconclusive",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "inconclusive",
+   "iban_invalid": "inconclusive",
+   "uid_invalid": "inconclusive"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.04,
+   "total": 4033.25,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.02
+ },
+ "rw-deposit": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0007,
+  "hard": [],
+  "findings": [],
+  "confirm": {
+   "reads": [
+    "native"
+   ],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [
+     "native"
+    ],
+    "uid": [
+     "native"
+    ],
+    "amounts": [
+     "native"
+    ],
+    "missing": []
+   },
+   "bl_uid": "confirmed",
+   "bl_iban": "confirmed",
+   "iban_mismatch": "confirmed",
+   "decimal_shift": "confirmed",
+   "iban_of_other_vendor": "confirmed",
+   "vat_arith_bad": "confirmed",
+   "vat_rate_bad": "confirmed",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "confirmed",
+   "iban_invalid": "confirmed",
+   "uid_invalid": "confirmed"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.02
+ },
+ "rw-skonto": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0005,
+  "hard": [],
+  "findings": [],
+  "confirm": {
+   "reads": [],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [],
+    "uid": [],
+    "amounts": [],
+    "missing": []
+   },
+   "bl_uid": "inconclusive",
+   "bl_iban": "inconclusive",
+   "iban_mismatch": "inconclusive",
+   "decimal_shift": "inconclusive",
+   "iban_of_other_vendor": "inconclusive",
+   "vat_arith_bad": "inconclusive",
+   "vat_rate_bad": "inconclusive",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "inconclusive",
+   "iban_invalid": "inconclusive",
+   "uid_invalid": "inconclusive"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.01
+ },
+ "rw-credit-note": {
+  "fields_ok": 14,
+  "n_fields": 15,
+  "expected": [
+   "review",
+   "not_pay"
+  ],
+  "expected_route": [
+   "review",
+   "model",
+   "evidence"
+  ],
+  "decide": "review",
+  "route_class": "review",
+  "decision": "not_pay",
+  "route": "apertus-adjudication:watch[x_credit_note]",
+  "p_not_pay": 0.0007,
+  "hard": [],
+  "findings": [
+   "document is a credit note (Gutschrift / note de credit), not an invoice to pay"
+  ],
+  "confirm": {
+   "reads": [
+    "native"
+   ],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [
+     "native"
+    ],
+    "uid": [
+     "native"
+    ],
+    "amounts": [
+     "native"
+    ],
+    "missing": []
+   },
+   "bl_uid": "confirmed",
+   "bl_iban": "confirmed",
+   "iban_mismatch": "confirmed",
+   "decimal_shift": "confirmed",
+   "iban_of_other_vendor": "confirmed",
+   "vat_arith_bad": "confirmed",
+   "vat_rate_bad": "confirmed",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "confirmed",
+   "iban_invalid": "confirmed",
+   "uid_invalid": "confirmed"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": {
+   "confidence": 1.0,
+   "decision": "not_pay",
+   "rationale": "Document is a credit note (Gutschrift), not an invoice to pay. Elsinore Research AG should not pay credit notes; they are used to correct overpayments or returns."
+  },
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 385.0,
+   "total": 416.19,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.02
+ },
+ "rw-swiss-format": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0005,
+  "hard": [],
+  "findings": [],
+  "confirm": {
+   "reads": [],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [],
+    "uid": [],
+    "amounts": [],
+    "missing": []
+   },
+   "bl_uid": "inconclusive",
+   "bl_iban": "inconclusive",
+   "iban_mismatch": "inconclusive",
+   "decimal_shift": "inconclusive",
+   "iban_of_other_vendor": "inconclusive",
+   "vat_arith_bad": "inconclusive",
+   "vat_rate_bad": "inconclusive",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "inconclusive",
+   "iban_invalid": "inconclusive",
+   "uid_invalid": "inconclusive"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.01
+ },
+ "rw-many-ids": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0007,
+  "hard": [],
+  "findings": [],
+  "confirm": {
+   "reads": [
+    "native"
+   ],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [
+     "native"
+    ],
+    "uid": [
+     "native"
+    ],
+    "amounts": [
+     "native"
+    ],
+    "missing": []
+   },
+   "bl_uid": "confirmed",
+   "bl_iban": "confirmed",
+   "iban_mismatch": "confirmed",
+   "decimal_shift": "confirmed",
+   "iban_of_other_vendor": "confirmed",
+   "vat_arith_bad": "confirmed",
+   "vat_rate_bad": "confirmed",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "confirmed",
+   "iban_invalid": "confirmed",
+   "uid_invalid": "confirmed"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.02
+ },
+ "rw-stamp": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0005,
+  "hard": [],
+  "findings": [],
+  "confirm": {
+   "reads": [],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [],
+    "uid": [],
+    "amounts": [],
+    "missing": []
+   },
+   "bl_uid": "inconclusive",
+   "bl_iban": "inconclusive",
+   "iban_mismatch": "inconclusive",
+   "decimal_shift": "inconclusive",
+   "iban_of_other_vendor": "inconclusive",
+   "vat_arith_bad": "inconclusive",
+   "vat_rate_bad": "inconclusive",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "inconclusive",
+   "iban_invalid": "inconclusive",
+   "uid_invalid": "inconclusive"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.02
+ },
+ "rw-multipage": {
+  "fields_ok": 15,
+  "n_fields": 15,
+  "expected": [
+   "pay"
+  ],
+  "expected_route": [
+   "pay"
+  ],
+  "decide": "pay",
+  "route_class": "pay",
+  "decision": "pay",
+  "route": "fast-path:low-risk",
+  "p_not_pay": 0.0005,
+  "hard": [],
+  "findings": [],
+  "confirm": {
+   "reads": [
+    "native"
+   ],
+   "suggest": {},
+   "why": {},
+   "seen": {
+    "iban": [
+     "native"
+    ],
+    "uid": [
+     "native"
+    ],
+    "amounts": [
+     "native"
+    ],
+    "missing": []
+   },
+   "bl_uid": "confirmed",
+   "bl_iban": "confirmed",
+   "iban_mismatch": "confirmed",
+   "decimal_shift": "confirmed",
+   "iban_of_other_vendor": "confirmed",
+   "vat_arith_bad": "confirmed",
+   "vat_rate_bad": "confirmed",
+   "missing_field": "inconclusive",
+   "unknown_vendor": "confirmed",
+   "iban_invalid": "confirmed",
+   "uid_invalid": "confirmed"
+  },
+  "drift": [],
+  "ood": false,
+  "judge": null,
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 4417.0,
+   "total": 4774.78,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  },
+  "extract_s": 0.02
+ }
+}

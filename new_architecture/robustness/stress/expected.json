@@ -1,0 +1,433 @@
+{
+ "rb-steiner-de-digital": {
+  "decide": [
+   "pay"
+  ],
+  "route": [
+   "pay"
+  ],
+  "disposition": [
+   "pay"
+  ],
+  "reason": "known vendor, master IBAN, VAT adds up",
+  "label": "German · classic layout · born-digital PDF",
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  }
+ },
+ "rb-steiner-fr-scan": {
+  "decide": [
+   "pay"
+  ],
+  "route": [
+   "pay"
+  ],
+  "disposition": [
+   "pay"
+  ],
+  "reason": "known vendor, master IBAN, VAT adds up",
+  "label": "French · totals first, sidebar · scan",
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  }
+ },
+ "rb-steiner-it-photo": {
+  "decide": [
+   "pay"
+  ],
+  "route": [
+   "pay"
+  ],
+  "disposition": [
+   "pay"
+  ],
+  "reason": "known vendor, master IBAN, VAT adds up",
+  "label": "Italian · random layout · phone photo",
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  }
+ },
+ "rb-steiner-en-flip": {
+  "decide": [
+   "pay"
+  ],
+  "route": [
+   "pay"
+  ],
+  "disposition": [
+   "pay"
+  ],
+  "reason": "known vendor, master IBAN, VAT adds up",
+  "label": "English · random layout · scanned upside down",
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  }
+ },
+ "rb-steiner-de-fax": {
+  "decide": [
+   "pay"
+  ],
+  "route": [
+   "pay"
+  ],
+  "disposition": [
+   "pay"
+  ],
+  "reason": "known vendor, master IBAN, VAT adds up",
+  "label": "German · random layout · fax",
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  }
+ },
+ "rb-steiner-en-newiban": {
+  "decide": [
+   "not_pay"
+  ],
+  "route": [
+   "veto"
+  ],
+  "disposition": [
+   "not_pay"
+  ],
+  "reason": "IBAN differs from vendor master (new bank details)",
+  "label": "English · random layout · phone photo · new bank account",
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH3904835112093847201",
+    "reference": "RF040005720260817"
+   }
+  }
+ },
+ "rb-berset-fr-dup": {
+  "decide": [
+   "not_pay"
+  ],
+  "route": [
+   "veto"
+  ],
+  "disposition": [
+   "not_pay"
+  ],
+  "reason": "Recyclage Berset SA invoice 0022/2026 was already paid",
+  "label": "French · sidebar · scan · invoice already paid",
+  "extraction": {
+   "number": "0022/2026",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Recyclage Berset SA",
+    "address": {
+     "street": "Rue de l'Industrie",
+     "house_number": "12",
+     "zip": "1003",
+     "city": "Lausanne",
+     "country": "CH"
+    },
+    "uid": "CHE-930.600.528"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH2031582498340338956",
+    "reference": "RF040005720260817"
+   }
+  }
+ },
+ "rb-steiner-it-vatoff": {
+  "decide": [
+   "not_pay"
+  ],
+  "route": [
+   "evidence"
+  ],
+  "disposition": [
+   "not_pay"
+  ],
+  "reason": "printed VAT is 25.00 too high: subtotal + VAT != total",
+  "label": "Italian · random layout · phone photo · VAT off",
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  }
+ },
+ "rb-steiner-de-blackiban": {
+  "decide": [
+   "not_pay"
+  ],
+  "route": [
+   "veto"
+  ],
+  "disposition": [
+   "not_pay"
+  ],
+  "reason": "IBAN is on the blacklist",
+  "label": "German · classic layout · scan · blacklisted IBAN",
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH3713357556958792899",
+    "reference": "RF040005720260817"
+   }
+  }
+ },
+ "rb-steiner-en-uidoff": {
+  "decide": [
+   "not_pay"
+  ],
+  "route": [
+   "veto",
+   "evidence"
+  ],
+  "disposition": [
+   "not_pay"
+  ],
+  "reason": "printed UID is one digit off Steiner's (no such vendor, bad check digit, and Steiner's IBAN then belongs to another vendor); a second read confirms it",
+  "label": "English · random layout · scan · UID one digit off",
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.542"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  }
+ },
+ "rb-steiner-de-smudge": {
+  "decide": [
+   "review",
+   "pay"
+  ],
+  "route": [
+   "misread",
+   "pay"
+  ],
+  "disposition": null,
+  "reason": "ink smear on one digit of the correct IBAN: a misread must go to review, never to not_pay",
+  "label": "German · classic layout · fax · smudged IBAN digit",
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  }
+ },
+ "rb-steiner-en-crop": {
+  "decide": [
+   "review"
+  ],
+  "route": [
+   "misread"
+  ],
+  "disposition": null,
+  "reason": "the photo cuts the IBAN off after 'CH63 1877 4861 63': unread, not a missing IBAN",
+  "label": "English · classic layout · phone photo · IBAN cut off",
+  "extraction": {
+   "number": "00057",
+   "issued_on": "2026-08-17",
+   "due_on": "2026-09-16",
+   "currency": "CHF",
+   "issuer": {
+    "name": "Steiner AG",
+    "address": {
+     "street": "Masanserstrasse",
+     "house_number": "94",
+     "zip": "7000",
+     "city": "Chur",
+     "country": "CH"
+    },
+    "uid": "CHE-768.697.541"
+   },
+   "subtotal": 3731.0,
+   "total": 4033.21,
+   "payment": {
+    "iban": "CH6318774861636009879",
+    "reference": "RF040005720260817"
+   }
+  }
+ }
+}

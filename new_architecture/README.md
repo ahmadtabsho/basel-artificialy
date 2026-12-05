@@ -1,153 +1,180 @@
-# Elsinore invoice pipeline — Apertus × PaddleOCR × TabPFN
+# PrismAI: invoice pipeline with Apertus, PaddleOCR and TabPFN
 
-Sovereign, auditable accounts-payable automation for the Hack Apertus challenge: 600 vendor invoices
-(born-digital PDFs, scans, phone photos) → structured extraction + `pay` / `not_pay` disposition with an
-audit trail. All language-model calls go to **Apertus v1.5** hosted at CSCS (Swiss) via the Keera gateway;
-everything else runs locally.
+Accounts-payable automation for the Hack Apertus challenge: 600 vendor invoices (born-digital PDFs, scans,
+faxes, phone photos) become structured fields plus a `pay` / `not_pay` decision with its reason and an audit
+trail. Every language-model call goes to **Apertus v1.5 (70B)**, hosted at CSCS in Switzerland, through the
+Keera gateway. Everything else runs locally.
+
+**Public leaderboard: 1.00000.** Train: 400/400 invoices extracted and decided correctly.
+
+![Apertus-70B runs the pipeline as an agent](deck/v6/assets/agent.gif)
+
+*Recorded agent run: Apertus calls each step as a tool, then refuses an invoice whose IBAN is not the one on file.*
+
+## How it works
+
+```
+PDF ─► 1 READ ───────────► 2 EXTRACT ─────────► 3 CHECK THE BOOKS ─► 4 SCORE ────────► 5 DECIDE
+       text layer          Apertus-70B:         SQLite: vendors,     TabPFN v2,        veto rule  → not pay
+       PP-OCRv6 (RapidOCR) verbatim spans,      blacklist, paid      in context on     evidence + TabPFN agree → not pay
+       Swiss QR-bill       JSON schema          invoices; VAT and    400 labelled      misread / drift / disagreement
+       Tesseract + zoom    + code fusion        checksum rules       invoices          → Apertus judge, a person confirms
+```
+
+Apertus is at the centre in four roles:
+
+1. **Orchestrates.** In agent mode it calls each step as a tool (`ingest_pdf`, `extract_fields`,
+   `audit_against_sqlite`, `predict_risk`, `finalize`) and decides when it knows enough.
+2. **Reads.** It copies every field word for word under a strict JSON schema. Code keeps a value only if it
+   is printed on the page, and does all normalisation (dates, Swiss and EU number formats, IBAN spacing).
+3. **Judges.** Every invoice sent to review (a rule against TabPFN, a possible misread, a layout unlike
+   training) goes to Apertus with the exact value the reads disagree on.
+4. **Explains.** It writes the reason the clerk sees on the desk and the audit log keeps.
+
+### From the data to the rules (EDA)
+
+We read the data before writing a rule. The labels only say pay or not pay, so every one of the 232 refused
+training invoices was traced to the first fact that explains it. All 232 are checkable against the ERP or
+with arithmetic; none needed judgement. That list became the rules.
+
+![Why the 232 training invoices were refused](deck/report/fig/refusals.svg)
+
+Other findings that shaped the design: 358 of 400 training PDFs are pictures (OCR sets the ceiling); 72 % of
+vendor-master fields are empty but every vendor has its Swiss UID, so vendors are matched on UID and IBAN;
+typos are planted and must be returned as printed.
+
+### Rules and TabPFN as one decision (`elsinore/decide.py`)
+
+| Tier | Rules | Effect |
+|---|---|---|
+| Veto | blacklisted UID/IBAN/name, already paid, IBAN of another vendor, IBAN ≠ master | not pay, whatever a model says, but only on a value that was really read |
+| Evidence | VAT does not add up, unknown vendor, missing field, bad checksum, decimal shift | not pay if TabPFN agrees; otherwise a person decides |
+| Watch | QR amount differs, wrong addressee, credit note | never paid automatically, never refused blind |
+
+The registry is `audit.RULES`. TabPFN v2 scores every invoice from 61 audit facts with the labelled invoices
+as context and no training. A **drift check** (`elsinore/ood.py`) makes it "unsure" when 2 or more facts look
+unlike anything in training.
+
+### Misread or fraud? The second read (`elsinore/confirm.py`)
+
+When a rule fires on an IBAN, a UID or an amount, the page is read again by Tesseract and by a 5× zoomed band
+(local OCR, no extra Apertus call). The QR-bill counts as a read for amounts.
+
+- **confirmed**: the other reads see the same value, so the rule stands (all 11 one-digit-off UIDs in train);
+- **contradicted**: another read sees the registered value, or a digit is smeared or cut off, so a person
+  decides with the suggested value (`review:misread[...]`);
+- **inconclusive**: no read says otherwise, so the rule stands.
+
+![Misread or fraud: three reads of the same line](deck/v6/assets/secondread.gif)
 
 ## Results
-
-**Public leaderboard (100 of the 200 test invoices): 1.00000**
 
 | Submission | Public score | What changed |
 |---|---|---|
 | v1 | 0.98426 | first full pipeline run |
-| v2 | 0.99884 | OCR orientation fix, 13 field fixes found by dual-OCR cross-check, 1 disposition fix |
+| v2 | 0.99884 | OCR orientation fix, 13 field fixes found by the dual-OCR cross-check, 1 decision fix |
 | v3 | **1.00000** | IBAN country-prefix fix (one invoice) |
 
 Score = extraction score (weighted per field) × balanced accuracy of `pay` / `not_pay`.
 
-### 400 labelled training invoices
+| On the 400 labelled training invoices | Score |
+|---|---|
+| Extraction (15 fields) | **100 %** (400/400 fully correct) |
+| Rules + TabPFN v2, 5-fold CV accuracy / log-loss | **100 % / 0.0010** |
+| Same, grouped by vendor (unseen vendors) | **100 % / 0.0008** |
+| Replay with second reads and drift check, out of fold | 398 automatic decisions, **0 wrong**, 2 to review |
+| Rules + LightGBM baseline | 99.75 % / 0.0063 |
 
-| Stage | Metric | Score |
+Test set (200 invoices): 92 `pay`, 108 `not_pay`, in `outputs/submission.csv` with per-invoice evidence in
+`outputs/audit_trail.jsonl`. `scripts/replay_decisions.py` re-runs the decision step with the second reads and
+the drift check: **0 test decisions differ** from the submission.
+
+TabPFN against LightGBM (`scripts/tabpfn_robustness.py`): with 40 labelled invoices TabPFN reaches 92 %
+accuracy against 80 %; with 20 % of the fields blanked it decides wrongly on 0.25 % of invoices against 18.6 %,
+because it sends 42 % to a person instead of guessing.
+
+## Robustness on invoices it never saw
+
+The challenge invoices are generated, so we built 28 test invoices of a real vendor from the master data and
+changed one thing at a time. All 28 decided as expected, 415/420 fields right; TabPFN's P(not pay) is at most
+0.006 on every honest one and the drift check finds 0 of 61 features unusual.
+
+![14 of the 28 test invoices: page, fields read, TabPFN, decision](deck/v6/assets/formats.gif)
+
+| Set | What changes | Result |
 |---|---|---|
-| Extraction (15 schema fields) | mean field accuracy | **100 %** (400/400 docs fully correct) |
-| Hard audit rules | precision on train | **100 %** for every rule; 0 false rejections of `pay` invoices |
-| Disposition — rules + TabPFN v2 | 5-fold CV accuracy / log-loss | **100 % / 0.0010** |
-| Disposition — rules + TabPFN v2 | GroupKFold by vendor (unseen vendors) | **100 % / 0.0008** |
-| Baseline — rules + LightGBM | 5-fold CV accuracy / log-loss | 99.75 % / 0.0063 |
+| `robustness/stress` (12) | born-digital, scan, phone photo, upside down, fax; new IBAN, VAT off, UID one digit off, paid twice, blacklisted IBAN; a smudged and a cut-off IBAN | 12/12, 177/180 fields |
+| `robustness/realworld` (16) | discount (net, gross, SAP `296.30-`, negative line), shipping, 5-Rappen rounding with and without a line, two VAT rates, VAT included, deposit paid, Skonto, credit note, `Fr. 3'203.--`, many order and delivery numbers, receipt stamp, two pages with `Übertrag` | 16/16, 238/240 fields |
 
-Caveat: the audit rules were designed while studying these 400 invoices, so the CV numbers are an
-optimistic estimate of test performance. Features are computed from the pipeline's **own** extractions
-(not the ground-truth JSON), so the classifier is trained on the same noise it sees at test time.
+| Born-digital | Phone photo | Fax | Smudged IBAN digit |
+|---|---|---|---|
+| ![](robustness/stress/rb-steiner-de-digital.png) | ![](robustness/stress/rb-steiner-it-photo.png) | ![](robustness/stress/rb-steiner-de-fax.png) | ![](robustness/stress/rb-steiner-de-smudge.png) |
 
-Test set (200 invoices): 108 `not_pay` (hard rule), 92 `pay` (TabPFN P(not_pay) ≤ 0.002) →
-`outputs/submission.csv`, with per-invoice evidence in `outputs/audit_trail.jsonl`.
-Earlier submissions are kept as `outputs/submission_v1.csv` and `outputs/submission_v2_099884.csv`.
+Real-invoice amount lines are read as **adjustments** (discount, charge, rounding, deposit; Skonto offered in
+the terms and page carry-forwards are ignored). Fusion keeps the reading under which the invoice adds up, so a
+discount is never mistaken for VAT.
 
-### Fixes behind v1 → v3
+## The review desk (`ui/`)
 
-Every fix is a general rule, checked against the training set (which stayed at 400/400) before use.
+![The review desk running one invoice live](deck/pitch/assets/live.gif)
 
-- **OCR line classifier flipped short numbers.** RapidOCR's per-line 180° classifier (`use_cls`) turned
-  short numeric boxes upside down: `00098` → `86000`, `00001` → `10000`. It is now off; page orientation is
-  still found once per page at ingest. `scripts/reocr_nocls.py` re-reads old caches without it.
-- **Zoomed header/footer OCR.** The rescue pass re-reads the top 30 % and bottom 20 % of each page at
-  5× scale (`text3`), where small footer text (UID, IBAN, legal form) lives.
-- **Dual-OCR cross-check** (`scripts/crosscheck.py`). Each scan is re-extracted from Tesseract text only
-  and compared with the PaddleOCR-based extraction; every disagreement was resolved by a rule:
-  - `l'lndustrie` → `l'Industrie` (lower-case l before a consonant after an apostrophe);
-  - zip glued to the city (`1100 Wien`) is split; canton suffixes only come from the same line;
-  - RF references continued across a line break try contiguous continuations first;
-  - more date labels (`data documento`, `Belegdatum`, `payable jusqu'au`, `zahlbar innert`, …);
-  - the QR-bill message wins for the invoice number when it has an invoice-number format;
-  - terms consistency: if issue date + payment term ≠ due date and the date (due − term) is printed,
-    that date is the issue date.
-- **Legal-form canonicalisation** (`canon_legal`): OCR-mangled legal forms are mapped to the nearest
-  valid spelling, but a form that is already valid (`SA`, `Sàrl`, `S.à r.l.`) is never changed.
-- **IBAN country-prefix fix.** Apertus once read `GR61 0161 …` as `CH91 0161 …`. If the LLM's IBAN is
-  not in the text, the printed token with the same account part (after `CCkk`) is used instead.
-
-Dataset conventions the pipeline follows: planted typos are kept exactly as printed; blacked-out fields
-are `null`; with no printed due date, due = issue date + payment term; "Place, date" is the issue date.
-
-## Architecture
-
-```
-PDF ──► 1 INGEST ──────────► 2 EXTRACT ────────────► 3 AUDIT ─────────► 4 CLASSIFY ──► 5 ORCHESTRATE
-        text layer (PyMuPDF)   Apertus-70B: verbatim     elsinore.sqlite     TabPFN v2       hard rule → not_pay
-        PP-OCRv6 (RapidOCR)    spans, JSON-schema        vendors/blacklist/   (GPU, in-       P<0.15 → pay
-        Swiss QR-bill (zxing)  constrained decoding      paid_invoices,       context on      P>0.85 → not_pay
-        deskewed layout        + QR-bill fusion          VAT arithmetic,      400 rows)       else Apertus-70B-
-        Tesseract rescue OCR   + deterministic parsers   IBAN/UID checksums                   thinking adjudicates
-```
-
-**1. Ingestion** (`elsinore/ingest.py`). 358/400 training PDFs are image-only. Born-digital pages use the
-text layer (no OCR noise); scans/photos go through PaddleOCR PP-OCRv6 det+rec on ONNX Runtime (RapidOCR —
-PaddlePaddle has no Python 3.14 build) with orientation search. Lines are rebuilt from word boxes after
-estimating page skew, because on tilted photos naive y-grouping glues labels to the neighbouring row's amount.
-Every page is scanned for a **Swiss QR-bill**, whose payload gives IBAN, creditor name/address, amount,
-currency and reference with zero OCR error (typos in names are encoded as printed).
-
-**2. Extraction** (`elsinore/extract.py`). Apertus only *locates* fields: it returns verbatim text spans
-under a strict JSON schema. Python does all normalisation (dates, Swiss/EU number formats, IBAN spacing),
-because in testing the LLM converted `13.07.2025` to `1307-07-20` and its vision mode "corrected"
-the deliberate typo *Auttomatisme* and hallucinated digits. Safeguards, each measured on train:
-- QR-bill fields win over OCR; spans are re-anchored to the document text so typos survive;
-- validators from the data's formats (invoice-number patterns, 27-digit/RF references with ISO-11649
-  checksum, IBAN length per country, UID `CHE-ddd.ddd.ddd`), with regex fallbacks;
-- amounts must literally appear in the document (the LLM invents totals for blanked fields);
-- table-header and stacked-label date reading from OCR word geometry; due date = issue date + payment
-  term when no date is printed (the dataset's convention);
-- OCR repair: `l/I` in legal forms, `0ktober`, apostrophe-read-as-1 (`58'879` → `581879`) when the
-  arithmetic proves it;
-- **rescue pass**: if a mandatory field is empty on a scan, a second OCR engine (Tesseract) re-reads the
-  page and Apertus is asked again — a false null would otherwise trigger the "missing field" reject rule.
-
-**3. Audit** (`elsinore/audit.py`). 63 deterministic features + human-readable findings. Hard rules
-(100 % precision on train): missing mandatory field, unknown vendor UID, blacklisted UID/IBAN/name,
-IBAN ≠ vendor master, IBAN registered to another vendor, already-paid invoice number, invalid IBAN/UID
-checksum, decimal-shifted total, subtotal + VAT ≠ total (> 1 cent), implied VAT rate not a Swiss rate.
-
-**4. Classification** (`elsinore/classify.py`). TabPFN v2 (open weights, CUDA) in-context over the audit
-features; hard rules override to P = 1. Set `TABPFN_TOKEN` + `TABPFN_VERSION=v2.5` to use TabPFN-2.5.
-
-**5. Orchestration** (`elsinore/orchestrator.py`). Batch state machine with fast paths and Apertus
-adjudication of uncertain cases (none on this test set), plus an **agent mode** in which Apertus-70B drives
-the same tools via native tool calling and writes the rationale:
-
-```
-python run.py agent --doc doc-0533b72473e4
-  [agent] -> ingest_pdf -> extract_fields -> audit_against_sqlite -> predict_risk -> finalize
-decision: not_pay — UID missing and IBAN does not match the vendor master of Christen Management AG
-```
+`python -m ui.server`, then open http://127.0.0.1:8765. Each invoice runs live: scan, Apertus fields boxed on
+the page, the checks (with "confirmed by 2 reads" or "possible misread"), TabPFN with its drift table, the
+decision and Apertus's explanation. Review, approve, reject, mark paid, correct a field, vendor master with
+four-eyes IBAN changes, dashboard, ledger export. See `ui/README.md`.
 
 ## Running
 
 ```bash
-pip install -r requirements.txt            # + CUDA torch, + Tesseract binary for the rescue pass
+pip install -r requirements.txt            # + CUDA torch, + the Tesseract binary
 # .env:  KEERA_API_KEY=...   KEERA_BASE_URL=https://gateway.keera.ch/api/v1   DATA_DIR=D:/hackapertus-artificialy
-python run.py ingest  --workers 6          # ~40 min CPU for 600 PDFs (cached in cache/ocr)
-python run.py extract --workers 10         # Apertus-70B, ~35 min (cached in cache/extract, cache/llm)
-python scripts/rescue_missing.py           # second-engine OCR for documents with empty fields
-python scripts/crosscheck.py test          # optional: Tesseract-only re-extraction, lists disagreements
-python run.py eval-extract                 # field accuracy vs train.csv
-python run.py cv                           # TabPFN vs LightGBM, stratified + vendor-grouped CV
+python run.py ingest  --workers 6          # OCR, cached in cache/ocr
+python run.py extract --workers 10         # Apertus-70B, cached in cache/extract and cache/llm
+python scripts/rescue_missing.py           # second OCR engine for documents with empty fields
+python scripts/precompute_second_reads.py  # Tesseract + zoom reads for flagged scans (second-read check)
+python run.py eval-extract                 # field accuracy against train.csv
+python run.py cv                           # TabPFN vs LightGBM, stratified and vendor-grouped CV
 python run.py predict --adjudicate         # outputs/submission.csv + outputs/audit_trail.jsonl
+python run.py agent --doc doc-0533b72473e4 # one invoice with Apertus as the agent
 ```
 
-All Apertus responses are cached by request hash, so reruns are reproducible and free.
+Checks after any rule or fusion change:
+
+```bash
+for t in tests/test_*.py; do python $t; done          # unit tests (also run under pytest)
+python scripts/realworld_check.py                       # 600 cached invoices: no extraction or rule may change
+python scripts/replay_decisions.py                      # decisions vs the submission, no LLM calls
+python scripts/robustness_check.py robustness/stress    # full pipeline on the stress set
+python scripts/robustness_check.py robustness/realworld # and on the real-invoice patterns
+python scripts/drift_report.py                          # rule and TabPFN drift per period and vendor
+```
+
+All Apertus responses are cached by request hash, so reruns give the same answer and cost nothing.
 
 ## Files
 
 | Path | Purpose |
 |---|---|
 | `run.py` | CLI: ingest, extract, eval-extract, cv, predict, agent |
-| `elsinore/ingest.py` | text layer / PP-OCRv6 / Tesseract / zoomed OCR, QR detection, OCR cache |
-| `elsinore/extract.py` | Apertus span extraction + deterministic fusion and repair rules |
-| `elsinore/audit.py` | SQLite audit, features and hard rules |
-| `elsinore/classify.py` | TabPFN v2 (and LightGBM baseline), cross-validation |
-| `elsinore/orchestrator.py` | batch routing, Apertus adjudication, agent mode |
-| `elsinore/config.py` | paths, gateway settings (from `.env`), buyer identity, routing thresholds |
-| `elsinore/models.py` | Pydantic schema mirroring `extraction.schema.json` + Apertus span schema |
-| `elsinore/qrbill.py` | Swiss QR-bill (SPC 0200) parser |
-| `elsinore/normalize.py` | amount/date/IBAN/UID parsers and validators |
-| `elsinore/apertus.py` | cached Keera client: guided JSON, tool calls, truncated-JSON repair |
-| `elsinore/evaluate.py` | field-level extraction evaluation |
-| `scripts/crosscheck.py` | dual-OCR cross-check (Tesseract-only re-extraction) |
-| `scripts/reocr_nocls.py` | re-OCR cached scans without the line orientation classifier |
-| `scripts/rescue_missing.py` | rescue pass for documents with empty mandatory fields |
-| `scripts/patch*.py` | history of rule patches applied to `extract.py` / `normalize.py` (already applied) |
-| `scripts/sample_eval.py`, `scripts/show.py` | tuning loop / OCR inspection helpers |
+| `elsinore/ingest.py` | text layer, PP-OCRv6, Tesseract, zoomed OCR, QR-bill detection |
+| `elsinore/extract.py` | Apertus span extraction, deterministic fusion, adjustments, repair rules |
+| `elsinore/audit.py` | SQLite audit, features, rule registry `RULES` |
+| `elsinore/confirm.py` | second-read confirmation of fired rules |
+| `elsinore/decide.py` | rules + TabPFN routing (veto, evidence, watch, misread, drift) |
+| `elsinore/ood.py` | drift check: when TabPFN should say "unsure" |
+| `elsinore/classify.py` | TabPFN v2 and the LightGBM baseline, cross-validation |
+| `elsinore/orchestrator.py` | batch routing, Apertus judge, agent mode |
+| `elsinore/taxid.py` | EU VAT IDs and reverse charge |
+| `elsinore/normalize.py` | amount, date, IBAN and UID parsers |
+| `elsinore/qrbill.py`, `apertus.py`, `models.py`, `evaluate.py`, `config.py` | QR-bill parser, cached Keera client, schemas, evaluation, settings |
+| `ui/` | the review desk (FastAPI + server-sent events) |
+| `scripts/make_stress_pdfs.py`, `make_realworld_pdfs.py`, `make_robustness_pdfs.py` | the robustness test invoices |
+| `scripts/robustness_check.py`, `realworld_check.py`, `replay_decisions.py`, `drift_report.py` | checks listed above |
+| `scripts/crosscheck.py`, `reocr_nocls.py`, `rescue_missing.py`, `precompute_second_reads.py` | extra OCR passes |
+| `scripts/tabpfn_robustness.py`, `tabpfn_smoke.py`, `sample_eval.py` | TabPFN study, GPU smoke test, tuning loop |
+| `tests/` | unit tests: decisions, second reads, real-invoice amounts, VAT, tax IDs |
+| `deck/v6/build_v6_gifs.py` | the GIFs in this README, drawn from real pipeline output |
+| `deck/` | pitch, technical report, brand assets |
 
-Not committed: `.env` (API key), `cache/` (OCR, LLM and extraction caches; rebuilt by the commands above).
+Not committed: `.env` (API key), `cache/` (OCR, LLM and extraction caches), `ui/data/` (desk workspace),
+generated slide files (`*.pptx`, deck PDFs).

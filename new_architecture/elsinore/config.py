@@ -57,3 +57,15 @@ BUYER_UID = "CHE-030.006.295"
 # --- Decision thresholds (stage 5 routing) ---
 P_LOW = float(os.environ.get("P_LOW", 0.15))
 P_HIGH = float(os.environ.get("P_HIGH", 0.85))
+# Watch flags (audit.watch_flags): no rule, no model signal, so a person looks before money leaves.
+# Amount: log10(total / vendor's median paid). 13 of 168 paid training invoices are over 10x (log 1), none
+# over 66x, so the alarm sits at 100x (log 2) to stay quiet on normal invoices.
+WATCH_AMOUNT_LOG10 = float(os.environ.get("WATCH_AMOUNT_LOG10", 2.0))
+WATCH_MIN_OCR = float(os.environ.get("WATCH_MIN_OCR", 0.90))
+# Out of distribution (elsinore/ood.py): TabPFN is "unsure" when this many features drift from its training rows.
+OOD_MIN_DRIFT = int(os.environ.get("OOD_MIN_DRIFT", 2))
+OOD_MARGIN = float(os.environ.get("OOD_MARGIN", 0.25))      # share of the training range allowed beyond it
+OOD_MAX_NAN = float(os.environ.get("OOD_MAX_NAN", 0.0))     # an empty value drifts if training is empty this rarely
+# A vendor without a Swiss UID but with a valid foreign VAT number: count that number as the tax id (off = the
+# challenge's rule, where a missing UID is a missing mandatory field).
+ACCEPT_FOREIGN_VAT_ID = os.environ.get("ACCEPT_FOREIGN_VAT_ID", "0") == "1"
