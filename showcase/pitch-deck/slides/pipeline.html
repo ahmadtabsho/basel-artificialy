@@ -1,0 +1,11 @@
+<section id="pipeline">
+<h2>Read, check, decide: one automated pass per invoice</h2>
+<div class="row" style="align-items:stretch">
+<div class="card"><span class="tag">1 · Read</span><h3>Pages to text</h3><p class="txt">RapidOCR with a Latin model on the GPU turns scans into text. The Swiss QR-bill is decoded on its own.</p></div>
+<div class="card"><span class="tag">2 · Extract</span><h3>Apertus reads</h3><p class="txt">Apertus 70B returns the fields as JSON, exactly as printed, guided by two similar train invoices.</p></div>
+<div class="card"><span class="tag">3 · Check</span><h3>Against the books</h3><p class="txt">Vendors, blacklist and paid history. A failing IBAN or UID is read again at 350 dpi.</p></div>
+<div class="card"><span class="tag">4 · Decide</span><h3>Pay or not pay</h3><p class="txt">Deterministic rules, every refusal with a reason. Then a clean-up of the fields, from the page only.</p></div>
+</div>
+<p class="source">No invoice is ever decided by hand. The same command runs train and test.</p>
+<aside>Four stations. Reading is the hard part: on the public half every decision is right, and what is left are a few misread fields. That is why an IBAN or UID that fails its check digits is read again from a sharper image, and why the final clean-up only ever replaces a value with one printed on the page. The clean-up runs after the decision, so it can never flip one.</aside>
+</section>

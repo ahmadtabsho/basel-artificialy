@@ -1,0 +1,10 @@
+<section id="merge" class="red">
+<h2>Three pipelines, one better clerk</h2>
+<div class="row">
+<div class="card" style="background:#B8241A"><h3>From our rules</h3><p class="txt" style="color:#FFE3DD">Invoice number clean-up, billing-day dates, a VAT re-read when no VAT was read, paid-history signals.</p></div>
+<div class="card" style="background:#B8241A"><h3>From the team’s model</h3><p class="txt" style="color:#FFE3DD">Few-shot examples, IBAN repair, copy-error fixes, a TabPFN classifier scored by honest cross-validation.</p></div>
+<div class="card" style="background:#B8241A"><h3>Final: 2-shot pipeline + clean-up</h3><p class="txt" style="color:#FFE3DD">A Latin OCR model, two similar train invoices as examples, then our checksum re-read and a clean-up that only uses values printed on the page.</p></div>
+</div>
+<p class="soft" style="font-size:36px;width:1500px">An idea stays only if it fixes more train fields than it breaks: 16 fixed, 0 broken. Three tempting shortcuts broke more than they fixed and were dropped.</p>
+<aside>We never picked a winner by feel: we took the strongest pipeline as the base and ported each idea from the others behind a switch, keeping it only if the score on all 400 train invoices went up. In the merged pipeline the invoice-number clean-up, billing-day dates, sharper totals, register spelling and the IBAN and UID re-read survived (train 0.946 to 0.965). On the 2-shot pipeline the re-read and the clean-up survived (0.9846 to 0.9876). Dropped: snapping names to the register (all 55 train disputes were planted misspellings) and trusting the other pipeline when only its value is printed (2 fixed, 10 broken).</aside>
+</section>

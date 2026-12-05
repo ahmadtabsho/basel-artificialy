@@ -1,0 +1,209 @@
+[
+ {
+  "at": 0.2,
+  "by": 7.3,
+  "who": "L",
+  "text": "Elsinore Research. Friday, five p.m. And my boss just sent me... six hundred invoices.",
+  "said": "Elsinore Research. Friday, five p.m. And my boss just sent me... six hundred invoices. [laugh]",
+  "end": 7.57,
+  "score": 0.99
+ },
+ {
+  "at": 7.7,
+  "by": 9.9,
+  "who": "L",
+  "text": "Ugh. Who even invented invoices?",
+  "said": "Ugh. Who even invented invoices?",
+  "end": 9.98,
+  "score": 0.96
+ },
+ {
+  "at": 10.1,
+  "by": 15.9,
+  "who": "L",
+  "text": "This one's a photo. This one's in Italian. And this one... was printed by a potato.",
+  "said": "This one's a photo. This one's in Italian. And this one... was printed by a potato. [laugh]",
+  "end": 16.14,
+  "score": 1.0
+ },
+ {
+  "at": 16.4,
+  "by": 23.6,
+  "who": "L",
+  "text": "Open. Read. Type. Check the IBAN. Check the VAT. Again. And again. And... again.",
+  "said": "Open. Read. Type. Check the IBAN. Check the VAT. Again. And again. And... again.",
+  "end": 22.97,
+  "score": 0.93
+ },
+ {
+  "at": 24.0,
+  "by": 29.9,
+  "who": "L",
+  "text": "Wait. Did I just pay the wrong account? Okay. I need a robot.",
+  "said": "Wait. Did I just pay the wrong account? Okay. I need a robot.",
+  "end": 27.98,
+  "score": 1.0
+ },
+ {
+  "at": 30.7,
+  "by": 34.9,
+  "who": "P",
+  "text": "Did somebody say robot? Hi Lena! I'm Prism. Hand me the pile!",
+  "said": "Did somebody say robot? [chuckle] Hi Lena! I'm Prism. Hand me the pile!",
+  "end": 35.04,
+  "score": 1.0
+ },
+ {
+  "at": 35.3,
+  "by": 37.0,
+  "who": "L",
+  "text": "You're... a triangle.",
+  "said": "You're... a triangle.",
+  "end": 36.85,
+  "score": 1.0
+ },
+ {
+  "at": 37.15,
+  "by": 39.95,
+  "who": "P",
+  "text": "A prism! Six hundred? Easy peasy.",
+  "said": "A prism! Six hundred? Easy peasy.",
+  "end": 40.17,
+  "score": 0.65
+ },
+ {
+  "at": 40.3,
+  "by": 46.0,
+  "who": "P",
+  "text": "Watch this. I read each page in half a second. Apertus, my Swiss brain, copies every field.",
+  "said": "Watch this. I read each page in half a second. Apertus, my Swiss brain, copies every field.",
+  "end": 45.89,
+  "score": 1.0
+ },
+ {
+  "at": 46.2,
+  "by": 49.6,
+  "who": "P",
+  "text": "Then I check your books. Known vendor? Paid before?",
+  "said": "Then I check your books. Known vendor? Paid before?",
+  "end": 49.44,
+  "score": 1.0
+ },
+ {
+  "at": 49.8,
+  "by": 53.1,
+  "who": "P",
+  "text": "Does the VAT add up? Nope! Stopped.",
+  "said": "Does the VAT add up? Nope! Stopped.",
+  "end": 52.68,
+  "score": 1.0
+ },
+ {
+  "at": 53.3,
+  "by": 55.0,
+  "who": "L",
+  "text": "Just like that?",
+  "said": "Just like that?",
+  "end": 54.11,
+  "score": 1.0
+ },
+ {
+  "at": 55.2,
+  "by": 57.95,
+  "who": "P",
+  "text": "Honest ones paid. Every no explained.",
+  "said": "Honest ones paid. Every no explained.",
+  "end": 58.26,
+  "score": 1.0
+ },
+ {
+  "at": 58.4,
+  "by": 63.6,
+  "who": "P",
+  "text": "Here's my desk, live. Green means fine. Red means... somebody got creative.",
+  "said": "Here's my desk, live. Green means fine. Red means... somebody got creative.",
+  "end": 62.53,
+  "score": 1.0
+ },
+ {
+  "at": 63.9,
+  "by": 65.9,
+  "who": "L",
+  "text": "Why did you stop that one?",
+  "said": "Why did you stop that one?",
+  "end": 65.03,
+  "score": 1.0
+ },
+ {
+  "at": 66.1,
+  "by": 71.1,
+  "who": "P",
+  "text": "Blacklisted vendor. I always say why. And you keep the last word.",
+  "said": "Blacklisted vendor. I always say why. And you keep the last word.",
+  "end": 70.49,
+  "score": 1.0
+ },
+ {
+  "at": 71.4,
+  "by": 75.4,
+  "who": "L",
+  "text": "A few seconds per invoice? Okay... I could get used to this.",
+  "said": "A few seconds per invoice? Okay... I could get used to this.",
+  "end": 74.51,
+  "score": 1.0
+ },
+ {
+  "at": 75.7,
+  "by": 79.9,
+  "who": "P",
+  "text": "All six hundred, done before your coffee gets cold.",
+  "said": "All six hundred, done before your coffee gets cold.",
+  "end": 78.87,
+  "score": 1.0
+ },
+ {
+  "at": 80.4,
+  "by": 83.7,
+  "who": "P",
+  "text": "Oh, and the score? A perfect one point zero!",
+  "said": "Oh, and the score? A perfect one point zero!",
+  "end": 83.76,
+  "score": 1.0
+ },
+ {
+  "at": 84.0,
+  "by": 85.9,
+  "who": "L",
+  "text": "Show-off!",
+  "said": "Show-off! [chuckle]",
+  "end": 85.28,
+  "score": 1.0
+ },
+ {
+  "at": 86.4,
+  "by": 89.4,
+  "who": "L",
+  "text": "I'm going home on time!",
+  "said": "I'm going home on time! [laugh]",
+  "end": 88.29,
+  "score": 1.0
+ },
+ {
+  "at": 89.6,
+  "by": 91.95,
+  "who": "P",
+  "text": "And the fraudsters? Not today.",
+  "said": "And the fraudsters? Not today.",
+  "end": 91.93,
+  "score": 1.0
+ },
+ {
+  "at": 92.5,
+  "by": 96.6,
+  "who": "P",
+  "text": "PrismAI. Pay the honest ones. Stop the rest.",
+  "said": "PrismAI. Pay the honest ones. Stop the rest.",
+  "end": 95.93,
+  "score": 0.88
+ }
+]

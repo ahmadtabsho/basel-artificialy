@@ -1,0 +1,11 @@
+<section id="checks">
+<h2>The company’s own books catch what the page hides</h2>
+<div class="row">
+<div class="card"><h3>Known vendor?</h3><p class="txt">Name, UID and IBAN must match the vendor register. A new IBAN for a known vendor is the classic fraud.</p></div>
+<div class="card"><h3>Paid before?</h3><p class="txt">The same number or amount already in the paid history means a duplicate.</p></div>
+<div class="card"><h3>Adds up?</h3><p class="txt">Subtotal + VAT = total, and each VAT line is its rate times its base.</p></div>
+<div class="card"><h3>Right day?</h3><p class="txt">48 vendors always bill on the same day of the month. Another day usually means a misread date.</p></div>
+</div>
+<p class="source">Source: elsinore.sqlite (vendors, blacklist, paid invoices) supplied with the challenge.</p>
+<aside>These checks are deterministic and explainable: each not-pay comes with the rule that fired. The billing-day pattern is something we found by mining the paid history; it fixes misread issue dates rather than refusing invoices.</aside>
+</section>
