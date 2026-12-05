@@ -84,6 +84,27 @@ team pipeline's value when it matches the register (0 fixed, 3 broken) or when o
 (2 fixed, 10 broken), and register spellings confirmed by a sharper re-read (all 55 train disputes
 were planted misspellings). The full error analysis is in `ANALYSIS_final.md`.
 
+### Speed on a company server (estimate)
+
+Measured on our PC (one RTX 4060, Apertus through the hosted gateway): **0.47 s per page**, about **4.5 s per
+invoice** with many invoices processed in parallel, so about **800 invoices an hour**.
+
+Estimated for a company deployment on one server with **2× NVIDIA H100 (80 GB)**, running Apertus 70B itself (vLLM,
+FP8) next to the OCR:
+
+| | Our PC, measured | 2× H100 server, estimated |
+| --- | --- | --- |
+| Read one page | 0.47 s | about 0.15 s |
+| One invoice, on average when many run in parallel | about 4.5 s | about 1 s |
+| Invoices per hour | about 800 | **about 3,000–5,000** |
+| 600 invoices | about 45 min | about 10 min |
+
+Why: Apertus is the slow step. Each invoice sends about 4,600 tokens (the page text and two worked examples) and gets
+about 270 back (the JSON), measured over 400 cached requests. On two H100s, with many requests in one batch, that is
+roughly 0.6–1 s of GPU time per invoice. The OCR gets about 3× faster on a data-centre GPU, but no more, because PDF
+rendering and QR decoding run on the CPU. One invoice on its own still waits about 5–8 s, mostly while Apertus writes
+its answer. This is not measured: verify it on the target hardware before relying on it.
+
 ### Final test set: one command
 
 ```bash

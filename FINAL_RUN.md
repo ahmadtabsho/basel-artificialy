@@ -36,6 +36,9 @@ Then upload `final.csv` on Kaggle. Nothing is ever edited by hand.
 | Decide + clean-up | seconds |
 | **Total** | **~15 min** |
 
+On a company server with 2× H100 running Apertus itself, the same 200 invoices would take an estimated 3–4 minutes
+(about 3,000–5,000 invoices an hour). The estimate and how it was made are in the README, under "Speed on a company server".
+
 ## Dry runs done (2026-12-04)
 
 - Test set through the command: **byte-identical** to v14 (`md5 34ad42b0...`), 0 Apertus calls.
