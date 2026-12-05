@@ -1,6 +1,31 @@
 # Hack Apertus Basel — Challenge Partner: Artificialy
 
-`team name`
+**Team PrismAI**: TAB Ahmad Tabsho, Tacdin Özmen, Roya Salehi, Yunie Lee, Vinayak Kashyap.
+Case: *To Pay, or Not to Pay, that is the question* (Artificialy).
+
+## What is in this repository
+
+| Folder | What it is | Start here |
+| --- | --- | --- |
+| `src/`, `demo/` | **PrismAI**, our main pipeline: OCR, then Apertus extracts the fields, then deterministic checks against the company's books decide *pay* / *not pay*. Public score 1.00000. `demo/` is the accounts-payable desk app. | [below](#prismai-reproduce-our-best-submission), [FINAL_RUN.md](FINAL_RUN.md), [READING_GUIDE.md](READING_GUIDE.md) |
+| `new_architecture/` | A second, independent pipeline by Vinayak Kashyap: Apertus × PaddleOCR × TabPFN, with an audit trail. Also public score 1.00. | [new_architecture/README.md](new_architecture/README.md) |
+| `src/invoice_analysis/` | Data analysis and an independent VAT benchmark of both pipelines' decisions, by Roya Salehi. | [src/invoice_analysis/README.md](src/invoice_analysis/README.md) |
+| `showcase/` | Pitch deck, comparison page and the pitch video (`showcase/video/PrismAI_v9_laughs.mp4`) with everything needed to rebuild it. | [showcase/README.md](showcase/README.md) |
+
+- **Technical report:** [PrismAI_Report.pdf](PrismAI_Report.pdf); its source is [technical_report.md](technical_report.md).
+- **Full error analysis:** [ANALYSIS_final.md](ANALYSIS_final.md).
+
+The challenge data (PDFs, `elsinore.sqlite`, `train.csv`) is not in the repository. Put it in `data/`, as described
+in [Getting started](#getting-started).
+
+### AI tools and templates we started from
+
+- **Template:** the repository started from the [HackApertus/basel-artificialy](https://github.com/HackApertus/basel-artificialy) template.
+- **Language model:** every field PrismAI submits is extracted by Apertus v1.5 (Swiss AI). The other models are open source and run locally:
+  - RapidOCR and PaddleOCR read the pages;
+  - TabPFN is used in `new_architecture/`;
+  - Chatterbox and Kokoro voice the video.
+- **Coding assistant:** [Claude Code](https://claude.com/claude-code) (Anthropic) helped write code, documentation and the video. Commits it helped write carry a `Co-Authored-By: Claude` line.
 
 Template repository for [Hack Apertus](https://hackapertus.ch/) submissions.
 Every project keeps the same layout, so organizers and judges find the same
