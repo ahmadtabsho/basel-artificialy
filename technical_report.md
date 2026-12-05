@@ -150,6 +150,23 @@ uv pip install onnxruntime-gpu nvidia-cudnn-cu12 nvidia-cublas-cu12   # optional
 - Hardware: one RTX 4060 (8 GB). OCR takes about 0.4 s per page on the GPU (about 15 s on the CPU); a full test run
   from the cache takes a few minutes.
 
+**Speed and deployment.** Measured on our PC (one RTX 4060, Apertus through the hosted gateway, 8 requests in
+parallel): 0.47 s per page; 200 test invoices in about 15 minutes, or about 4.5 s per invoice and 800 invoices an hour.
+Apertus is the slow step: each request sends about 4,600 tokens (the page text and two worked examples) and gets back
+about 270, measured over 400 cached requests. For a company deployment that keeps every invoice on-premises, we
+*estimate* the figures for one server with 2× NVIDIA H100 (80 GB) running Apertus 70B in FP8 with vLLM, next to the OCR:
+
+| | Our PC, measured | 2× H100 server, estimated |
+| --- | --- | --- |
+| One page | 0.47 s | about 0.15 s |
+| One invoice, on average when many run in parallel | about 4.5 s | about 1 s |
+| Invoices per hour | about 800 | about 3,000–5,000 |
+
+The estimate assumes about 10,000 input and 1,500–2,500 output tokens per second when many requests are batched,
+which is 0.6–1 s of GPU time per invoice. The OCR gets only about 3× faster, because PDF rendering and QR decoding run
+on the CPU. One invoice on its own still waits about 5–8 s, mostly while Apertus writes its answer. These server
+figures are not measured and should be confirmed on the target hardware.
+
 ## 8. Limitations and next steps
 
 - Rules were written while looking at train errors; leave-one-out and the fixed/broken count limit, but do not remove,
