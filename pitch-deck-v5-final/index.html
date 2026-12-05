@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrismAI · Pitch draft v5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* v4: numbers from the final technical_report.md (main, 2690278). v3: flow rebuilt around the judges' questions (why it matters, how it works, proof, in practice, deployment, business).
+   Poster Modernist, palette from the 5 Dec intro video. Light pages only. Zero radius, 1px rules, no shadows.
+   Each section is one 16:9 sheet, 1280 x 720 px = 960 x 540 pt. Print: Margins None, Background graphics on. */
+@page{size:1280px 720px;margin:0}
+:root{--w:1280px;--h:720px;--bg:#F6F1E8;--paper:#EFE7DA;--brown:#7A5334;--ink:#222B3E;--sec:#4A4F57;--mute:#857F74;--line:#DCD1C0;--teal:#306472;--amber:#A46D3E;--bronze:#A46D3E;--navy:#1D375F;--sand:#EABF9F;--red:#B03A2E;--green:#2F8F4E;--btn-text:#F6F1E8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:#E6DCCD}
+body{margin:0;color:var(--sec);font:15px/1.45 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;color:var(--ink);margin:0}
+h1{font-size:112px;line-height:.86;letter-spacing:-.04em;font-weight:900}
+h2{font-size:56px;line-height:.94;letter-spacing:-.03em;font-weight:800}
+h3{font-size:24px;line-height:1.08;letter-spacing:-.02em;font-weight:800}
+p{margin:0}
+.lbl{font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.2em;color:var(--mute)}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;color:var(--mute)}
+.teal{color:var(--teal)}.bronze{color:var(--bronze)}.navy{color:var(--navy)}.red{color:var(--red)}
+.sub{font-size:17px;line-height:1.45;max-width:640px}
+/* Numbers still to come from the team: shown as TBD, set once in OPS in the script */
+.tbd{color:var(--bronze)!important;outline:1px dashed var(--bronze);outline-offset:3px}
+
+nav{position:sticky;top:0;z-index:20;height:64px;background:rgba(246,241,232,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .in{height:100%;margin:0 auto;padding:0 24px;max-width:1280px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+nav .logo{font:900 18px Archivo,sans-serif;letter-spacing:-.02em;color:var(--ink);text-transform:uppercase}
+nav ul{display:flex;gap:18px;margin:0;padding:0;list-style:none}
+nav a{font:600 13px Inter,sans-serif;color:var(--sec);text-decoration:none;transition:color .3s linear}
+nav a:hover,nav a.on{color:var(--teal)}
+
+.sheet{zoom:1;width:var(--w);height:var(--h);margin:24px auto;background:var(--bg);border:1px solid var(--line);padding:34px 56px 36px;display:flex;flex-direction:column;gap:18px;overflow:hidden;position:relative}
+.sheet>header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.sheet>header .mono{text-align:right}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:18px}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:44px;align-items:start;flex:1;min-height:0}
+
+.btn{display:inline-block;padding:14px 28px;border:0;border-radius:0;font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.1em;background:var(--amber);color:var(--btn-text);text-decoration:none;cursor:pointer;transition:background-color .3s linear,color .3s linear}
+.btn:hover,.btn:focus-visible{background:var(--ink);color:var(--bg);outline:2px solid var(--ink);outline-offset:3px}
+.link{font:700 14px Inter,sans-serif;color:var(--ink);text-decoration:underline;text-underline-offset:6px}
+.btnrow{display:flex;gap:18px;flex-wrap:wrap}
+
+/* Prism colours, sampled from the PrismAI video */
+:root{--p-red:#FC4E50;--p-orange:#FF9932;--p-yellow:#FFE13B;--p-green:#4FD768;--p-cyan:#4DD9E4;--p-violet:#956CF8;--p-blue:#77B3F8;--p-pink:#D15FDA}
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes spin{to{--ang:360deg}}
+/* 01 Result */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:24px;align-items:center}
+.hero h1{font-size:86px;line-height:.9}
+.pwrap{position:relative;width:440px;height:330px}
+.prism{position:absolute;inset:0;width:440px;height:330px;overflow:visible}
+.prism .ray{stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.in .prism .ray{animation:draw .7s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(.6s + var(--i)*.15s)}
+.prism .lab{font:800 19px Archivo,sans-serif;fill:var(--ink);opacity:0}
+.in .prism .lab{animation:fade .4s linear forwards;animation-delay:calc(1s + var(--i)*.15s)}
+.prism .lab tspan{fill:var(--teal)}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes fade{to{opacity:1}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);margin-top:auto;padding-right:70px}
+.stats div{padding:18px 18px 0 0}
+.stats div+div{border-left:1px solid var(--line);padding-left:18px}
+.stats b{display:block;white-space:nowrap;font:900 54px/1 Archivo,sans-serif;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.stats b.teal{color:var(--teal)}
+.stats span{display:block;margin-top:10px;font-size:14px}
+.stats b span{display:inline;margin:0}
+.stats b small{font-size:.45em;color:var(--mute);letter-spacing:0}
+
+/* 02 Problem */
+.pains{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ink);border-left:1px solid var(--line)}
+.pains>div{padding:22px 24px 24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.pains h3{font-size:28px;line-height:1.02}
+.pains p{font-size:15px}
+.pains .mono{color:var(--teal)}
+.pains>div.hot{background:var(--sand)}
+.pains>div.hot .mono{color:var(--brown)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:auto;padding-right:70px}
+.facts div{padding:6px 18px 0 0}
+.facts div+div{border-left:1px solid var(--line);padding-left:18px}
+.facts b{display:block;font:900 50px/1 Archivo,sans-serif;letter-spacing:-.03em;color:var(--ink);white-space:nowrap}
+.facts b span{font-size:.42em;color:var(--mute)}
+.facts p{font-size:14px;margin-top:8px}
+
+/* 03 How it works: roles sit on the steps they belong to */
+.arch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 190px;column-gap:0}
+.orch{grid-column:1/6;grid-row:1;display:flex;align-items:center;gap:12px;padding:0 0 8px}
+.orch svg,.tagr svg{width:28px;height:28px;flex:none;fill:none;stroke-width:1.9;stroke-linecap:square}
+.orch svg{stroke:var(--navy)}
+.orch b{font:800 18px Archivo,sans-serif;color:var(--navy)}
+.orch span{font-size:14px;color:var(--sec)}
+.brk{grid-column:1/6;grid-row:2;height:12px;border:2px solid var(--navy);border-bottom:0;margin:0 10px}
+.tagr{grid-row:3;margin:8px 10px 0;background:var(--navy);color:#F6F1E8;display:flex;align-items:center;gap:10px;padding:9px 12px;position:relative}
+.tagr::after{content:"";position:absolute;left:22px;bottom:-8px;border:8px solid transparent;border-bottom:0;border-top-color:var(--navy)}
+.tagr svg{stroke:var(--sand)}
+.tagr h3{font-size:17px;color:#F6F1E8;line-height:1.1}
+.tagr.ex{background:var(--p-pink)}.tagr.ex::after{border-top-color:var(--p-pink)}
+.st5{grid-row:4;margin-top:10px;padding:14px 16px 14px;border:1px solid var(--line);border-right:0;display:flex;flex-direction:column;gap:6px;position:relative;background:var(--bg);border-bottom:5px solid var(--brown)}
+.st5:nth-child(n){}
+.st5 h3{font-size:22px}
+.st5 .k{font:700 10px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--brown)}
+.st5.ap{background:var(--navy);border-color:var(--navy);border-bottom-color:var(--navy)}
+.st5.ap h3{color:#F6F1E8}.st5.ap .mono,.st5.ap .k{color:var(--sand)}
+.st5::after{content:"→";position:absolute;right:-9px;top:50%;transform:translateY(-50%);z-index:2;font:700 16px Inter,sans-serif;color:var(--ink);background:var(--bg);width:18px;text-align:center;line-height:18px}
+.out{grid-row:4;margin-top:10px;margin-left:14px;display:flex}
+.outi{flex:1;background:var(--bg);padding:14px 16px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.out b{font:900 20px/1.05 Archivo,sans-serif;color:var(--ink)}
+.out .mono{color:var(--brown)}
+.key{display:flex;align-items:center;gap:26px;font-size:15px;color:var(--sec);padding-right:70px}
+.key i{display:inline-block;width:22px;height:6px;margin-right:9px;vertical-align:3px}
+.key b{color:var(--ink)}
+
+/* 04 Rules */
+.rules{border-top:1px solid var(--ink);display:flex;flex-direction:column;height:100%}
+#rules .two{align-items:stretch}
+.rg{display:grid;grid-template-columns:210px minmax(0,1fr);gap:18px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center;flex:1}
+.rg h3{font-size:20px;line-height:1.15}
+.rg ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.rg li{font:700 17px/1.25 Inter,sans-serif;color:var(--ink);display:flex;gap:12px;align-items:center}
+.rg li .mono{color:var(--teal);font-size:12px;flex:none;width:30px}
+.ck{width:20px;height:20px;flex:none}
+.ck rect{fill:transparent;stroke:var(--teal);stroke-width:1.5;transition:fill .25s linear;transition-delay:calc(var(--k)*.22s + .3s)}
+.ck path{fill:none;stroke:var(--teal);stroke-width:2.6;stroke-linecap:square;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .3s linear;transition-delay:calc(var(--k)*.22s + .3s)}
+.in .ck path{stroke-dashoffset:0}.in .ck rect{fill:rgba(48,100,114,.12)}
+
+/* Demo GIF slots */
+figure.demo{position:relative;margin:0;aspect-ratio:1440/900;background:var(--paper);border:1px solid var(--line);overflow:hidden}
+figure.demo.tall{aspect-ratio:1440/900}
+.demo-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:32px;align-items:start;flex:1;min-height:0}
+.demo-row figure.demo{height:100%;max-height:250px}
+.demo-row .note{display:flex;flex-direction:column;gap:10px;font-size:15px;padding:4px 84px 0 0}
+.demo-row .note b{color:var(--ink)}
+figure.demo::before{content:attr(data-todo);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;font:500 12px "JetBrains Mono",monospace;color:var(--mute)}
+figure.demo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+figure.demo figcaption{position:absolute;left:0;bottom:0;background:var(--amber);color:var(--btn-text);font:700 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px}
+
+/* 05 Proof: one column per rule group, rising one at a time */
+.proof{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:40px;flex:1;min-height:0}
+.ladder5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:end;border-bottom:1px solid var(--ink);height:300px}
+.col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:6px}
+.col .gain{font:900 30px/1 Archivo,sans-serif;color:var(--bronze);letter-spacing:-.02em;opacity:0;transition:opacity .3s linear;transition-delay:calc(var(--n)*.35s + .4s)}
+.col .val{font:800 15px Inter,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;opacity:0;transition:opacity .3s linear;transition-delay:calc(var(--n)*.35s + .4s)}
+.col .val span{color:var(--mute);font-weight:500}
+.col .bar{height:0;background:var(--teal);transition:height .6s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--n)*.35s)}
+.col.last .bar{background:var(--bronze)}
+.col.last .gain{color:var(--brown)}
+.in .col .bar{height:var(--h)}
+.in .col .gain,.in .col .val{opacity:1}
+.colx{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding-top:10px}
+.colx div{display:flex;flex-direction:column;gap:4px}
+.colx .mono{color:var(--teal);font-size:12px}
+.colx b{font:700 14px/1.2 Inter,sans-serif;color:var(--ink)}
+.colx .ok{font:700 10px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);border:1px solid currentColor;padding:2px 6px;align-self:flex-start;margin-top:4px;white-space:nowrap}
+.score{display:flex;flex-direction:column;border-top:1px solid var(--ink);margin-right:70px}
+.score div{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:13px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.score b{font:900 34px/1 Archivo,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.score div:last-child{background:var(--sand);padding:13px 12px;margin:0 -12px}
+.score div:last-child b{color:var(--brown)}
+.score span{font-size:15px;color:var(--ink);font-weight:700}
+.score small{display:block;font-size:12px;color:var(--mute);font-weight:500}
+
+/* 06 In practice */
+.day{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);border-left:1px solid var(--line)}
+.day>div{padding:16px 18px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px;position:relative}
+.day h3{font-size:21px}
+.day p{font-size:14px}
+.day .mono{color:var(--teal)}
+.day>div.stop{background:var(--sand)}
+.day>div.stop .mono{color:var(--brown)}
+.day>div:not(:last-child)::after{content:"→";position:absolute;right:-10px;top:16px;z-index:2;font:700 16px Inter,sans-serif;color:var(--ink);background:var(--bg);width:20px;text-align:center}
+
+/* 07 Why PrismAI */
+.kw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-left:1px solid var(--line);flex:1;min-height:0;margin-right:70px}
+.kw>div{padding:22px 26px 24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-top:6px solid var(--c);display:flex;flex-direction:column;gap:12px}
+.kw>div:nth-child(1){--c:#4A8FE8}.kw>div:nth-child(2){--c:#C044C9}.kw>div:nth-child(3){--c:#7B4FE0}
+.kw .lbl{font:900 22px/1 Archivo,sans-serif;letter-spacing:.02em;text-transform:none;color:var(--c);display:flex;align-items:center;gap:10px}
+.kw .lbl::before{content:"";width:12px;height:12px;background:var(--c);transform:rotate(45deg)}
+.spectrum span{color:var(--c);background:linear-gradient(100deg,var(--c) 0 42%,#FFFFFFCC 50%,var(--c) 58% 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 4.5s linear infinite;animation-delay:var(--d)}
+@keyframes shine{0%{background-position:100% 0}40%,100%{background-position:0 0}}
+.split{display:block;width:1098px;height:56px;overflow:visible;margin:-6px 0 -18px}
+.split .sr{stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.in .split .sr{transition:stroke-dashoffset .6s cubic-bezier(.2,.7,.2,1);transition-delay:calc(.3s + var(--i)*.18s);stroke-dashoffset:0}
+.kw h3{font-size:72px;letter-spacing:-.04em;line-height:.92;white-space:nowrap}
+.kw p{font-size:17px}
+.kw ul{list-style:none;margin:auto 0 0;padding:0;border-top:1px solid var(--line)}
+.kw li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kw li b{color:var(--ink)}
+
+/* Why PrismAI + deployment on one sheet */
+#prismai .body{gap:14px}
+#prismai h2{font-size:50px}
+#prismai .kw{flex:none}
+#prismai .kw>div{padding:14px 22px 16px;gap:6px}
+#prismai .kw h3{font-size:50px}
+#prismai .kw p{font-size:14px}
+#prismai .kw p b{color:var(--ink)}
+#prismai .kw .lbl{font-size:19px}
+.dep{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+.deph{font-size:24px}
+#prismai .two{align-items:stretch;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px}
+#prismai .net{padding:10px 14px;gap:8px;justify-content:center}
+#prismai .box{padding:9px 12px;gap:2px}
+#prismai .box h3{font-size:17px}
+#prismai .box p{font-size:12.5px}
+#prismai .inputs{gap:8px}
+#prismai .box.srv{padding:0}
+#prismai .box.srv .hd{padding:7px 12px}
+#prismai .box.srv li{padding:6px 12px;font-size:13.5px}
+#prismai .box.ap{padding:14px 14px}
+#prismai .box.ap h3{font-size:19px}
+#prismai .qa div{padding:6px 0;gap:2px}
+#prismai .qa b{font-size:18px}
+#prismai .qa p{font-size:12px}
+/* 08 Deployment */
+.net{border:1px solid var(--ink);padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;align-self:stretch}
+
+.net>.lbl{color:var(--ink)}
+.flow{display:grid;grid-template-columns:170px 36px minmax(0,1fr) 36px 200px;align-items:center}
+.flow .arr{font:500 20px "JetBrains Mono",monospace;color:var(--mute);text-align:center}
+.box{border:1px solid var(--line);background:var(--paper);padding:18px 16px;display:flex;flex-direction:column;gap:6px}
+.box h3{font-size:21px}
+.box p{font-size:14px}
+.glow{padding:3px;background:conic-gradient(from var(--ang),var(--p-red),var(--p-orange),var(--p-yellow),var(--p-green),var(--p-cyan),var(--p-blue),var(--p-violet),var(--p-pink),var(--p-red));animation:spin 4s linear infinite}
+.box.srv{background:var(--bg);border:0;gap:0;padding:0;height:100%}
+.box.srv .hd{padding:14px 16px;border-bottom:1px solid var(--line)}
+.box.srv ul{list-style:none;margin:0;padding:0}
+.box.srv li{padding:15px 16px;border-bottom:1px solid var(--line);font-size:15px}
+.box.srv li:last-child{border-bottom:0}
+.box.ap{background:var(--navy);border-color:var(--navy);padding:26px 18px}
+.box.ap h3{color:#F6F1E8;font-size:24px}.box.ap p{color:#D9D8D3}.box.ap .mono{color:var(--sand)}
+.inputs{display:flex;flex-direction:column;gap:16px}
+.qa{border-top:1px solid var(--ink);display:flex;flex-direction:column;margin-right:70px}
+.qa div{padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.qa .lbl{color:var(--teal)}
+.qa b{font:800 24px/1.1 Archivo,sans-serif;color:var(--ink);letter-spacing:-.01em;align-self:flex-start}
+.qa p{font-size:13px}
+
+/* 09 Business: a proposal */
+.prop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ink);border-left:1px solid var(--line)}
+.prop>div{padding:22px 24px 26px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.prop h3{font-size:28px;line-height:1.02}
+.prop ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.prop li{padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.prop li b{color:var(--ink)}
+.prop .mono{color:var(--teal)}
+.prop>div.pilot{background:var(--sand)}
+.prop>div.pilot .mono{color:var(--brown)}
+.prop>div.pilot li,.prop>div.pilot ul{border-color:rgba(122,83,52,.25)}
+.prop li .wk{display:inline-block;width:64px;font:700 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--brown)}
+.proofs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-right:70px;border-top:1px solid var(--ink)}
+.proofs div{padding:12px 16px 0 0}
+.proofs div+div{border-left:1px solid var(--line);padding-left:16px}
+.proofs b{display:block;font:900 32px/1 Archivo,sans-serif;color:var(--ink);letter-spacing:-.02em}
+.proofs span{font-size:14px}
+.sell{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ink);border-left:1px solid var(--line)}
+.sell>div{padding:22px 24px 24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.sell h3{font-size:30px;line-height:1}
+.sell ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.sell li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sell li b{color:var(--ink)}
+.sell .lbl.s{margin-top:6px;color:var(--brown)}
+.sell>div.next{background:var(--sand)}
+.sell>div.next li,.sell>div.next ul{border-color:rgba(122,83,52,.25)}
+.tagline{font:900 42px/1 Archivo,sans-serif;letter-spacing:-.03em;color:var(--ink);margin-top:auto;padding-right:90px}
+
+/* 10 Team */
+.team .two{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px}
+.team .photo{margin:0;position:relative;aspect-ratio:4/3;align-self:start;border:1px solid var(--line);background:var(--paper);overflow:hidden}
+.team .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.members{display:flex;flex-direction:column;border-top:1px solid var(--ink);margin-right:70px}
+.m{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.m h3{font-size:28px}
+.close{font:900 40px/1 Archivo,sans-serif;letter-spacing:-.03em;color:var(--ink);margin-top:18px}
+.refs{margin-top:16px;display:flex;flex-direction:column;gap:4px}
+.refs .mono{font-size:12.5px;color:var(--sec)}
+.refs .mono b{color:var(--teal);font-weight:500}
+
+.mascot{position:absolute;right:28px;bottom:22px;width:60px;height:auto;pointer-events:none}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .6s linear,transform .6s linear}
+.rv.in{opacity:1;transform:none}
+
+@media print{
+ html{background:none}
+ nav,.screen-only{display:none!important}
+ .sheet{zoom:1!important;margin:0;border:0;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .sheet:last-of-type{break-after:auto}
+ .rv,.col .bar,.col .gain,.col .val{transition:none!important}
+ .prism .ray,.prism .lab{animation:none;stroke-dashoffset:0;opacity:1}
+ .split .sr{transition:none;stroke-dashoffset:0}
+ .spectrum span{animation:none;background:none;-webkit-text-fill-color:var(--c)}
+ .ck path{transition:none!important;stroke-dashoffset:0}.ck rect{fill:rgba(48,100,114,.12)}
+ .glow{animation:none;--ang:30deg}
+ .rv{opacity:1;transform:none}
+ .col .bar{height:var(--h)}.col .gain,.col .val{opacity:1}
+ figure.demo{background:var(--still) center/cover no-repeat}
+ figure.demo img{visibility:hidden}
+ figure.demo::before{content:none}
+}
+/* ===== v5: TabPFN guardrail sheet ===== */
+.gr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;flex:1;min-height:0}
+.lane{display:flex;flex-direction:column;gap:0}
+.layer{display:grid;grid-template-columns:52px minmax(0,1fr) 150px;gap:16px;align-items:center;padding:14px 18px;border:1px solid var(--line);background:var(--bg);position:relative}
+.layer+.layer{margin-top:22px}
+.layer+.layer::before{content:"↓";position:absolute;top:-21px;left:36px;font:700 16px Inter,sans-serif;color:var(--ink)}
+.layer .n{font:900 30px/1 Archivo,sans-serif;color:var(--mute)}
+.layer h3{font-size:22px}
+.layer p{font-size:13.5px;margin-top:3px}
+.layer .out2{font:800 13px Inter,sans-serif;text-align:right;color:var(--ink)}
+.layer.rules{border-bottom:5px solid var(--brown)}
+.layer.tab{padding:18px;background:var(--ink);border-color:var(--ink)}
+.layer.tab h3{color:#F6F1E8;font-size:28px}.layer.tab p{color:#D9D8D3}.layer.tab .n{color:var(--sand)}
+.layer.tab .out2{color:var(--sand)}
+.layer.tab .tagg{display:inline-block;font:800 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--sand);padding:4px 8px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.chips i{font:700 11px Inter,sans-serif;font-style:normal;padding:3px 7px;border:1px solid rgba(234,191,159,.55);color:var(--sand)}
+.scale{margin-top:22px}
+.scale .bar3{display:grid;grid-template-columns:15fr 70fr 15fr;height:44px}
+.scale .bar3 div{display:flex;align-items:center;justify-content:center;font:800 14px Inter,sans-serif;color:#fff}
+.scale .z1{background:var(--green)}.scale .z2{background:var(--paper);color:var(--navy)!important;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.scale .z3{background:var(--red)}
+.scale .ticks{display:grid;grid-template-columns:15fr 70fr 15fr;font:500 12px "JetBrains Mono",monospace;color:var(--mute);margin-top:4px}
+.scale .ticks span:last-child{display:flex;justify-content:space-between}
+.why3{display:flex;flex-direction:column;border-top:1px solid var(--ink);margin-right:70px}
+.why3>div{padding:14px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.why3 b{font:900 40px/1 Archivo,sans-serif;letter-spacing:-.03em;color:var(--ink)}
+.why3 b small{font-size:.42em;color:var(--mute);letter-spacing:0;font-weight:700}
+.why3 .lbl{color:var(--teal)}
+.why3 p{font-size:13.5px}
+/* ===== v5: robustness sheet ===== */
+.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.six figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.six .ph{position:relative;aspect-ratio:222/239;border:1px solid var(--line);background:#fff;overflow:hidden}
+.six .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.six .bd{position:absolute;top:8px;right:8px;font:800 12px Inter,sans-serif;letter-spacing:.04em;color:#fff;padding:5px 9px;background:var(--green);opacity:0;transform:scale(.6);transition:opacity .25s linear,transform .3s cubic-bezier(.2,1.6,.4,1);transition-delay:calc(.4s + var(--k)*.25s)}
+.six .bd.no{background:var(--red)}
+.in .six .bd{opacity:1;transform:none}
+.six figcaption{font-size:13px;color:var(--ink);font-weight:700;line-height:1.2}
+.six figcaption span{display:block;font:500 11px "JetBrains Mono",monospace;color:var(--mute);margin-top:2px}
+.six figure.alarm .ph{outline:3px solid var(--red);outline-offset:-3px}
+.rob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);border-top:1px solid var(--ink);border-left:1px solid var(--line);margin-right:70px;flex:1;min-height:0}
+.rob>div{padding:14px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.rob .lbl{color:var(--teal)}
+.rob h3{font-size:21px}
+.rob p{font-size:13.5px}
+.rob .stack{display:flex;flex-wrap:wrap;gap:5px}
+.rob .stack i{font:700 11.5px Inter,sans-serif;font-style:normal;padding:4px 8px;border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.4)}
+.rob .stack i.ap{background:var(--navy);color:#F6F1E8;border-color:var(--navy)}
+.rob .stack i.rl{background:var(--brown);color:#F6F1E8;border-color:var(--brown)}
+.rob .res2{background:var(--sand)}
+.rob .res2 .lbl{color:var(--brown)}
+.rob .big2{display:flex;gap:22px;align-items:baseline}
+.rob .big2 b{font:900 46px/1 Archivo,sans-serif;letter-spacing:-.03em;color:var(--ink)}
+.rob .big2 b small{font-size:.4em;color:var(--brown);letter-spacing:0}
+@media print{.six .bd{opacity:1;transform:none;transition:none}}
+/* Presentation mode: one whole sheet on screen, keys or clicks to move, animations replay on every slide */
+.reset,.reset *{transition:none!important;animation:none!important}
+body.present{overflow:hidden;height:100vh;display:flex;align-items:center;justify-content:center;background:#E6DCCD}
+body.present nav{display:none}
+body.present .sheet{display:none;margin:0;border:0}
+body.present .sheet.cur{display:flex;flex:none}
+#pbtn{padding:9px 16px;font-size:11px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.prism .ray{stroke-dashoffset:0}.prism .lab{opacity:1}html{scroll-behavior:auto}}
+</style></head><body>
+
+<nav class="screen-only"><div class="in">
+<span class="logo">PrismAI</span>
+<ul>
+<li><a href="#result">Result</a></li>
+<li><a href="#problem">Problem</a></li>
+<li><a href="#how">How it works</a></li>
+<li><a href="#rules">Rules</a></li>
+<li><a href="#tabpfn">Guardrail</a></li>
+<li><a href="#proof">Proof</a></li>
+<li><a href="#practice">In practice</a></li>
+<li><a href="#robust">Robustness</a></li>
+<li><a href="#prismai">Why PrismAI</a></li>
+<li><a href="#team">Team</a></li>
+</ul><button class="btn" id="pbtn" type="button">Present ▶ (P)</button></div></nav>
+
+<!-- 01 · RESULT -->
+<section class="sheet" id="result">
+<header><span class="lbl">Result</span><span class="mono">01 / 10 · Opening</span></header>
+<div class="body">
+<div class="hero"><h1><span class="red">Fake</span> invoices look perfect.<br><span class="teal">PrismAI</span> sees through them.</h1><div class="pwrap"><svg class="prism" viewBox="0 0 440 330" role="img" aria-label="An invoice enters the prism and splits into six checked fields: vendor, UID, IBAN, amounts, VAT, dates"><line x1="0" y1="176" x2="145" y2="176" stroke="var(--ink)" stroke-width="4"/><line class="ray" pathLength="1" style="--i:0" x1="160" y1="176" x2="322" y2="28" stroke="var(--p-red)"/><text class="lab" style="--i:0" x="332" y="35">Vendor <tspan>✓</tspan></text><line class="ray" pathLength="1" style="--i:1" x1="160" y1="176" x2="322" y2="82" stroke="var(--p-orange)"/><text class="lab" style="--i:1" x="332" y="89">UID <tspan>✓</tspan></text><line class="ray" pathLength="1" style="--i:2" x1="160" y1="176" x2="322" y2="136" stroke="var(--p-yellow)"/><text class="lab" style="--i:2" x="332" y="143">IBAN <tspan>✓</tspan></text><line class="ray" pathLength="1" style="--i:3" x1="160" y1="176" x2="322" y2="190" stroke="var(--p-green)"/><text class="lab" style="--i:3" x="332" y="197">Amounts <tspan>✓</tspan></text><line class="ray" pathLength="1" style="--i:4" x1="160" y1="176" x2="322" y2="244" stroke="var(--p-cyan)"/><text class="lab" style="--i:4" x="332" y="251">VAT <tspan>✓</tspan></text><line class="ray" pathLength="1" style="--i:5" x1="160" y1="176" x2="322" y2="298" stroke="var(--p-violet)"/><text class="lab" style="--i:5" x="332" y="305">Dates <tspan>✓</tspan></text><g id="tet"></g></svg></div></div>
+<div class="btnrow" style="align-items:center"><p class="sub" style="max-width:600px">Apertus reads every field of every invoice. Fixed rules check each one against the company's books. <br> Honest invoices get paid; every "no" comes with its reason.</p><a class="btn" href="https://www.youtube.com/watch?v=fqpwWNHjj7A" target="_blank" rel="noopener">▶&nbsp; Watch the video</a></div>
+<div class="stats">
+<div><b class="teal" data-final data-dec="5">1.00000</b><span>Kaggle public score, up from 0.777</span></div>
+<div><b>1.0000</b><span>Extraction score on 400 training invoices</span></div>
+<div><b>0.2<small> s</small></b><span>Per invoice on one 2× H100 server</span></div>
+<div><b>0<small> calls</small></b><span>To rebuild our answers, byte for byte</span></div>
+</div>
+</div>
+</section>
+
+<!-- 02 · PROBLEM -->
+<section class="sheet" id="problem">
+<header><span class="lbl">Problem</span><span class="mono">02 / 10 · Why it matters</span></header>
+<div class="body">
+<h2>Checking by hand is slow.<br>Missing one fraud is expensive.</h2>
+<div class="pains">
+<div class="rv"><span class="mono">01 · TODAY</span><h3>Every invoice is checked by hand</h3><p>Someone types the fields and looks up the vendor, the bank account and past payments. Invoice after invoice.</p></div>
+<div class="rv hot"><span class="mono">02 · THE RISK</span><h3>The fraud is in the details</h3><p>A changed IBAN. A blacklisted vendor. An invoice paid twice. VAT that does not add up. One slip and the money is gone.</p></div>
+<div class="rv"><span class="mono">03 · THE LIMIT</span><h3>The data cannot leave the house</h3><p>Invoices carry bank details and prices. Swiss finance teams need the check to run on their own servers.</p></div>
+</div>
+<div class="facts">
+<div><b>232<span> / 400</span></b><p>Training invoices that must <span class="red" style="font-weight:700">not</span> be paid</p></div>
+<div><b>~90%</b><p>Arrive as scans or phone photos, not text</p></div>
+<div><b>4</b><p>Languages on the invoices</p></div>
+</div>
+</div>
+</section>
+
+<!-- 03 · HOW IT WORKS -->
+<section class="sheet" id="how">
+<header><span class="lbl">How it works</span><span class="mono">03 / 10 · Five steps</span></header>
+<div class="body">
+<h2><span class="navy">Apertus</span> reads and judges.<br><span style="color:var(--brown)">Code</span> keeps it fair.</h2>
+<div class="arch rv">
+<div class="orch"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="9" r="4"/><circle cx="8" cy="31" r="4"/><circle cx="20" cy="31" r="4"/><circle cx="32" cy="31" r="4"/><path d="M20 13v14M20 20H8v7M20 20h12v7"/></svg><b>Apertus Orchestrates</b><span>Apertus agent calls every step as a tool</span></div>
+<div class="brk"></div>
+<div class="tagr" style="grid-column:2"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 5h16l7 7v23H9z"/><path d="M25 5v7h7"/><path d="M14 18h13M14 23h13M14 28h8"/></svg><h3>Reads</h3></div>
+<div class="tagr" style="grid-column:5"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v30M12 35h16M7 11h26"/><path d="M7 11l-5 12h10zM33 11l-5 12h10z"/></svg><h3>Judges the grey zone</h3></div>
+<div class="tagr ex" style="grid-column:6;margin-left:24px"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 7h30v20H17l-8 7v-7H5z"/><path d="M11 14h18M11 20h12"/></svg><h3>Explains</h3></div>
+<div class="st5" style="grid-column:1"><span class="mono">01</span><h3>Read the paper</h3><span class="k">Code · QR-bill · zxingcpp.read_barcodes <br> Rapid/Latin/Paddle OCR </span></div>
+<div class="st5 ap" style="grid-column:2"><span class="mono">02</span><h3>Extract</h3><span class="k">Apertus-70B</span></div>
+<div class="st5" style="grid-column:3"><span class="mono">03</span><h3>Check the books</h3><span class="k">Code · 11 rules</span></div>
+<div class="st5" style="grid-column:4"><span class="mono">04</span><h3>Score the risk</h3><span class="k">TabPFN v2</span></div>
+<div class="st5 ap" style="grid-column:5;border-right:1px solid var(--navy)"><span class="mono">05</span><h3>Decide</h3><span class="k">Apertus-70B</span></div>
+<div class="out glow" style="grid-column:6"><div class="outi"><span class="mono">RESULT</span><b>PAY / NOT PAY</b><span style="font-size:13px">with the reason</span></div></div>
+</div>
+<p class="key"><span><i style="background:var(--navy)"></i><b>Apertus</b> in two steps, at the core</span><span><i style="background:var(--brown)"></i><b>Fixed code</b> in three: same invoice, same answer, no bias</span></p>
+<div class="demo-row"><figure class="demo" data-todo="assets/hd_fraud_stop.gif" style="--still:url(assets/hd_fraud_stop-still.jpg)"><img src="assets/hd_fraud_stop.gif" alt="Demo: a Steiner AG phone photo read, checked and scored; the IBAN is not the registered one, a hard rule stops it"><figcaption>Demo · a changed IBAN</figcaption></figure>
+<div class="note"><span class="lbl">Watch</span><p><b>Steiner AG, phone photo.</b> Read, checked, scored. The IBAN is not the one on file: a hard rule fires.</p><p class="red" style="font-weight:700">NOT PAY</p></div></div>
+</div>
+</section>
+
+<!-- 04 · RULES -->
+<section class="sheet" id="rules">
+<header><span class="lbl">Rules</span><span class="mono">04 / 10 · Eleven rules</span></header>
+<div class="body">
+<h2>Eleven rules. One &ldquo;no&rdquo; stops it.</h2>
+<div class="two">
+<div class="rules">
+<div class="rg"><h3>Is it complete?</h3><ul><li style="--k:0"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18"/><path pathLength="1" d="M5 10.5l3.4 3.4L15.5 6.5"/></svg><span class="mono">R01</span>Missing invoice number</li><li style="--k:1"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18"/><path pathLength="1" d="M5 10.5l3.4 3.4L15.5 6.5"/></svg><span class="mono">R02</span>Missing total</li><li style="--k:2"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18"/><path pathLength="1" d="M5 10.5l3.4 3.4L15.5 6.5"/></svg><span class="mono">R03</span>Missing UID</li><li style="--k:3"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18"/><path pathLength="1" d="M5 10.5l3.4 3.4L15.5 6.5"/></svg><span class="mono">R04</span>Missing IBAN</li></ul></div>
+<div class="rg"><h3>Do we know them?</h3><ul><li style="--k:4"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18"/><path pathLength="1" d="M5 10.5l3.4 3.4L15.5 6.5"/></svg><span class="mono">R05</span>Unknown vendor</li><li style="--k:5"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18"/><path pathLength="1" d="M5 10.5l3.4 3.4L15.5 6.5"/></svg><span class="mono">R06</span>Blacklisted vendor</li></ul></div>
+<div class="rg"><h3>Did we pay it already?</h3><ul><li style="--k:6"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18"/><path pathLength="1" d="M5 10.5l3.4 3.4L15.5 6.5"/></svg><span class="mono">R07</span>Same vendor and number already paid</li></ul></div>
+<div class="rg"><h3>Is the money going to the right place?</h3><ul><li style="--k:7"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18"/><path pathLength="1" d="M5 10.5l3.4 3.4L15.5 6.5"/></svg><span class="mono">R08</span>IBAN differs from the registered one</li><li style="--k:8"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18"/><path pathLength="1" d="M5 10.5l3.4 3.4L15.5 6.5"/></svg><span class="mono">R09</span>Invalid IBAN format or checksum</li></ul></div>
+<div class="rg"><h3>Does it add up?</h3><ul><li style="--k:9"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18"/><path pathLength="1" d="M5 10.5l3.4 3.4L15.5 6.5"/></svg><span class="mono">R10</span>Total more than 10% above subtotal</li><li style="--k:10"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18"/><path pathLength="1" d="M5 10.5l3.4 3.4L15.5 6.5"/></svg><span class="mono">R11</span>Printed VAT does not reconcile</li></ul></div>
+</div>
+<div style="padding-right:70px">
+<p class="sub" style="margin-bottom:14px;font-size:16px">Every invoice runs through all eleven. Any one says no, the payment stops and the reason goes with it.</p>
+<figure class="demo" data-todo="assets/hd_live_invoice.gif" style="--still:url(assets/hd_live_invoice-still.jpg)"><img src="assets/hd_live_invoice.gif" alt="Demo: a Steiner AG phone photo passes every check and is approved for payment"><figcaption>Demo · one honest invoice</figcaption></figure>
+<p style="font-size:14px;margin-top:10px"><b style="color:var(--ink)">Steiner AG.</b> Phone photo, every check passes. <span class="green" style="font-weight:700;color:var(--green)">PAY</span>, with each check on screen.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- TABPFN GUARDRAIL -->
+<section class="sheet" id="tabpfn">
+<header><span class="lbl">Guardrail</span><span class="mono">00 / 00 · TabPFN v2</span></header>
+<div class="body">
+<h2>Rules decide. <span style="color:var(--brown)">TabPFN</span> guards<br>everything the rules leave open.</h2>
+<div class="gr">
+<div class="lane">
+<div class="layer rules rv"><span class="n">01</span><div><h3>11 hard rules</h3><p>A rule fires: stop. Whatever any model says.</p></div><span class="out2 red">P = 1 · NOT PAY</span></div>
+<div class="layer tab rv"><span class="n">02</span><div><span class="tagg">The guardrail</span><h3>TabPFN v2 scores the rest</h3><p>61 audit facts per invoice. 400 labelled invoices given as context, no training.</p><div class="chips"><i>Prior Labs · open weights</i><i>transformer, pre-trained on synthetic tables</i><i>in-context learning</i><i>CUDA · 167 MB</i></div></div><span class="out2">P(not pay)</span></div>
+<div class="scale rv">
+<div class="bar3"><div class="z1">PAY</div><div class="z2">Apertus-70B-thinking judges · a person confirms</div><div class="z3">STOP</div></div>
+<div class="ticks"><span>0</span><span>0.15</span><span><i style="font-style:normal">0.85</i><i style="font-style:normal">1</i></span></div>
+</div>
+</div>
+<div class="why3">
+<div><span class="lbl">Never trained</span><b>0<small> fitting steps</small></b><p>One forward pass. No model file to version, nothing to retrain.</p></div>
+<div><span class="lbl">Example · no rule covers it</span><b style="font-size:22px;line-height:1.15">Known vendor. Right IBAN.<br>Amount far above its usual.</b><p>All 11 rules pass. TabPFN sets it against 400 past invoices, P(not pay) rises: Apertus judges, a person confirms. Not paid blindly.</p></div>
+<div><span class="lbl">Rules + TabPFN, 5-fold CV</span><b>100%<small> · log-loss 0.0009</small></b><p>Same on unseen vendors (0.0007). Test: 92 paid with P ≤ 0.002.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 05 · PROOF -->
+<section class="sheet" id="proof">
+<header><span class="lbl">Proof</span><span class="mono">05 / 10 · What each rule added</span></header>
+<div class="body">
+<h2>Every rule caught more.<br>None stopped a good invoice.</h2>
+<div class="proof">
+<div>
+<span class="lbl">Invoices decided right, of 400 · rules added in order</span>
+<div class="ladder5" id="ladder" style="margin-top:10px"></div>
+<div class="colx" id="ladderx"></div>
+<p class="mono" style="margin-top:10px">What the rules decide when every field is read right: 400 labelled training invoices. Axis starts at 300. R11 uses saved VAT residuals.</p>
+</div>
+<div>
+<span class="lbl">Kaggle public score, three main gates</span>
+<div class="score" style="margin-top:10px">
+<div><span>Baseline<small>the challenge starting point</small></span><b style="color:var(--mute)">0.777</b></div>
+<div><span>Hand rules<small>fast, broke on unseen invoices</small></span><b class="teal">0.925</b></div>
+<div><span>Classifier<small>learned, but could not explain</small></span><b class="navy">0.951</b></div>
+<div><span>Final pipeline<small>reads, checks, explains</small></span><b data-final data-dec="3">1.000</b></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 06 · IN PRACTICE -->
+<section class="sheet" id="practice">
+<header><span class="lbl">In practice</span><span class="mono">06 / 10 · One morning with PrismAI</span></header>
+<div class="body">
+<h2>The clerk stops typing<br>and starts deciding.</h2>
+<div class="day">
+<div class="rv"><span class="mono">01 · ARRIVE</span><h3>Invoices come in</h3><p>Email, scan or phone photo. German, French, Italian, English.</p></div>
+<div class="rv"><span class="mono">02 · CHECK</span><h3>PrismAI runs the batch</h3><p>Every field read, all eleven rules run, nobody types.</p></div>
+<div class="rv"><span class="mono" style="color:var(--green)">03 · CLEAR</span><h3>Clean ones are ready to pay</h3><p>All rules pass. They go straight to the payment list.</p></div>
+<div class="rv stop"><span class="mono" style="color:var(--red)">04 · REVIEW</span><h3>Stopped ones come with a reason</h3><p>The rule that fired and the evidence on the page. A person confirms.</p></div>
+</div>
+<div class="demo-row"><figure class="demo tall" data-todo="assets/hd_review_approve.gif" style="--still:url(assets/hd_review_approve-still.jpg)"><img src="assets/hd_review_approve.gif" alt="Demo: a flagged invoice on the review desk; a person checks it, writes a reason and approves it"><figcaption>Demo · a person decides</figcaption></figure>
+<div class="note"><span class="lbl">On the 200 test invoices</span><p><b style="display:block;font:900 44px/1 Archivo,sans-serif;color:var(--green)">92 PAY</b>ready to pay, nobody touched them.</p><p><b style="display:block;font:900 44px/1 Archivo,sans-serif;color:var(--red)">108 NOT PAY</b>stopped, each with the rule and the evidence. The audit log keeps every decision.</p></div></div>
+</div>
+</section>
+
+<!-- ROBUSTNESS -->
+<section class="sheet" id="robust">
+<header><span class="lbl">Robustness</span><span class="mono">00 / 00 · New layouts, never seen</span></header>
+<div class="body">
+<h2>One invoice, six disguises.<br><span class="teal">Every field read. Every call right.</span></h2>
+<div class="six"><figure class=""><div class="ph"><img src="assets/disguise-1.png" alt="Steiner AG invoice, German, born-digital"><span class="bd" style="--k:0">PAY</span></div><figcaption>German<span>born-digital</span></figcaption></figure><figure class=""><div class="ph"><img src="assets/disguise-2.png" alt="Steiner AG invoice, French, totals first, scan"><span class="bd" style="--k:1">PAY</span></div><figcaption>French<span>totals first, scan</span></figcaption></figure><figure class=""><div class="ph"><img src="assets/disguise-3.png" alt="Steiner AG invoice, Italian, phone photo"><span class="bd" style="--k:2">PAY</span></div><figcaption>Italian<span>phone photo</span></figcaption></figure><figure class=""><div class="ph"><img src="assets/disguise-4.png" alt="Steiner AG invoice, English, upside down"><span class="bd" style="--k:3">PAY</span></div><figcaption>English<span>upside down</span></figcaption></figure><figure class=""><div class="ph"><img src="assets/disguise-5.png" alt="Steiner AG invoice, German, fax"><span class="bd" style="--k:4">PAY</span></div><figcaption>German<span>fax</span></figcaption></figure><figure class="alarm"><div class="ph"><img src="assets/disguise-6.png" alt="Steiner AG invoice, Same invoice, new IBAN"><span class="bd no" style="--k:5">NOT PAY</span></div><figcaption>Same invoice<span>new IBAN</span></figcaption></figure></div>
+<div class="rob">
+<div class="rv"><span class="lbl">Not in the Kaggle set</span><h3>Layouts it had never seen</h3><p>A real Steiner AG invoice from the vendor master, rebuilt in new layouts, languages and capture qualities. The sixth copy changes only the bank account.</p></div>
+<div class="rv"><span class="lbl">Same stack, unchanged</span><div class="stack"><i>Rapid/Latin/Paddle OCR</i><i>zxing-cpp QR-bill</i><i class="ap">Apertus-70B</i><i class="rl">11 rules · SQLite</i><i class="ap">TabPFN v2</i></div><p>No retraining, no new rule. Layout is absorbed by OCR and by Apertus reading spans.</p></div>
+<div class="rv res2"><span class="lbl">Result</span><div class="big2"><b>90<small> / 90 fields</small></b><b>6<small> / 6 calls</small></b></div><p>Five copies paid. The new IBAN stopped by a hard rule.</p></div>
+</div>
+</div>
+</section>
+
+<!-- WHY PRISMAI + DEPLOYMENT -->
+<section class="sheet" id="prismai">
+<header><span class="lbl">Why PrismAI</span><span class="mono">00 / 00 · Accurate, fast, secure</span></header>
+<div class="body">
+<h2 class="spectrum"><span style="--c:#4A8FE8;--d:0s">Accurate.</span> <span style="--c:#C044C9;--d:.35s">Fast.</span> <span style="--c:#7B4FE0;--d:.7s">Secure.</span></h2>
+<div class="kw">
+<div class="rv"><span class="lbl">Accurate</span><h3>1.000</h3><p>Every decision and every scored field right on the public test. </p></div>
+<div class="rv"><span class="lbl">Fast</span><h3 data-ops="perDoc">TBD</h3><p>Per invoice on one 2× H100 server. <br> <b data-ops="perHour">TBD</b> invoices an hour.</p></div>
+<div class="rv"><span class="lbl">Secure</span><h3>Swiss</h3><p>Fixed rules that never bend. <br> A Swiss model on your own servers: invoice data never leaves.</p></div>
+</div>
+<div class="dep">
+<h3 class="deph">Fits in one server room. <span class="teal">Nothing leaves it.</span></h3>
+<div class="two">
+<div class="net rv">
+<span class="lbl">Company network</span>
+<div class="flow">
+<div class="inputs">
+<div class="box"><h3>Intake</h3><p>Email, scan, upload</p></div>
+<div class="box"><h3>ERP data</h3><p>Vendors, paid invoices</p></div>
+</div>
+<span class="arr">→</span>
+<div class="glow"><div class="box srv"><div class="hd"><span class="mono">PRISMAI SERVER</span></div>
+<ul><li>OCR and QR-bill</li><li>Rules + company database</li><li>Review desk</li><li>Audit log</li></ul></div></div>
+<span class="arr">⇄</span>
+<div class="box ap"><h3>Apertus-70B</h3></div>
+</div>
+</div>
+<div class="qa">
+<div><span class="lbl">How much VRAM?</span><b data-ops="vram">TBD</b><p>Apertus 70B, next to the OCR.</p></div>
+<div><span class="lbl">One document, end to end?</span><b data-ops="perDoc">TBD</b><p><span data-ops="perPage">TBD</span> per page, many invoices in parallel.</p></div>
+<div><span class="lbl">1,000 documents an hour?</span><b>Yes: <span data-ops="perHour">TBD</span></b><p>Invoices an hour on one 2× H100 server.</p></div>
+<div><span class="lbl">Same answer twice?</span><b>Yes, byte for byte</b><p>Every request is cached; reruns give the same file.</p></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 10 · TEAM -->
+<section class="sheet team" id="team">
+<header><span class="lbl">Team</span><span class="mono">10 / 10 · Who built it</span></header>
+<div class="body">
+<h2>Team PrismAI</h2>
+<div class="two">
+<figure class="photo"><img src="assets/team.jpeg" alt="The PrismAI team at the work table in Basel"></figure>
+<div>
+<div class="members">
+<div class="m"><span class="mono">01</span><h3>Ahmad Tabsho</h3></div>
+<div class="m"><span class="mono">02</span><h3>Tacdin Özmen</h3></div>
+<div class="m"><span class="mono">03</span><h3>Roya Salehi</h3></div>
+<div class="m"><span class="mono">04</span><h3>Yunie Lee</h3></div>
+<div class="m"><span class="mono">05</span><h3>Vinayak Kashyap</h3></div>
+</div>
+<p class="close">Pay the honest ones.<br><span class="teal">Stop the rest.</span></p>
+<div class="refs"><span class="mono"><b>Code</b> github.com/ahmadtabsho/basel-artificialy</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<script>
+{
+/* THE FINAL SCORE: change it here, once. */
+const FINAL={pub:1.00000};
+/* Operating numbers: the team sends the official values. null shows TBD. */
+/* From technical_report.md, 'Speed and deployment', column "2x H100 server". */
+const OPS={perPage:'0.15 s',perDoc:'0.2 s',perHour:'3,000–5,000',vram:'2 × 80 GB (H100)',apertusHw:'2× H100, 80 GB each'};
+
+document.querySelectorAll('[data-final]').forEach(el=>{el.dataset.count=FINAL.pub;el.textContent=FINAL.pub.toFixed(+el.dataset.dec||5)});
+document.querySelectorAll('[data-ops]').forEach(el=>{const v=OPS[el.dataset.ops];if(v==null){el.textContent='TBD';el.classList.add('tbd')}else el.textContent=v});
+
+/* Cover prism: a regular tetrahedron turning on its axis, drawn as SVG every frame (print and ?static show one still frame) */
+{const g=document.getElementById('tet');
+ const a=150,R=a/Math.sqrt(3),H=a*Math.sqrt(2/3),E=16*Math.PI/180,cx=152,cy=238;
+ const cam=[0,Math.sin(E),Math.cos(E)],L=[-.45,.65,.6];
+ const COLS=['#77B3F8','#D15FDA','#956CF8','#BFE0FA'];
+ const proj=v=>[cx+v[0],cy-(v[1]*Math.cos(E)-v[2]*Math.sin(E))];
+ const sub=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]],crs=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]],dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
+ const draw=phi=>{const b=[0,1,2].map(i=>{const t=phi+i*2*Math.PI/3;return[R*Math.cos(t),0,R*Math.sin(t)]}),ap=[0,H,0],C=[0,H/4,0];
+  const faces=[[ap,b[0],b[1],0],[ap,b[1],b[2],1],[ap,b[2],b[0],2],[b[0],b[1],b[2],3]];
+  let out='';for(const [p,q,r,c] of faces){let n=crs(sub(q,p),sub(r,p));const m=[(p[0]+q[0]+r[0])/3,(p[1]+q[1]+r[1])/3,(p[2]+q[2]+r[2])/3];
+   if(dot(n,sub(m,C))<0)n=n.map(x=>-x);const ln=Math.hypot(...n);if(dot(n,cam)<=0)continue;
+   const sh=.78+.22*Math.max(0,dot(n,L)/ln/Math.hypot(...L));
+   out+=`<polygon points="${[p,q,r].map(v=>proj(v).join(',')).join(' ')}" fill="${COLS[c]}" opacity="${(.86*sh+.1).toFixed(2)}" stroke="#F6F1E8" stroke-width="1" stroke-linejoin="round"/>`}
+  g.innerHTML=out};
+ const still=-0.35;draw(still);
+ if(!(matchMedia('print').matches||/static/.test(location.search)||matchMedia('(prefers-reduced-motion: reduce)').matches)){
+  const t0=performance.now();const tick=t=>{draw(still+(t-t0)/1000*0.7);requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+ addEventListener('beforeprint',()=>draw(still));}
+const sheets=[...document.querySelectorAll('.sheet')];
+const fit=()=>{const k=document.body.classList.contains('present')?Math.min(innerWidth/1280,innerHeight/720):Math.min(1,(innerWidth-48)/1280);sheets.forEach(s=>s.style.zoom=k)};
+fit();addEventListener('resize',fit);
+sheets.forEach((s,i)=>{const m=s.querySelector('header .mono');if(m)m.textContent=m.textContent.replace(/^\d+\s*\/\s*\d+/,String(i+1).padStart(2,'0')+' / '+String(sheets.length).padStart(2,'0'))});
+sheets.forEach(s=>{const i=new Image();i.src='assets/prism-icon.png';i.alt='';i.className='mascot';s.appendChild(i)});
+
+const isStatic=()=>matchMedia('print').matches||/static/.test(location.search);
+const countUp=(el)=>{const to=parseFloat(el.dataset.count),d=+el.dataset.dec,t0=performance.now(),dur=1400;
+ if(isStatic()){el.textContent=to.toFixed(d);return}
+ const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=(to*e).toFixed(d);if(k<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step)};
+
+/* Proof ladder: FINAL_REPORT.md (src/invoice_analysis), benchmark evolution. Correct of 400, false rejections 0 at every stage. */
+const STAGES=[["R01–R05","Fields + vendor lookup",326],["+ R06–R07","Blacklist, paid twice",357],["+ R08","IBAN mismatch",367],["+ R09–R10","IBAN check, amounts",387],["+ R11","VAT reconciliation",400]];
+const base=300;
+document.getElementById('ladder').innerHTML=STAGES.map(([r,t,v],n)=>{const g=n?'+'+(v-STAGES[n-1][2]):'';
+ return `<div class="col${n===STAGES.length-1?' last':''}" style="--n:${n}"><span class="gain">${g}</span><span class="val">${v}<span> / 400</span></span><div class="bar" style="--h:${((v-base)/(400-base)*230).toFixed(0)}px"></div></div>`}).join('');
+document.getElementById('ladderx').innerHTML=STAGES.map(([r,t])=>`<div><span class="mono">${r}</span><b>${t}</b><span class="ok">0 good stopped</span></div>`).join('');
+
+const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const el=e.target;el.classList.add('in');
+ el.querySelectorAll('.rv').forEach((r,i)=>setTimeout(()=>r.classList.add('in'),i*120));
+ if(el.id==='result')el.querySelectorAll('[data-count]').forEach(countUp);
+ io.unobserve(el)}},{threshold:.35});
+sheets.forEach(s=>io.observe(s));
+
+const settle=()=>document.querySelectorAll('[data-count]').forEach(el=>el.textContent=(+el.dataset.count).toFixed(+el.dataset.dec||5));
+if(isStatic())settle();
+addEventListener('beforeprint',settle);
+
+/* Presentation mode: P or the nav button. Right, Space, Enter, click = next; Left = back; Esc = leave. */
+const P={on:false,i:0};
+const play=s=>{s.classList.add('reset');s.classList.remove('in');s.querySelectorAll('.rv').forEach(r=>r.classList.remove('in'));void s.offsetWidth;s.classList.remove('reset');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{s.classList.add('in');s.querySelectorAll('.rv').forEach((r,i)=>setTimeout(()=>r.classList.add('in'),i*120));if(s.id==='result')s.querySelectorAll('[data-count]').forEach(countUp)}))};
+const go=i=>{P.i=Math.max(0,Math.min(sheets.length-1,i));sheets.forEach((s,k)=>s.classList.toggle('cur',k===P.i));fit();play(sheets[P.i]);history.replaceState(null,'','#'+sheets[P.i].id)};
+const present=on=>{P.on=on;document.body.classList.toggle('present',on);
+ if(on){const h=sheets.findIndex(s=>'#'+s.id===location.hash);go(h<0?0:h);if(document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{})}
+ else{if(document.fullscreenElement)document.exitFullscreen();sheets.forEach(s=>s.classList.remove('cur'));fit();sheets[P.i].scrollIntoView()}};
+document.getElementById('pbtn').addEventListener('click',e=>{e.stopPropagation();present(true)});
+addEventListener('keydown',e=>{if(e.key==='p'||e.key==='P'){present(!P.on);return}
+ if(!P.on)return;
+ if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(P.i+1)}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(P.i-1)}
+ else if(e.key==='Home')go(0);else if(e.key==='End')go(sheets.length-1);else if(e.key==='Escape')present(false)});
+document.addEventListener('click',e=>{if(P.on&&!e.target.closest('a,button'))go(P.i+(e.clientX<innerWidth/3?-1:1))});
+document.addEventListener('fullscreenchange',()=>{fit()});
+if(/present/.test(location.search))present(true);
+const links=[...document.querySelectorAll('nav a')];
+const spy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))},{rootMargin:'-45% 0px -50% 0px'});
+sheets.forEach(s=>spy.observe(s));
+}
+</script>
+</body></html>
